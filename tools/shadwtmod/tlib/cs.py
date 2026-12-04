@@ -471,7 +471,7 @@ namespace Khemet.NPCs
             NPC.boss = true;
             NPC.npcSlots = 10f;
             NPC.lavaImmune = true;
-            Music = MusicID.{spec.get('music', 'Boss2')};
+            Music = {('MusicLoader.GetMusicSlot(Mod, "Music/' + spec['music_track'] + '")') if spec.get('music_track') else 'MusicID.' + spec.get('music', 'Boss2')};
         }}
 
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
@@ -1424,7 +1424,7 @@ namespace Khemet.NPCs
             NPC.boss = true;
             NPC.npcSlots = 10f;
             NPC.lavaImmune = true;
-            Music = MusicID.{spec.get('music', 'Boss2')};
+            Music = {('MusicLoader.GetMusicSlot(Mod, "Music/' + spec['music_track'] + '")') if spec.get('music_track') else 'MusicID.' + spec.get('music', 'Boss2')};
         }}
 
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)

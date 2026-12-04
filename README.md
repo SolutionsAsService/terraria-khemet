@@ -16,7 +16,7 @@ The Terraria sibling of [minecraft-khemet](https://github.com/SolutionsAsService
 | **Armour** | **Pharaoh's Regalia** (pre-Hardmode; Sunstone and Gold) and **Duat Regalia** (Hardmode; Duat Shards and Hallowed Bars): striped nemes with a cobra, a wesekh collar, a pleated shendyt. Set bonuses. |
 | **Items** | Khopesh, Khopesh of Anubis, Solar Khopesh, **Fang of Apep**; Pharaoh's Staff, Staff of Judgement, Staff of the Sun, **Staff of the Serpent**; Bow of Horus; Scarab Charm, Ankh of Life, Amulet of the Duat, Disc of Ra; Sunwater, Elixir of the Duat, **Water of the Nile**; Sunstone and Duat shards; four summons (Cursed Cartouche, Scales of Judgement, Relic of Ra, **Coil of Apep**) and four bags. |
 | **Blocks** | Pharaoh Brick, Golden Sandstone, Hieroglyph Brick, Lapis Inlay, all craftable. |
-| **Sound** | 44 synthesised sounds (`content/sounds.json`, gdada sfx recipes) for every weapon, summon, potion, creature and boss. |
+| **Sound** | 44 synthesised sounds (`content/sounds.json`, gdada sfx recipes) for every weapon, summon, potion, creature and boss. **Music:** one boss theme, "Judgement of the Duat" (`content/music/khemet_judgement.json`, gdada gdmusic, 37 s loop), plays for Anubis and Apep. |
 
 Previews (drawn by the generator, not game screenshots): [items](preview/items.png), [tiles and projectiles](preview/tiles-and-projectiles.png), [enemies](preview/enemies.png), [bosses](preview/bosses.png), [armour](preview/armor.png), `preview/stage.html` (sprites in context).
 The static site is in `site/` (`python3 tools/build_site.py`, `python3 tools/check_site.py`); it deploys to https://terraria-khemet.shadw.app/ (not yet deployed).
@@ -49,7 +49,8 @@ Edit the JSON, not `Khemet/`. (With the SHADW CLI: `shadw-mod content . gen`.)
 * **Built and booted on a real tModLoader (2026-12-03).** `tools/boot-test.sh` (or `tmod_test.py` from gdada) packages the mod with tModLoader 2026.10.3.1, starts a dedicated server on a new small world and fails unless the mod loads, the server reaches Listening and `PLACED GrandPyramid ... chests=9/9`-style output shows chests placed. It passed with all content in this version.
 * **Measured only:** `armor check` (every equip pixel inside the measured vanilla envelope), `sfx-report.json` (length, loudness, clipping of the 44 sounds), sprite palette and outline checks, the stub compile.
 * **Unverified (not seen or heard in the game client):** how any sprite, armour piece, boss or sound looks and sounds in play; boss balance and attack feel; spawn rates; the pyramid's feel. A dedicated server draws nothing and plays no sound.
-* **Not built:** music (the gdada music tool needs numpy, not installed), buff icon redraw, trophies, custom walls, a second structure. The tomb cobra sprite is the weakest one.
+* **Music** is rendered (numpy installed on D: only, in `scratch/pylibs`) and the server loads the mod with it, but a dedicated server plays nothing: the track is unheard and the real-game load of the audio file is unverified. The other bosses still use vanilla music, and there is no biome music.
+* **Not built:** buff icon redraw, trophies, custom walls, a second structure. The tomb cobra sprite is the weakest one.
 * Sprites: redrawn 2026-12-03 in Terraria's three-band style (see `GDADA-LOG.md`); the owner has not graded them.
 
 See [DESIGN.md](DESIGN.md) for where this goes next.

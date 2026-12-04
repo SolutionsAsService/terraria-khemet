@@ -344,6 +344,30 @@ def write_sounds(m, out):
     lock.write_text(key + chr(10))
 
 
+def write_music(m, out):
+    """Render content/music/*.json (gdmusic scores) into <mod>/Music/<id>.wav. Needs numpy and the gdada tools/music package (GDMUSIC_DIR, default a sibling gdada checkout);
+    a lock file (hash of the scores) keeps the committed files when nothing changed, so CI and machines without numpy still work."""
+    import hashlib, os, subprocess
+    scores = sorted((m.root / "content" / "music").glob("*.json"))
+    if not scores:
+        return
+    d = out / "Music"
+    ids = [json.loads(x.read_text(encoding="utf-8"))["meta"]["id"] for x in scores]
+    key = hashlib.sha1("".join(x.read_text(encoding="utf-8").replace(chr(13), "") for x in scores).encode()).hexdigest()
+    lock = d / "music.lock"
+    if lock.exists() and lock.read_text().strip() == key and all((d / f"{i}.wav").exists() for i in ids):
+        return
+    gd = Path(os.environ.get("GDMUSIC_DIR", str(m.root.parent / "gdada" / "tools" / "music")))
+    if not (gd / "gdmusic").exists():
+        raise SpecError("content/music changed but gdmusic was not found: set GDMUSIC_DIR to gdada/tools/music (needs numpy)")
+    d.mkdir(parents=True, exist_ok=True)
+    (m.root / "preview").mkdir(exist_ok=True)
+    r = subprocess.run([sys.executable, "-m", "gdmusic", "render", *[str(x) for x in scores], "--out", str(d), "--formats", "wav", "--report", str(m.root / "preview" / "music-report.json")], cwd=str(gd), capture_output=True, text=True)
+    if r.returncode:
+        raise SpecError("music render failed: " + (r.stderr or r.stdout)[-400:])
+    lock.write_text(key + chr(10))
+
+
 def snake(name):
     """MjolnirHammer -> mjolnir_hammer: the registry key a Norse sprite is found under when the content says n:auto."""
     return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
@@ -578,6 +602,7 @@ def gen(m):
     for rel, canvas in armor_.generate(m.armor, out).items():
         canvas.save(out / rel)
     write_sounds(m, out)
+    write_music(m, out)
     ps.item_ankh(ps.pal("gold"), 80, 80).save(out / "icon.png")
     return len(files)
 

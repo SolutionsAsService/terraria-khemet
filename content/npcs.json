@@ -211,7 +211,8 @@
     "item": "mod:BowOfHorus",
     "denom": 3
    }
-  ]
+  ],
+  "music_track": "khemet_judgement"
  },
  {
   "id": "SunPharaoh",
@@ -420,6 +421,7 @@
     "min": 10,
     "max": 16
    }
-  ]
+  ],
+  "music_track": "khemet_judgement"
  }
 ]

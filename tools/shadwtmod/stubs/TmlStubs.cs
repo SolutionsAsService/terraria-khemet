@@ -171,6 +171,7 @@ namespace Terraria.Localization { public static class Language { public static s
 namespace Terraria.Audio
 {
     public struct SoundStyle { public SoundStyle(string path) { } }
+    public static class MusicLoader { public static int GetMusicSlot(Terraria.ModLoader.Mod mod, string path) { return 0; } }
     public static class SoundEngine { public static void PlaySound(SoundStyle style, Microsoft.Xna.Framework.Vector2? position = null) { } }
 }
 namespace Terraria.IO { public class GameConfiguration { } }
@@ -266,6 +267,7 @@ namespace Terraria.ModLoader
     public abstract class ModNPC
     {
         public NPC NPC = new NPC();
+        public Mod Mod = new Mod();
         public int Type;
         public int AIType, AnimationType;
         public int Music;

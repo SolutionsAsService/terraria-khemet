@@ -18,7 +18,7 @@ Hard limits: stay code-generated; hitboxes and frame counts of existing enemies 
 | Armour: nemes, wesekh, shendyt styles; Pharaoh's and Duat Regalia | Vanilla look | TAKEN (K5) |
 | 44 synthesised sounds mapped to every item and creature | Sound identity | TAKEN (K6), not listened to |
 | Buff icons | Vanilla look | OPEN (unchanged) |
-| Music | Sound identity | OPEN: needs numpy, not installed (C: is low on space, owner approval needed) |
+| Music | Sound identity | TAKEN (K7): one boss theme rendered with gdmusic (numpy installed on D: with the owner's approval); not listened to; no biome or other-boss music (open) |
 | Second structure | Extend | OPEN: the generator has no Egyptian second structure kind |
 | Walls, trophies | Extend | OPEN |
 
@@ -50,3 +50,6 @@ Used: Silhouette, Vanilla look, Props, Restraint, Sound identity. Not used: Anim
 - Claim audit: measured (colour counts, envelope check, 44 sound reports), assumption (that the sprites read as vanilla-quality: the owner grades), unverified (how any sprite, armour piece or sound looks and sounds in the game client; boss balance).
 
 Open items: tomb cobra silhouette; buff icons; music; second structure; client check of sprites, armour and sounds; owner grade.
+
+## Update 2026-12-03 (music)
+- **K7 Boss theme.** `content/music/khemet_judgement.json`: D phrygian, 104 bpm, wooden flute lead over bowed strings, harp arpeggio, bass, kick and shaker; 36.9 s loop, -16 LUFS, peak -4.5 dBFS, loop seam ratio 0.15 (measured, `preview/music-report.json`). New generator support: `content/music/*.json` rendered to `Khemet/Music/<id>.wav` (lock file, GDMUSIC_DIR) and an NPC key `music_track`. Not listened to.
