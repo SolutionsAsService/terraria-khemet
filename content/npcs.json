@@ -144,7 +144,8 @@
     "min": 8,
     "max": 12
    }
-  ]
+  ],
+  "music_track": "khemet_tomb"
  },
  {
   "id": "Anubis",
@@ -275,7 +276,8 @@
     "min": 20,
     "max": 30
    }
-  ]
+  ],
+  "music_track": "khemet_sunrise"
  },
  {
   "id": "MummyPriest",
@@ -422,6 +424,6 @@
     "max": 16
    }
   ],
-  "music_track": "khemet_judgement"
+  "music_track": "khemet_apep"
  }
 ]

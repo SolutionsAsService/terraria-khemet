@@ -1,5 +1,80 @@
 [
  {
+  "duration_s": 53.33,
+  "peak_dbfs": -3.96,
+  "dc": 0.0,
+  "lufs": -15.0,
+  "seam_jump": 0.000433,
+  "seam_ratio": 0.035,
+  "seam_level_db": [
+   -23.4,
+   -19.2
+  ],
+  "rms_db_min": -33.1,
+  "rms_db_max": -15.8,
+  "quiet_seconds": 0,
+  "id": "khemet_apep",
+  "info": {
+   "loop_s": 53.33,
+   "bars": 16,
+   "sections": [
+    {
+     "name": "intro",
+     "start_bar": 1,
+     "bars": 2,
+     "start_s": 0.0,
+     "end_s": 6.67,
+     "key": "F#",
+     "mode": "harmonic_minor"
+    },
+    {
+     "name": "A",
+     "start_bar": 3,
+     "bars": 4,
+     "start_s": 6.67,
+     "end_s": 20.0,
+     "key": "F#",
+     "mode": "harmonic_minor"
+    },
+    {
+     "name": "B",
+     "start_bar": 7,
+     "bars": 4,
+     "start_s": 20.0,
+     "end_s": 33.33,
+     "key": "F#",
+     "mode": "harmonic_minor"
+    },
+    {
+     "name": "A2",
+     "start_bar": 11,
+     "bars": 4,
+     "start_s": 33.33,
+     "end_s": 46.67,
+     "key": "F#",
+     "mode": "harmonic_minor"
+    },
+    {
+     "name": "rest",
+     "start_bar": 15,
+     "bars": 2,
+     "start_s": 46.67,
+     "end_s": 53.33,
+     "key": "F#",
+     "mode": "harmonic_minor"
+    }
+   ],
+   "notes": 366,
+   "wet_ratio": 0.045,
+   "gain_db": -4.3
+  },
+  "render_s": 18.8,
+  "files": {
+   "wav": 6826712
+  },
+  "summary": "### Coils of Apep\n\nA rolling 6/8 in F sharp harmonic minor: a coiling pizzicato ostinato, heavy kicks and a bowed horn, the serpent that eats the sun.\n\n- Key and mode: F# harmonic_minor; tempo 108 bpm; 6/4; length 0:53 (16 bars), loops seamlessly.\n- Instruments: ocarina, bowed, bass, brush/shaker/kick, pizz.\n- Motif (degrees 1 b2 3 b2, in note names): F#3 G3 A3 G3.\n- Form: bars 1-2 (0:00) intro; bars 3-6 (0:06) A; bars 7-10 (0:20) B; bars 11-14 (0:33) A2; bars 15-16 (0:46) rest.\n- Main melody opening (a): F#3 G3 F#3 E3 C#3 F#3 C#3 F#3 G3 A3 ...\n"
+ },
+ {
   "duration_s": 36.92,
   "peak_dbfs": -4.49,
   "dc": 0.0,
@@ -68,10 +143,160 @@
    "wet_ratio": 0.04,
    "gain_db": -5.4
   },
-  "render_s": 8.9,
+  "render_s": 14.8,
   "files": {
    "wav": 4726196
   },
   "summary": "### Judgement of the Duat\n\nBoss theme: a driving 4/4 in D phrygian, bowed low strings, a flute lead, kick and shaker.\n\n- Key and mode: D phrygian; tempo 104 bpm; 4/4; length 0:36 (16 bars), loops seamlessly.\n- Instruments: wflute, bowed, bass, brush/shaker/kick, harp.\n- Motif (degrees 1 2 1 b7,, in note names): D4 Eb4 D4 B3.\n- Form: bars 1-2 (0:00) intro; bars 3-6 (0:04) A; bars 7-10 (0:13) B; bars 11-14 (0:23) A2; bars 15-16 (0:32) rest.\n- Main melody opening (a): D4 Eb4 D4 B3 D4 Eb4 F4 Eb4 D4 A4 ...\n"
+ },
+ {
+  "duration_s": 37.17,
+  "peak_dbfs": -4.26,
+  "dc": 0.0,
+  "lufs": -16.0,
+  "seam_jump": 0.011575,
+  "seam_ratio": 0.94,
+  "seam_level_db": [
+   -30.4,
+   -32.6
+  ],
+  "rms_db_min": -31.7,
+  "rms_db_max": -15.8,
+  "quiet_seconds": 0,
+  "id": "khemet_sunrise",
+  "info": {
+   "loop_s": 37.17,
+   "bars": 16,
+   "sections": [
+    {
+     "name": "intro",
+     "start_bar": 1,
+     "bars": 2,
+     "start_s": 0.0,
+     "end_s": 4.62,
+     "key": "G",
+     "mode": "lydian"
+    },
+    {
+     "name": "A",
+     "start_bar": 3,
+     "bars": 4,
+     "start_s": 4.62,
+     "end_s": 13.85,
+     "key": "G",
+     "mode": "lydian"
+    },
+    {
+     "name": "B",
+     "start_bar": 7,
+     "bars": 4,
+     "start_s": 13.85,
+     "end_s": 23.08,
+     "key": "G",
+     "mode": "lydian"
+    },
+    {
+     "name": "A2",
+     "start_bar": 11,
+     "bars": 4,
+     "start_s": 23.08,
+     "end_s": 32.31,
+     "key": "G",
+     "mode": "lydian"
+    },
+    {
+     "name": "rest",
+     "start_bar": 15,
+     "bars": 2,
+     "start_s": 32.31,
+     "end_s": 37.17,
+     "key": "G",
+     "mode": "lydian"
+    }
+   ],
+   "notes": 327,
+   "wet_ratio": 0.241,
+   "gain_db": -6.5
+  },
+  "render_s": 11.1,
+  "files": {
+   "wav": 4757212
+  },
+  "summary": "### The Barque of Ra\n\nA bright 4/4 in G lydian: celesta and ocarina over a rising pad and a steady hand-drum, a sun that does not set.\n\n- Key and mode: G lydian; tempo 104 bpm; 4/4; length 0:37 (16 bars), loops seamlessly.\n- Instruments: ocarina, celesta, pad, bass, brush/shaker/kick.\n- Motif (degrees 1 2 3 #4, in note names): G3 A3 B3 D4.\n- Form: bars 1-2 (0:00) intro; bars 3-6 (0:04) A; bars 7-10 (0:13) B; bars 11-14 (0:23) A2; bars 15-16 (0:32) rest.\n- Main melody opening (a): G3 A3 B3 D4 D4 B3 A3 G3 A3 B3 ...\n"
+ },
+ {
+  "duration_s": 58.56,
+  "peak_dbfs": -5.03,
+  "dc": 0.0,
+  "lufs": -17.0,
+  "seam_jump": 0.000292,
+  "seam_ratio": 0.067,
+  "seam_level_db": [
+   -31.1,
+   -34.9
+  ],
+  "rms_db_min": -32.7,
+  "rms_db_max": -17.0,
+  "quiet_seconds": 0,
+  "id": "khemet_tomb",
+  "info": {
+   "loop_s": 58.56,
+   "bars": 16,
+   "sections": [
+    {
+     "name": "intro",
+     "start_bar": 1,
+     "bars": 2,
+     "start_s": 0.0,
+     "end_s": 7.27,
+     "key": "C",
+     "mode": "phrygian"
+    },
+    {
+     "name": "A",
+     "start_bar": 3,
+     "bars": 4,
+     "start_s": 7.27,
+     "end_s": 21.82,
+     "key": "C",
+     "mode": "phrygian"
+    },
+    {
+     "name": "B",
+     "start_bar": 7,
+     "bars": 4,
+     "start_s": 21.82,
+     "end_s": 36.36,
+     "key": "C",
+     "mode": "phrygian"
+    },
+    {
+     "name": "A2",
+     "start_bar": 11,
+     "bars": 4,
+     "start_s": 36.36,
+     "end_s": 50.91,
+     "key": "C",
+     "mode": "phrygian"
+    },
+    {
+     "name": "rest",
+     "start_bar": 15,
+     "bars": 2,
+     "start_s": 50.91,
+     "end_s": 58.56,
+     "key": "C",
+     "mode": "phrygian"
+    }
+   ],
+   "notes": 155,
+   "wet_ratio": 0.314,
+   "gain_db": -5.6
+  },
+  "render_s": 22.1,
+  "files": {
+   "wav": 7496188
+  },
+  "summary": "### The Forgotten Pharaoh\n\nA heavy 4/4 in C phrygian: a low drone, slow kicks and a bowed lament with the flute far above.\n\n- Key and mode: C phrygian; tempo 66 bpm; 4/4; length 0:58 (16 bars), loops seamlessly.\n- Instruments: flute, bowed, bass, brush/shaker/kick, glass.\n- Motif (degrees 1 b2 b3 1, in note names): C4 C4 D4 C4.\n- Form: bars 1-2 (0:00) intro; bars 3-6 (0:07) A; bars 7-10 (0:21) B; bars 11-14 (0:36) A2; bars 15-16 (0:50) rest.\n- Main melody opening (a): C4 C4 D4 C4 Bb3 G3 Bb3 C4 C4 ...\n"
  }
 ]

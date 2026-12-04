@@ -53,3 +53,9 @@ Open items: tomb cobra silhouette; buff icons; music; second structure; client c
 
 ## Update 2026-12-03 (music)
 - **K7 Boss theme.** `content/music/khemet_judgement.json`: D phrygian, 104 bpm, wooden flute lead over bowed strings, harp arpeggio, bass, kick and shaker; 36.9 s loop, -16 LUFS, peak -4.5 dBFS, loop seam ratio 0.15 (measured, `preview/music-report.json`). New generator support: `content/music/*.json` rendered to `Khemet/Music/<id>.wav` (lock file, GDMUSIC_DIR) and an NPC key `music_track`. Not listened to.
+
+## Update 2026-12-04 (music, all bosses)
+- **K8 Three more boss themes** so every boss has its own: `khemet_tomb` (Forgotten Pharaoh, C phrygian, 66 bpm), `khemet_sunrise` (Sun Pharaoh, G lydian, 104 bpm, celesta and ocarina) and `khemet_apep` (Apep, 6/8 F# harmonic minor, 108 bpm, pizzicato coil). Anubis keeps `khemet_judgement`. The ambient "Sands of Ra" is not wired (no biome-music hook) and lives in the terraria-music library only.
+- Measured (gdmusic): all loops peak below -1 dBFS, seam ratios 0.04 to 0.94 (limit 1.5). Not heard by anyone.
+- Real-game test re-run after the change: package, load and `PLACED GrandPyramid ... chests=9/9` passed. A server plays no audio, so the real-client playback is unverified.
+- Open: biome music, a second structure, owner grade.

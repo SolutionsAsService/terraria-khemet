@@ -35,7 +35,7 @@ namespace Khemet.NPCs
             NPC.boss = true;
             NPC.npcSlots = 10f;
             NPC.lavaImmune = true;
-            Music = MusicLoader.GetMusicSlot(Mod, "Music/khemet_judgement");
+            Music = MusicLoader.GetMusicSlot(Mod, "Music/khemet_apep");
         }
 
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
