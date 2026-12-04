@@ -37,8 +37,21 @@ def bez(p0, pc, p1, t):
     return (u * u * p0[0] + 2 * u * t * pc[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * pc[1] + t * t * p1[1])
 
 
-def gleipnir(b, p0, pc, p1, spacing=4.2, broken=True):
-    n = 40
+def ring(b, x, y, rx, ry, lit=1.0):
+    """A chunky iron link: an elliptical ring, 2 px thick, lit from the upper left."""
+    n = int(6.3 * max(rx, ry)) + 8
+    for k in range(n):
+        a = 6.2832 * k / n
+        c, sn = math.cos(a), math.sin(a)
+        for th in (0.0, 1.0):
+            px, py = x + c * (rx - th), y + sn * (ry - th)
+            t = 4 + (-c - sn) * 1.9 - th * 1.6
+            put(b, px, py, R_IRON, max(1, min(7, int(round(t * lit)))))
+    put(b, x - rx + 1, y - ry * 0.5, R_IRON, 7)
+
+
+def gleipnir(b, p0, pc, p1, spacing=9.0, broken=True):
+    n = 60
     pts = [bez(p0, pc, p1, i / float(n)) for i in range(n + 1)]
     acc, last, links = 0.0, pts[0], [pts[0]]
     for q in pts[1:]:
@@ -49,34 +62,28 @@ def gleipnir(b, p0, pc, p1, spacing=4.2, broken=True):
             acc = 0.0
     for i, (x, y) in enumerate(links):
         x, y = int(round(x)), int(round(y))
-        if i % 2 == 0:       # face-on link: a 5 x 3 ring, lit from the top
-            for dx in range(-2, 3):
-                put(b, x + dx, y - 1, R_IRON, 6 if dx < 1 else 4)
-                put(b, x + dx, y + 1, R_IRON, 2 if dx > -2 else 3)
-            put(b, x - 2, y, R_IRON, 5)
-            put(b, x + 2, y, R_IRON, 2)
-        else:                # edge-on link: a bar
-            for dy in (-1, 0, 1):
-                put(b, x, y + dy, R_IRON, 5 if dy < 1 else 3)
-                put(b, x + 1, y + dy, R_IRON, 2)
-            put(b, x, y - 1, R_IRON, 7)
-    if broken and links:     # the snapped end: a heavy half-open link and a frost-bitten shard
+        if i % 2 == 0:       # face-on link: a 10 x 7 ring
+            ring(b, x, y, 5, 3.4)
+        else:                # edge-on link: a 4 x 10 loop seen from the side
+            ring(b, x, y, 2.2, 4.6, 0.85)
+    if broken and links:     # the snapped end: a heavy half-open link, a cracked shard and a spray of frost
         x, y = [int(round(v)) for v in links[-1]]
-        for dx in range(-3, 4):
-            put(b, x + dx, y + 2, R_IRON, 5 if dx < 0 else 3)
-        put(b, x + 3, y + 1, R_IRON, 6)
-        put(b, x + 4, y + 2, R_FROST, 5)
-        put(b, x - 3, y + 1, R_IRON, 7)
-        put(b, x, y + 3, R_IRON, 1)
+        ring(b, x + 2, y + 1, 5.5, 4.0)
+        for dx in range(-2, 4):                              # gap in the ring, ragged ends
+            put(b, x + 2 + 5, y + 1 + dx - 1, R_IRON, 0)
+        for k in range(5):
+            put(b, x + 8 + k, y + 4 - k // 2, R_IRON, 6 - k)
+        for k in range(3):
+            put(b, x + 7 + k, y - 1 - k, R_FROST, 6 - k)
 
 
 def cuff(b, c, ax, ay, rad, thick=2.6):
     """An iron band across a limb or neck: centre c, axis (ax, ay) is the direction the band runs."""
     p0 = (c[0] - ax * rad, c[1] - ay * rad)
     p1 = (c[0] + ax * rad, c[1] + ay * rad)
-    capsule(b, p0, p1, thick, thick, R_IRON, 0.6, fur=False, ao=True)
+    capsule(b, p0, p1, thick + 1.6, thick + 1.6, R_IRON, 0.6, fur=False, ao=True)
     capsule(b, (p0[0] + ay * 0, p0[1] - 1.0), (p1[0], p1[1] - 1.0), 0.8, 0.8, R_IRON, 2.0, fur=False, ao=False)
-    for k in (-0.6, 0.0, 0.6):                                  # rivets
+    for k in (-0.7, -0.35, 0.0, 0.35, 0.7):                      # rivets
         x, y = c[0] + ax * rad * k, c[1] + ay * rad * k
         put(b, x, y, R_IRON, 7)
         put(b, x + 1, y + 1, R_IRON, 1)
@@ -125,46 +132,69 @@ def head(b, cx, cy, s, ang, jaw, frame, mist):
     capsule(b, T(1.5, 5.2), T(16.8, 5.0), 0.9 * s, 0.7 * s, R_MOUTH, 0.0, fur=False, ao=False)
     for lx, ln in ((5.0, 3.6), (9.4, 7.6), (14.0, 5.2)):
         spike(b, T(lx - 1.4, 5.0), T(lx + 1.4, 5.0), T(lx + 0.4, 5.0 + ln), R_BONE, 1.0)
-    # snarl wrinkles
-    for k in range(4):
-        a, c2 = T(10.5 + k * 1.6, -2.4 + k * 0.4), T(11.4 + k * 1.6, 0.4 + k * 0.3)
-        for i in range(4):
-            f = i / 3.0
-            put(b, a[0] + (c2[0] - a[0]) * f, a[1] + (c2[1] - a[1]) * f, R_FUR, 0)
+    # snarl wrinkles: deep folds over the muzzle, lit on the upper lip of each fold
+    for k in range(6):
+        a, c2 = T(7.5 + k * 1.9, -3.6 + k * 0.35), T(9.0 + k * 1.9, 1.6 + k * 0.1)
+        for i in range(8):
+            f = i / 7.0
+            x, y = a[0] + (c2[0] - a[0]) * f + 1.2 * math.sin(f * 3.1 + k), a[1] + (c2[1] - a[1]) * f
+            put(b, x, y, R_FUR, 0)
+            put(b, x + 1, y, R_FUR, 4 if k % 2 else 5)
+    for k in range(3):                      # nose-bridge folds
+        a = T(12.5 + k * 1.5, -3.0 - k * 0.2)
+        for i in range(6):
+            put(b, a[0] + i * 0.9, a[1] + i * 0.35, R_FUR, 0)
+            put(b, a[0] + i * 0.9, a[1] + i * 0.35 - 1, R_FUR, 5)
     # scars across the muzzle and brow
     for (a, c2) in ((T(6.0, -6.0), T(11.0, 1.8)), (T(2.0, -1.0), T(0.0, 6.5))):
-        for i in range(9):
-            f = i / 8.0
+        for i in range(11):
+            f = i / 10.0
             x, y = a[0] + (c2[0] - a[0]) * f, a[1] + (c2[1] - a[1]) * f
             cell = b.get(int(x), int(y))
             if cell and cell[0] == R_FUR:
                 put(b, x, y, R_FROST, 3)
                 put(b, x - 1, y, R_FUR, 0)
-    # bloodied muzzle: wet red stains along the lip and over the jaw
-    for i in range(60):
-        lx = 6.0 + (_hash(i, 1, 55) % 120) / 8.0
-        ly = 4.0 + (_hash(i, 2, 55) % 40) / 14.0 - (1.8 if i % 4 == 0 else 0)
+    # gore: blood pooled at the gums, smeared over the lip, running down the fangs and dripping
+    for lx in (5.0, 9.4, 14.0):
+        gx, gy = T(lx, 5.2)
+        for dx in range(-2, 3):
+            for dy in range(0, 3):
+                put(b, gx + dx, gy + dy, R_BLOOD, 5 if dy == 0 else 4)
+        for dy in range(3, 7 + (frame + int(lx)) % 3):
+            put(b, gx + 1, gy + dy, R_BLOOD, 6 if dy < 5 else 5)
+        put(b, gx + 1, gy + 8 + (frame % 2) * 2, R_BLOOD, 7)
+    for i in range(34):
+        lx = 3.0 + (_hash(i, 1, 55) % 130) / 8.0
+        ly = 3.2 + (_hash(i, 2, 55) % 20) / 10.0
         x, y = T(lx, ly)
-        cell = b.get(int(x), int(y))
-        if cell and cell[0] in (R_FUR, R_FURF):
-            put(b, x, y, R_BLOOD, 4 + (i % 3))
+        for ddx, ddy in ((0, 0), (1, 0), (0, 1)):
+            cell = b.get(int(x) + ddx, int(y) + ddy)
+            if cell and cell[0] in (R_FUR, R_FURF):
+                put(b, x + ddx, y + ddy, R_BLOOD, 4 + (i % 3))
+    for lx, ln in ((9.0, 3.4), (13.0, 4.6)):                  # lower fangs blood-tipped
+        tx, ty = Tj(lx + 0.3, 5.0 - ln)
+        for dy in range(0, 3):
+            put(b, tx, ty + dy, R_BLOOD, 6)
     # nose
     nx, ny = T(18.4, 0.6)
     ellipse(b, nx, ny, 2.6 * s, 2.2 * s, ang, R_FUR, -2.4, fur=False, ao=False)
     sx, sy = T(17.4, -0.6)
     put(b, sx, sy, R_BONE, 5)
-    # brow, eye
-    ex, ey = T(6.0, -2.8)
+    # brow, eye: big, glowing icy slit under a heavy brow
+    ex, ey = T(6.2, -2.6)
     ex, ey = int(round(ex)), int(round(ey))
-    for i in range(-4, 5):
-        for j in (0, 1):
-            put(b, ex + i, ey + j + (1 if i < -1 else 0) - (1 if i > 2 else 0), R_EYE, 2 if abs(i) >= 4 else (3 if abs(i) >= 2 else 5 - j))
-    put(b, ex - 3, ey + 1, R_EYE, 1)
-    put(b, ex, ey + 1, R_EYE, 2)
-    put(b, ex + 1, ey + 1, R_EYE, 1)
-    b.src.append((ex, ey, 11, 'c'))
-    capsule(b, T(1.5, -5.3), T(10.5, -3.2), 2.1 * s, 1.3 * s, R_FUR, -1.8, fur=False, ao=False)
-    put(b, ex - 3, ey - 1, R_FUR, 0)
+    capsule(b, T(0.5, -7.0), T(11.5, -4.2), 2.6 * s, 1.7 * s, R_FUR, -2.0, fur=False, ao=False)
+    for j in range(-2, 3):
+        wdt = 6 - abs(j) * 1 if abs(j) < 2 else 4
+        for i in range(-wdt, wdt + 1):
+            ii = i + (1 if j > 0 else 0)
+            t = 7 if (abs(i) < 3 and j == 0) else (5 if abs(i) < wdt - 1 else 3)
+            put(b, ex + i, ey + j - (1 if i > 3 else 0) + (1 if i < -3 else 0), R_EYE, t)
+    for dy in (-1, 0, 1):                                      # dark slit pupil
+        put(b, ex + 1, ey + dy, R_FUR, 0)
+    b.src.append((ex, ey, 17, 'c'))
+    for i in range(-7, 8):                                     # shadow line under the brow, lit lid edge above
+        put(b, ex + i, ey - 3 + (i > 2) - (i < -3), R_FUR, 0)
     # drool and frost-breath
     if jaw > 0.2:
         b.src.append((T(8, 6.5)[0], T(8, 6.5)[1], 6 * s, 'e'))
@@ -175,17 +205,9 @@ def head(b, cx, cy, s, ang, jaw, frame, mist):
             put(b, x0 + 0.2 * i, y0 + 1 + i, R_FROST, 5 if i % 3 == 0 else 3)
         put(b, x0 + 0.2 * ln, y0 + 1 + ln, R_FROST, 6)
     nxm, nym = T(19.5, 0.0)
-    for i in range(14):
-        ph = frame * 1.57 + i * 0.7
-        mx = nxm + 3 + i * 1.7 + 2.2 * math.sin(ph)
-        my = nym + 3 - i * 0.6 + 2.0 * math.cos(ph) + i * 0.3
-        rad = 1.0 + (i % 4) * 0.55 * mist
-        if mist > 0.2 and (_hash(i, frame, 12) % 4):
-            for yy in range(int(my - rad), int(my + rad) + 1):
-                for xx in range(int(mx - rad), int(mx + rad) + 1):
-                    d = math.hypot(xx - mx, yy - my)
-                    if d <= rad:
-                        b.put(xx, yy, R_MIST, 6 - d * 1.6 - i * 0.12)
+    for i in range(4):
+        ph = frame * 1.57 + i * 0.9
+        puff(b, nxm + 5 + i * 5 + 1.5 * math.sin(ph), nym + 1 - i * 1.0 + 1.5 * math.cos(ph), (2.2 + i * 0.9) * (0.8 + 0.3 * mist), i)
 
 
 # ------------------------------------------------------------------ limbs
@@ -252,6 +274,79 @@ def tops_of(b):
     return tops
 
 
+def puff(b, x, y, r, seed=0):
+    """A clean snow/mist cluster: a lit disc with a few bulges, shaded from the top left, no stray pixels."""
+    for k, (ox, oy, rr) in enumerate(((0, 0, r), (-r * 0.8, r * 0.25, r * 0.7), (r * 0.85, r * 0.2, r * 0.75), (r * 0.1, -r * 0.7, r * 0.6))):
+        cx, cy = x + ox, y + oy
+        for yy in range(int(cy - rr) - 1, int(cy + rr) + 2):
+            for xx in range(int(cx - rr) - 1, int(cx + rr) + 2):
+                d = math.hypot(xx - cx, yy - cy)
+                if d <= rr:
+                    t = 6.4 - d / max(rr, 1) * 2.2 + ((xx - cx) * 0.25 + (yy - cy) * 0.35) * -1 * -1 * -0.5
+                    cell = b.get(xx, yy)
+                    if cell is None or cell[0] == R_MIST:
+                        b.put(xx, yy, R_MIST, max(2, min(7, int(round(t - (yy - cy) * 0.3)))))
+
+
+def snow_caps(b, torso_tops, x0, x1, peak, base):
+    """Thick drifts of snow on top of the silhouette: depth swells over the shoulders, thin tips on spikes, with hanging icicles."""
+    tops = dict((x, (ty, 99)) for x, ty in torso_tops.items() if x0 <= x < x1)
+    caps = {}
+    for x, (y, run) in tops.items():
+        k = max(0.0, 1 - abs(x - peak) / 62.0)
+        dep = (base + 8.0 * k) * (0.72 + 0.34 * math.sin(x * 0.45) + 0.22 * math.sin(x * 1.31 + 2.0))
+        dep = min(dep, run * 0.45 if run < 12 else dep)
+        caps[x] = (y, max(1, int(round(dep))))
+    for x, (y, d) in caps.items():
+        dl = caps.get(x - 1, (y, d))[1]
+        for j in range(d):
+            cell = b.get(x, y + j)
+            if not cell or cell[0] in (R_EYE, R_RUNE, R_IRON):
+                break
+            t = 7 if j == 0 else (6 if j == 1 else (5 if j < d - 1 else 3))
+            if j == d - 1 and d > 3:
+                t = 3 if x % 2 else 4
+            put(b, x, y + j, R_FROST, t)
+    for x, (y, d) in caps.items():                                 # icicles hanging off the thick drifts
+        if d >= 5 and _hash(x, 3, 71) % 4 == 0 and b.get(x, y + d):
+            ln = 3 + _hash(x, 5, 72) % 5
+            for j in range(ln):
+                for dx in ((0, 1) if j < ln // 2 else (0,)):
+                    cell = b.get(x + dx, y + d + j)
+                    if cell and cell[0] in (R_FUR, R_FURF, R_FURW, R_FROST):
+                        put(b, x + dx, y + d + j, R_FROST, 6 - j * 6 // ln if dx == 0 else 3)
+
+
+def icicles(b, y_lo, y_hi, x0, x1, tops_down):
+    for x in range(x0, x1, 3):
+        if _hash(x, 9, 73) % 3:
+            continue
+        for y in range(y_lo, y_hi):
+            if b.get(x, y) and not b.get(x, y + 1):
+                ln = 3 + _hash(x, y, 74) % 6
+                for j in range(ln):
+                    put(b, x, y + 1 + j, R_FROST, 6 - j * 5 // ln)
+                    if j < ln // 2:
+                        put(b, x + 1, y + 1 + j, R_FROST, 3)
+                break
+
+
+def glyph(b, o, g, tone, frame, gi, widen=True):
+    for j in range(len(g) - 1):
+        (x0, y0), (x1, y1) = g[j], g[j + 1]
+        n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+        for k in range(n + 1):
+            f = k / float(n)
+            x, y = int(o[0] + x0 + (x1 - x0) * f), int(o[1] + y0 + (y1 - y0) * f)
+            cell = b.get(x, y)
+            if cell and cell[0] in (R_FUR, R_FURF, R_FURW, R_RUNE):
+                t = tone + (1 if (frame + gi) % 2 == 0 else 0)
+                put(b, x, y, R_RUNE, t)
+                c2 = b.get(x + 1, y)
+                if widen and c2 and c2[0] in (R_FUR, R_FURF):
+                    put(b, x + 1, y, R_RUNE, max(1, t - 2))
+
+
 def tail(b, base, frame, bob):
     p = frame * math.pi / 2
     x, y = base
@@ -269,10 +364,13 @@ def tail(b, base, frame, bob):
     for i in range(0, len(pts) - 1):                        # bristled brush along the tail
         (x0, y0), (x1, y1) = pts[i], pts[i + 1]
         r = max(3.0, 12.0 - i * 0.8)
-        spike(b, (x0 - 2, y0 + r - 3), (x0 + 5, y0 + r - 1), (x0 - 7 + math.sin(p + i), y0 + r + 7 + (i % 3)), R_FUR, -0.6)
-        spike(b, (x0 - 3, y0 - r + 3), (x0 + 5, y0 - r + 3), (x0 - 6, y0 - r - 7 - (i % 2) * 2), R_FUR, 0.6)
+        spike(b, (x0 - 2, y0 + r - 3), (x0 + 5, y0 + r - 1), (x0 - 7 - _hash(i, 1, 41) % 4 + math.sin(p + i), y0 + r + 4 + _hash(i, 2, 41) % 9), R_FUR, -0.6)
+        spike(b, (x0 - 3, y0 - r + 3), (x0 + 5, y0 - r + 3), (x0 - 6 - _hash(i, 3, 41) % 5, y0 - r - 4 - _hash(i, 4, 41) % 10), R_FUR, 0.6)
     ex, ey = pts[-1]
-    spike(b, (ex, ey - 3), (ex, ey + 3), (ex - 11, ey + 1 + math.sin(p) * 3), R_FUR, 0.0)
+    for k in range(6):                                      # fanned plume, each lock its own length
+        ang = math.pi + (k - 2.5) * 0.34 + 0.18 * math.sin(p + k * 0.6)
+        ln = 15 + _hash(k, 1, 42) % 10
+        spike(b, (ex + 1, ey - 3 + k), (ex + 1, ey + 1 + k), (ex + math.cos(ang) * ln, ey + 2 + math.sin(ang) * ln * 0.8), R_FUR, 0.3 - k * 0.15)
 
 
 # ------------------------------------------------------------------ scene
@@ -298,25 +396,29 @@ def boss_fenrir(frame, w=W_, h=H_):
     # far-side hackles behind the body
     torso(b, bob)
     tops = tops_of(b)
-    for i, x in enumerate(range(40, 184, 8)):                 # the bristling spine ridge, tallest over the shoulders
+    for i, x in enumerate(range(38, 188, 6)):                 # bristling spine ridge: uneven clumps, tallest over the shoulders
+        x += _hash(i, 1, 81) % 3 - 1
         top = tops.get(x, 90) + 4
-        hgt = 9 + 3 * math.sin(i * 1.7) + 12 * max(0.0, 1 - abs(x - 150) / 34.0) + 2 * math.sin(p + i)
-        lean = -2.5 - 0.1 * (x - 40) / 10.0
-        spike(b, (x - 4.5, top + 4), (x + 4.5, top + 4), (x + lean * 3.0 - 1, top - hgt * 1.15), R_FUR, 0.2 + (i % 3) * 0.5)
+        hgt = 7 + 7 * ((_hash(i, 2, 81) % 100) / 100.0) + 3 * math.sin(i * 1.7) + 14 * max(0.0, 1 - abs(x - 150) / 34.0) + 2 * math.sin(p + i)
+        lean = -2.2 - 0.12 * (x - 40) / 10.0 - (_hash(i, 3, 81) % 3)
+        spike(b, (x - 5, top + 4), (x + 4.5, top + 4), (x + lean * 3.4 - 1, top - hgt * 1.2), R_FUR, 0.2 + (i % 3) * 0.5)
+    for k, (x, hh, lean) in enumerate(((126, 24, -20), (141, 30, -24), (156, 27, -18), (170, 20, -12), (110, 17, -17))):   # long hackle blades breaking the outline
+        top = tops.get(x, 90) + 6
+        spike(b, (x - 6, top + 6), (x + 5, top + 5), (x + lean + 2 * math.sin(p + k), top - hh), R_FUR, 0.5)
     tufts(b, [(70, 124 + bob), (100, 124 + bob), (130, 126 + bob), (158, 134 + bob)], 10, 7, (-0.25, 1.0), R_FUR, -1.0, 4)
     tufts(b, [(172, 112 + bob), (182, 124 + bob), (178, 140 + bob)], 6, 9, (0.4, 0.9), R_FUR, -0.4, 6)     # chest ruff
     hind_leg(b, (84, 114 + bob), fNH, 0.0, frame, 41, True)
     elb, wri = front_leg(b, (158, 118 + bob), fNF, 0.0, frame, 51, True)
 
     # neck, mane, head: lowered, lunging
-    hx, hy = 210 + 2 * math.sin(p + 0.5), 116 + bob + 3 * math.sin(p)
+    hx, hy = 197 + 2 * math.sin(p + 0.5), 113 + bob + 3 * math.sin(p)
     capsule(b, (150, 84 + bob), (hx - 20, hy - 6), 23, 17, R_FUR, 0.0, seed=62)
     capsule(b, (156, 100 + bob), (hx - 18, hy + 6), 19, 14, R_FUR, -0.4, seed=63)
     for i, (x, y, tx, ty) in enumerate(((158, 66, 140, 46), (168, 68, 154, 44), (178, 74, 168, 52), (188, 80, 182, 60), (150, 70, 126, 54), (166, 94, 142, 82), (180, 100, 160, 100), (176, 112, 160, 122))):
         spike(b, (x - 4, y - 2), (x + 4, y + 3), (tx + math.sin(p + i), ty), R_FUR, 0.4 - 0.12 * (i % 3))
     tufts(b, [(176, 118 + bob), (196, 126 + bob), (208, 124 + bob)], 5, 8, (0.1, 1.0), R_FUR, -0.7, 8)
-    jaw = (0.80, 1.05, 0.55, 0.95)[frame]
-    head(b, hx, hy, 2.45, 0.2 + 0.03 * math.sin(p), jaw, frame, (1.0, 0.6, 1.4, 0.9)[frame])
+    jaw = (0.70, 0.88, 0.50, 0.80)[frame]
+    head(b, hx, hy, 2.95, 0.2 + 0.03 * math.sin(p), jaw, frame, (1.0, 0.6, 1.4, 0.9)[frame])
 
     # Gleipnir: collar, fetter, snapped chains swinging
     c = (hx - 38, hy - 4)
@@ -329,20 +431,18 @@ def boss_fenrir(frame, w=W_, h=H_):
     cuff(b, fm, 1.0, 0.0, 6.5, 2.6)
     gleipnir(b, (fm[0] - 6, fm[1] + 2), (fm[0] - 40 + math.cos(p) * 8, GY - 20), (fm[0] - 76 + math.sin(p) * 10, GY - 3))
 
-    # ---- runes on the shoulder, glowing
-    rb = (146, 82 + bob)
-    glyphs = [[(0, 0), (0, 9), (4, 4), (0, 4)], [(10, 0), (10, 9), (14, 9)], [(22, 1), (28, 8), (22, 8), (28, 1)]]
-    for gi, g in enumerate(glyphs):
-        for j in range(len(g) - 1):
-            (x0, y0), (x1, y1) = g[j], g[j + 1]
-            n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
-            for k in range(n + 1):
-                f = k / float(n)
-                x, y = int(rb[0] + x0 + (x1 - x0) * f), int(rb[1] + y0 + (y1 - y0) * f)
-                cell = b.get(x, y)
-                if cell and cell[0] in (R_FUR, R_FURF):
-                    put(b, x, y, R_RUNE, 3 + (1 if (frame + gi) % 2 == 0 else 0))
-    b.src.append((rb[0] + 14, rb[1] + 5, 12, 'c'))
+    # ---- runes: shoulder, flank, haunch and foreleg, glowing
+    G = [[[(0, 0), (0, 9), (4, 4), (0, 4)], [(10, 0), (10, 9), (14, 9)], [(22, 1), (28, 8), (22, 8), (28, 1)]],
+         [[(0, 0), (6, 5), (0, 10), (6, 10)], [(12, 0), (12, 10)], [(12, 5), (19, 0)], [(26, 0), (26, 10), (32, 5), (26, 5)]],
+         [[(0, 5), (7, 0), (14, 5), (7, 10), (0, 5)], [(7, 0), (7, 10)]]]
+    spots = ((rb := (146, 82 + bob)), (96, 96 + bob), (52, 98 + bob), (elb[0] - 6, elb[1] - 6))
+    for si, o in enumerate(spots):
+        for gi, g in enumerate(G[si % 3] if si < 3 else G[2]):
+            glyph(b, o, g, 4, frame, gi + si)
+        b.src.append((o[0] + 10, o[1] + 5, 12, 'c'))
+    for gi, g in enumerate(G[2]):                       # leg rune
+        glyph(b, (wri[0] - 5, wri[1] - 14), g, 4, frame, gi)
+    b.src.append((wri[0] + 2, wri[1] - 9, 8, 'c'))
 
     # scars on the shoulder and flank
     for pts in (((120, 78 + bob), (136, 94 + bob), (140, 108 + bob)), ((92, 92 + bob), (100, 104 + bob), (98, 118 + bob)), ((126, 76 + bob), (142, 86 + bob))):
@@ -385,28 +485,20 @@ def boss_fenrir(frame, w=W_, h=H_):
                     b.cell[y * b.w + x] = (R_FURF, min(7, cc[1] + 2))
             up1, up2 = at(x, y - 1) is None, at(x, y - 2) is None
             hv = _hash(x, y, 31) % 100
-            if up1 and hv < 88:
+            if up1 and hv < 40:
                 b.cell[y * b.w + x] = (R_FROST, min(7, 4 + (hv % 3)))
-            elif up2 and hv < 55:
-                b.cell[y * b.w + x] = (R_FROST, 3 + (hv % 2))
-            elif at(x, y - 3) is None and hv < 22:
-                b.cell[y * b.w + x] = (R_FROST, 2)
-    # frost-rimed clumps on the spine and shoulder
-    for x in range(48, 200):
-        for y in range(b.h):
-            cc = b.cell[y * b.w + x]
-            if cc:
-                if cc[0] == R_FUR and _hash(x // 3, y // 3, 7) % 100 < 9 and y < tops.get(x, 90) + 12:
-                    b.cell[y * b.w + x] = (R_FROST, 2 + _hash(x, y, 8) % 3)
-                break
-
-    # ---- ground rime and breath-sparkle
-    for i in range(14):
-        gx = 20 + (_hash(i, 5, 3) % 230)
-        gy = GY + (_hash(i, 6, 3) % 3)
-        if (i + frame) % 2 == 0 and not b.get(gx, gy):
-            put(b, gx, gy, R_FROST, 3)
-            put(b, gx + 1, gy, R_FROST, 2)
+    # ---- thick snow drifts over spine, shoulders and haunch, icicles, then kicked-up snow and breath
+    snow_caps(b, tops, 34, 206, 150, 4.2)
+    icicles(b, 60, 160, 90, 170, True)
+    for (fx, fy, k) in ((fNF, 0, 0), (fFF, 0, 1), (fNH, 0, 2), (fFH, 0, 3)):
+        pl = math.sin(p + (math.pi if k in (1, 2) else 0)) 
+        sz = 3.4 + 1.0 * (frame % 2) if pl <= 0.2 else 2.2
+        puff(b, fx[0] - 14 - 2 * (frame % 2), GY - 3, sz, k)
+        puff(b, fx[0] - 22, GY - 6 - (frame % 2) * 2, sz * 0.7, k + 4)
+    for i in range(5):                                  # flat rime at the ground line, as clean dashes
+        gx = 18 + i * 52 + _hash(i, 5, 3) % 20
+        for dx in range(4):
+            put(b, gx + dx, GY + 1, R_FROST, 4 - dx // 2)
 
     # ---- assemble, with a selective outline in the darkest tone of what it surrounds
     out = Canvas(w, h)

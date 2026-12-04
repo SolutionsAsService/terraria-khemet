@@ -112,7 +112,7 @@ def folds(ax, ay, n, ph, amp=0.26, k=0.30, cells=None, base=0.55, reach=55.0):
     return f
 
 
-def feather(c, p0, ang, L, wid, rp, base, tip=None, tipt=0.8):
+def feather(c, p0, ang, L, wid, rp, base, tip=None, tipt=0.8, mid=None, midt=0.45):
     """One barbed feather: rib highlight, sloping vane lit from the upper left, barb grooves, shadowed under-edge, rounded tip, optional contrasting tip colour."""
     ca, sa = math.cos(ang), math.sin(ang)
     x0, y0 = p0
@@ -146,7 +146,7 @@ def feather(c, p0, ang, L, wid, rp, base, tip=None, tipt=0.8):
                 v -= 0.16
             if t < 0.1:
                 v -= 0.12
-            r_ = tip if (tip is not None and t > tipt) else rp
+            r_ = tip if (tip is not None and t > tipt) else (mid if (mid is not None and t > midt) else rp)
             c.set(x, y, r_[int(clamp(v, 0, 0.999) * 8)])
 
 
@@ -159,70 +159,145 @@ def lerp2(a, b, t):
     return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
 
+TLEN = (1.0, .7, .9, .6, .85, .55, .95, .65, .8, .58, .92, .72)
+SLEN = (.6, .95, .5, .85, .7, 1.0, .55, .9, .65, .8, .5, .9)
+
+
+def _fit(c, cx, cy, a, r0, L, mg):
+    ca, sa = math.cos(a), math.sin(a)
+    while L > 5 and not (mg <= cx + ca * (r0 + L) < c.w - mg and mg <= cy + sa * (r0 + L) < c.h - mg):
+        L -= 1
+    return L
+
+
+def tongue(c, cx, cy, a, r0, L, wid, ph, seed, amp, base=0.96):
+    """Flame-tongue flare: an S-curved, tapering lick, white-hot at the root and cooling to red, with streak texture."""
+    ca, sa = math.cos(a), math.sin(a)
+    nx, ny = -sa, ca
+    best = {}
+    steps = int(L * 1.5) + 2
+    for i in range(steps + 1):
+        t = i / steps
+        off = amp * math.sin(t * 3.3 + ph + seed) * t
+        px, py = cx + ca * (r0 + L * t) + nx * off, cy + sa * (r0 + L * t) + ny * off
+        wd = wid * (1 - t) ** 0.75 * (1 + 0.16 * math.sin(t * 9 + seed))
+        if wd < 0.6:
+            continue
+        for y in range(int(py - wd - 1), int(py + wd + 2)):
+            for x in range(int(px - wd - 1), int(px + wd + 2)):
+                d = math.hypot(x + .5 - px, y + .5 - py)
+                if d > wd:
+                    continue
+                v = base - 0.72 * t - 0.2 * (d / wd) ** 1.5
+                lat = (x + .5 - px) * nx + (y + .5 - py) * ny
+                if int(abs(lat) * 1.2 + t * L / 3.0) % 3 == 0:
+                    v -= 0.07
+                if (x, y) not in best or best[(x, y)] < v:
+                    best[(x, y)] = v
+    for (x, y), v in best.items():
+        if 0 <= x < c.w and 0 <= y < c.h:
+            c.set(x, y, FIRE[int(clamp(v, 0, 0.999) * 8)])
+
+
+def orb(c, glow, ox, oy, r, ph, pulse, seed):
+    for (x, y) in disc(ox, oy, r + 3):
+        d = math.hypot(x + .5 - ox, y + .5 - oy)
+        i = 1 - d / (r + pulse * 0.6)
+        if i > 0.55:
+            t = FIRE[7]
+        elif i > 0.38:
+            t = FIRE[6]
+        elif i > 0.24:
+            t = FIRE[5]
+        elif i > 0.1:
+            t = FIRE[4]
+        elif i > -0.06:
+            t = FIRE[3]
+        else:
+            t = FIRE[2]
+        c.set(x, y, t)
+        if i <= 0.1:
+            glow.add((x, y))
+    for k in range(8):
+        a = k * math.pi / 4 + 0.3 + seed
+        L = (r * 0.9 + 3 * math.sin(ph + k * 1.3)) * (1.0 if k % 2 else 0.7)
+        tongue(c, ox, oy, a, r - 1, L, r * 0.35, ph, k * 1.7 + seed, 3.0)
+
+
 def boss_sun(frame, w=270, h=260):
     c = Canvas(w, h)
     f = frame % 4
     ph = f * math.pi / 2
     sn = math.sin(ph)
     dy = [0, -1, -2, -1][f]
-    beat = [0, -7, -13, -6][f]                      # wing beat (wrist rise)
+    beat = [0, -7, -13, -6][f]
     pulse = [0, 1, 2, 1][f]
     glow = set()
     HX, HY = CX, 84 + dy
+    DY0 = 102                                                       # disc centre y (behind the head and crown)
+    RR = 66
 
-    # ================================================================ sun disc, banded corona, rotating rays
-    rot = math.radians(f * 3.75)
-    for k in range(24):
-        a = k * math.pi / 12 + rot - math.pi / 2
-        long_ = k % 2 == 0
-        Ln = (50 + 4 * pulse * (1 if k % 4 == 0 else 0.5)) if long_ else (30 + 2 * pulse)
-        wd = 7.0 if long_ else 5.0
-        r0 = R - 6
+    # ================================================================ blazing sun: textured spikes, flame-tongue flares, white-hot banded disc
+    for k in range(12):                                             # straight textured rays of differing lengths (breathing)
+        a = math.radians(k * 30 + 22)
+        Ln = (14 + 24 * SLEN[k]) * (1 + 0.12 * math.sin(ph + k * 1.7 + 1.0))
+        Ln = _fit(c, CX, DY0, a, RR, Ln, 3)
+        wd = 6.5
+        r0 = RR - 8
         ca, sa = math.cos(a), math.sin(a)
         nx, ny = -sa, ca
-        pts = [(CX + ca * r0 + nx * wd, DCY + sa * r0 + ny * wd), (CX + ca * (R + Ln), DCY + sa * (R + Ln)), (CX + ca * r0 - nx * wd, DCY + sa * r0 - ny * wd)]
-        cells = _mask(pts)
+        cells = _mask([(CX + ca * r0 + nx * wd, DY0 + sa * r0 + ny * wd), (CX + ca * (RR + Ln), DY0 + sa * (RR + Ln)), (CX + ca * r0 - nx * wd, DY0 + sa * r0 - ny * wd)])
         sgn = 1.0 if (nx * LX + ny * LY) > 0 else -1.0
         for (x, y) in cells:
-            dxp, dyp = x + .5 - CX, y + .5 - DCY
-            t = clamp(((dxp * ca + dyp * sa) - r0) / (R + Ln - r0))
-            u = (dxp * nx + dyp * ny)
-            v = 0.86 - 0.62 * t + 0.14 * clamp(u / wd * sgn * 2, -1, 1) * (1 - t)
-            if abs(u) < 0.7 and t < 0.8:
-                v += 0.08
+            dxp, dyp = x + .5 - CX, y + .5 - DY0
+            t = clamp(((dxp * ca + dyp * sa) - r0) / (RR + Ln - r0))
+            u = dxp * nx + dyp * ny
+            v = 0.84 - 0.58 * t + 0.14 * clamp(u / wd * sgn * 2, -1, 1) * (1 - t)
+            if abs(u) < 0.8 and t < 0.85:
+                v += 0.1
+            if int(t * (RR + Ln - r0) / 3.5) % 2 == 0 and abs(u) > 1.5:
+                v -= 0.07
             c.set(x, y, FIRE[int(clamp(v, 0, 0.999) * 8)])
-    hx0, hy0 = HX, HY - 4
-    for y in range(DCY - R - 1, DCY + R + 2):
-        for x in range(CX - R - 1, CX + R + 2):
-            dxp, dyp = x + .5 - CX, y + .5 - DCY
-            d = math.hypot(dxp, dyp) / R
+    for k in range(12):                                             # flame-tongue flares
+        a = math.radians(k * 30 + 7)
+        Ln = (22 + 26 * TLEN[k]) * (1 + 0.18 * math.sin(ph + k * 0.9))
+        Ln = _fit(c, CX, DY0, a, RR - 4, Ln, 8)
+        tongue(c, CX, DY0, a, RR - 4, Ln, 8.5, ph, k * 2.3, 5.0 * (1 if k % 2 else -1))
+    for y in range(DY0 - RR - 1, DY0 + RR + 2):
+        for x in range(CX - RR - 1, CX + RR + 2):
+            dxp, dyp = x + .5 - CX, y + .5 - DY0
+            d = math.hypot(dxp, dyp) / RR
             if d > 1.0:
                 continue
-            ang = math.degrees(math.atan2(dyp, dxp)) + f * 3.75
-            hd = math.hypot(x + .5 - hx0, y + .5 - hy0)
-            v = 0.26 + 0.46 * (1 - d) ** 1.1 + 0.52 * max(0.0, 1 - hd / 40.0) ** 1.3 + 0.045 * math.sin(math.radians(ang * 12))
-            v += 0.05 * math.sin(d * 40.0 - ph)
-            if d > 0.84:                                         # engraved gold rim
-                rv = 0.5 + 0.30 * ((dxp * LX + dyp * LY) / R)
-                if 0.88 < d < 0.96 and int((ang % 360) / 7.5) % 2 == 0:
+            ang = math.degrees(math.atan2(dyp, dxp))
+            nz = ((x * 73856093) ^ (y * 19349663)) >> 4
+            v = 1.18 - 0.62 * d ** 1.5
+            v = 0.45 * v + 0.55 * (int(v * 6.0) / 6.0 + 0.04)         # corona banding
+            v += 0.05 * math.sin(math.radians(ang * 7) + d * 11.0 - ph) + 0.035 * ((nz % 7) / 6.0 - 0.5)
+            if d > 0.89:
+                rv = 0.5 + 0.32 * ((dxp * LX + dyp * LY) / RR)
+                if 0.92 < d < 0.975 and int(((ang % 360) / 360.0) * 48) % 2 == 0:
                     rv -= 0.26
-                if d > 0.975 or d < 0.855:
-                    rv += 0.14 if d > 0.975 else -0.2
+                if d > 0.975:
+                    rv += 0.16
+                elif d < 0.92:
+                    rv -= 0.18
                 c.set(x, y, GOLD[int(clamp(rv, 0, 0.999) * 8)])
             else:
                 c.set(x, y, FIRE[int(clamp(v, 0, 0.999) * 8)])
-    # corona haze: stepped glow falloff beyond the rays' bases (dithered, no alpha)
-    for y in range(DCY - R - 26, DCY + R + 27):
-        for x in range(CX - R - 26, CX + R + 27):
+    for y in range(DY0 - RR - 28, DY0 + RR + 29):                   # heat haze: wavering stepped glow beyond the disc
+        for x in range(CX - RR - 28, CX + RR + 29):
             if not (0 <= x < w and 0 <= y < h) or c.px[y * w + x][3]:
                 continue
-            d = math.hypot(x + .5 - CX, y + .5 - DCY) - R
-            if d <= 0 or d > 24:
+            dxp, dyp = x + .5 - CX, y + .5 - DY0
+            lim = 22 + 6 * math.sin(math.atan2(dyp, dxp) * 9 + ph)
+            d = math.hypot(dxp, dyp) - RR
+            if d <= 0 or d > lim:
                 continue
-            i = 1 - d / 24.0
-            if i > 0.62:
+            i = 1 - d / lim
+            if i > 0.6:
                 t = FIRE[3]
-            elif i > 0.40:
+            elif i > 0.4:
                 t = FIRE[2]
             elif i > 0.22:
                 t = FIRE[1]
@@ -233,65 +308,67 @@ def boss_sun(frame, w=270, h=260):
             c.set(x, y, t)
             glow.add((x, y))
 
-    # ================================================================ wings
+    # ================================================================ wings (left raised, right drooping)
+    WS = {-1: ((CX - 70, 78 + beat * 0.9 + dy), (CX - 50, 100 + beat * 0.4 + dy), -17), 1: ((CX + 66, 116 + beat * 0.25 + dy), (CX + 48, 124 + dy), 10)}
     for s in (-1, 1):
-        X = lambda dx, s=s: CX + s * dx
-        Wr = (X(66), 94 + beat + dy)
-        El = (X(48), 110 + beat * 0.5 + dy)
-        Sh = (X(26), 122 + dy)
-        for k in range(9):                                           # secondaries (back row, hang down)
+        Wr, El, rot = WS[s]
+        Sh = (CX + s * 26, 122 + dy)
+        for k in range(9):                                           # secondaries: gold, crimson, lapis tips
             t = k / 8.0
             b = lerp2(Wr, Sh, 0.08 + 0.84 * t)
-            feather(c, b, ang_s(64 + t * 46 + beat * 0.45, s), 72 - t * 18, 7.2, GOLD, 0.55 + 0.05 * (k % 2), CRIM, 0.82)
-        for k in range(9):                                           # primaries (the long fan beyond the wrist)
+            feather(c, b, ang_s(64 + t * 46 + beat * 0.45 + rot * 0.6, s), 72 - t * 18, 7.2, GOLD, 0.55 + 0.05 * (k % 2), LAPIS, 0.86, CRIM, 0.52)
+        for k in range(9):                                           # primaries: gold root, crimson, lapis tips
             t = k / 8.0
             b = lerp2(Wr, El, 0.5 * t)
-            feather(c, b, ang_s(-17 + t * 68 + beat * 1.0, s), 70 - t * 18, 6.8, LINEN, 0.60 + 0.05 * (k % 2), LAPIS, 0.72)
+            feather(c, b, ang_s(-17 + t * 68 + beat * 1.0 + rot, s), 70 - t * 18, 6.8, GOLD, 0.60 + 0.05 * (k % 2), LAPIS, 0.7, CRIM, 0.36)
         for k in range(8):                                           # primary coverts
             t = k / 7.0
             b = lerp2(Wr, El, 0.05 + 0.95 * t)
-            feather(c, b, ang_s(-10 + (1 - t) * 14 + t * 58 + beat * 0.9, s), 34 - t * 6, 5.6, LAPIS, 0.58 + 0.04 * (k % 2))
+            feather(c, b, ang_s(-10 + (1 - t) * 14 + t * 58 + beat * 0.9 + rot, s), 34 - t * 6, 5.6, CRIM, 0.6 + 0.04 * (k % 2), GOLD, 0.78)
         for k in range(8):                                           # secondary coverts
             t = k / 7.0
             b = lerp2(El, Sh, 0.05 + 0.9 * t)
-            feather(c, b, ang_s(72 + t * 40 + beat * 0.35, s), 36 - t * 4, 6.2, GOLD, 0.64 + 0.04 * (k % 2), LAPIS, 0.8)
+            feather(c, b, ang_s(72 + t * 40 + beat * 0.35 + rot * 0.6, s), 36 - t * 4, 6.2, GOLD, 0.64 + 0.04 * (k % 2), CRIM, 0.78)
         for k in range(10):                                          # lesser coverts along the leading edge
             t = k / 9.0
             b = lerp2(Sh, Wr, t)
             b = (b[0], b[1] - 4 + 2 * math.sin(t * 3))
-            feather(c, b, ang_s(50 - t * 40 + beat * 0.6, s), 18, 4.0, LINEN, 0.66)
+            feather(c, b, ang_s(50 - t * 40 + beat * 0.6 + rot * 0.8, s), 18, 4.0, LINEN, 0.66)
 
-    # ================================================================ flame tails under the body
+    # ================================================================ flame tails and streaming cloth
     for k, off in enumerate((-30, -18, -7, 5, 17, 29)):
-        sw = 4 * math.sin(ph + k * 1.4)
+        sw = 5 * math.sin(ph + k * 1.4)
         top = 214
-        ln = [26, 38, 44, 41, 33, 24][k] + 2 * pulse
+        ln = [26, 38, 44, 41, 33, 24][k] + 3 * pulse
         pts = [(CX + off - 7, top), (CX + off + 7, top), (CX + off + 3 + sw, top + ln * 0.55), (CX + off + sw * 1.8, top + ln), (CX + off - 3 + sw, top + ln * 0.55)]
         for (x, y) in _mask(pts):
             t = (y - top) / ln
             u = (x + .5 - (CX + off + sw * t)) / 6.0
-            c.set(x, y, FIRE[int(clamp(0.88 - 0.7 * t - 0.12 * abs(u), 0, 0.999) * 8)])
-    for s in (-1, 1):                                                # linen sashes streaming from the belt
+            c.set(x, y, FIRE[int(clamp(0.9 - 0.7 * t - 0.12 * abs(u), 0, 0.999) * 8)])
+    for s, amp_, pal in ((-1, 7.0, CRIM), (1, 4.5, LINEN)):          # sashes: a long crimson streamer left, linen right
         cells = set()
-        for y in range(172, 247):
-            tt = (y - 172) / 75.0
-            xc = CX + s * (16 + tt * 22) + 4 * math.sin(ph + y * 0.07 + (1 if s > 0 else 2.2))
-            hw = 6.5 - tt * 2.0
+        for y in range(170, 249):
+            tt = (y - 170) / 79.0
+            xc = CX + s * (16 + tt * 26) + amp_ * tt * math.sin(ph + y * 0.07 + (1 if s > 0 else 2.2))
+            hw = 6.5 - tt * 2.2
             if tt > 0.9:
                 hw *= (1 - (tt - 0.9) * 7)
             for x in range(int(xc - hw), int(xc + hw)):
                 cells.add((x, y))
-        paint(c, cells, LINEN, folds(CX + s * 14, 150, 9, ph, 0.22, 0.30, cells, 0.62, 70.0), 0.07)
+        paint(c, cells, pal, folds(CX + s * 14, 150, 9, ph, 0.22, 0.30, cells, 0.62 if pal is LINEN else 0.5, 70.0), 0.07)
 
-    # ================================================================ kilt (pleated linen shendyt)
-    sw1 = 2 * sn
+    # ================================================================ kilt
+    sw1 = 3 * sn
     kilt = _mask([(CX - 19, 170 + dy), (CX + 19, 170 + dy), (CX + 36, 222 + sw1), (CX + 12, 232), (CX - 12, 232), (CX - 36, 222 - sw1)])
     paint(c, kilt, LINEN, folds(CX, 140, 15, 0.6, 0.24, 0.34, kilt, 0.60, 70.0), 0.07)
     apron = _mask([(CX - 8, 174 + dy), (CX + 8, 174 + dy), (CX + 15, 230), (CX - 15, 230)])
-    paint(c, apron, GOLD, lambda x, y: 0.62 + 0.18 * ((x - CX) * LX) / 8.0 + (-0.22 if (x - CX) % 4 == 0 else 0) - 0.18 * ((y - 174) / 56.0), 0.06)
-    for y in range(178, 229, 6):                                     # lapis stud row down the apron
-        c.set(CX, y, LAPIS[5]); c.set(CX, y + 1, LAPIS[2]); c.set(CX - 1, y, LAPIS[4])
-    for x in range(CX - 36, CX + 37):                                # gold hem band
+    paint(c, apron, CRIM, lambda x, y: 0.5 + 0.16 * ((x - CX) * LX) / 8.0 + (-0.16 if (x - CX) % 4 == 0 else 0) - 0.14 * ((y - 174) / 56.0), 0.06)
+    for y in range(178, 229, 6):
+        c.set(CX, y, GOLD[6]); c.set(CX, y + 1, GOLD[3]); c.set(CX - 1, y, GOLD[5])
+    for y in range(176, 230):
+        t = (y - 176) / 54.0
+        c.set(int(CX - 8 - 7 * t), y, GOLD[5]); c.set(int(CX + 8 + 7 * t), y, GOLD[3])
+    for x in range(CX - 36, CX + 37):
         dxa = abs(x - CX)
         yb = int(232 - (dxa - 12) * (10 + (sw1 if x > CX else -sw1)) / 24.0) if dxa > 12 else 232
         for yy in range(yb - 4, yb + 1):
@@ -299,34 +376,43 @@ def boss_sun(frame, w=270, h=260):
                 c.set(x, yy, GOLD[int(clamp(0.58 + 0.3 * (yb - 2 - yy) / 3.0 + (0.14 if (x // 3) % 2 else -0.06), 0, 0.999) * 8)])
     belt = _mask([(CX - 20, 166 + dy), (CX + 20, 166 + dy), (CX + 21, 176 + dy), (CX - 21, 176 + dy)])
     paint(c, belt, GOLD, lambda x, y: 0.58 + 0.3 * ((y - 171) * LY) / 5 + (0.16 if (x // 4) % 2 else -0.08), 0.06)
-    paint(c, disc(CX, 171 + dy, 5.5), LAPIS, sph(CX, 171 + dy, 5.5, 5.5, 0.5, 0.55), 0.0)
-    c.set(CX - 2, 169 + dy, LAPIS[7])
+    paint(c, disc(CX, 171 + dy, 5.5), CRIM, sph(CX, 171 + dy, 5.5, 5.5, 0.5, 0.6), 0.0)
+    c.set(CX - 2, 169 + dy, CRIM[7])
 
-    # ================================================================ torso: plate armour
+    # ================================================================ torso: lapis plate armour, gold trim
     to = _mask([(CX - 24, 100 + dy), (CX + 24, 100 + dy), (CX + 38, 110 + dy), (CX + 36, 126 + dy), (CX + 26, 150 + dy), (CX + 19, 168 + dy), (CX - 19, 168 + dy), (CX - 26, 150 + dy), (CX - 36, 126 + dy), (CX - 38, 110 + dy)])
     pecs = ell(CX - 15, 126 + dy, 17, 13) | ell(CX + 15, 126 + dy, 17, 13)
-    base_t = grad(to, 0.34, 0.56)
+    base_t = grad(to, 0.40, 0.46)
 
     def tor(x, y):
         v = base_t(x, y)
         if (x, y) in pecs:
-            v += 0.10
+            v += 0.12
             if y > 134 + dy:
-                v -= 0.10
+                v -= 0.12
         yy = y - dy
         if yy > 150 and (yy - 150) % 6 == 0:
             v -= 0.24
-        elif yy > 150 and (yy - 150) % 6 == 1:
-            v += 0.10
         if abs(x - CX) < 1.6 and yy > 120:
             v -= 0.15
         return v
-    paint(c, to, GOLD, tor, 0.08)
-    for (rx_, ry_) in ((-30, 114), (30, 114), (-26, 134), (26, 134), (-22, 154), (22, 154)):        # rivets
+    paint(c, to, LAPIS, tor, 0.08)
+    for (x, y) in to:                                                # gold edge trim, pec rims, belly plate rims, engraved chevrons
+        yy = y - dy
+        lit = (x - CX) * LX + (y - 130) * LY < 0
+        if any((x + a_, y + b_) not in to for a_, b_ in ((2, 0), (-2, 0), (0, 2), (0, -2))):
+            c.set(x, y, GOLD[5 if lit else 3])
+        elif (x, y) in pecs and any((x + a_, y + b_) not in pecs for a_, b_ in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            c.set(x, y, GOLD[6 if lit else 2])
+        elif yy > 150 and (yy - 150) % 6 == 1:
+            c.set(x, y, GOLD[4 if lit else 2])
+        elif yy < 120 and abs(x - CX) > 8 and ((abs(x - CX) + yy) % 7 == 0) and abs(x - CX) < 22:
+            c.set(x, y, GOLD[3])
+    for (rx_, ry_) in ((-30, 114), (30, 114), (-26, 134), (26, 134), (-22, 154), (22, 154)):
         c.set(CX + rx_, ry_ + dy, GOLD[7]); c.set(CX + rx_, ry_ + 1 + dy, GOLD[1])
-    ccy = 142 + dy                                                   # scarab core: blazing, ringed in lapis, pulsing
+    ccy = 142 + dy
     rr = 10 + pulse
-    paint(c, disc(CX, ccy, 15), LAPIS, sph(CX, ccy, 15, 15, 0.46, 0.55), 0.0)
+    paint(c, disc(CX, ccy, 15), CRIM, sph(CX, ccy, 15, 15, 0.46, 0.5), 0.0)
     for (x, y) in disc(CX, ccy, 13) - disc(CX, ccy, 11):
         c.set(x, y, GOLD[5 if (x - CX) + (y - ccy) < 0 else 3])
     for (x, y) in disc(CX, ccy, 11):
@@ -337,7 +423,7 @@ def boss_sun(frame, w=270, h=260):
     for k in range(3):
         c.set(CX - 6 + k, ccy - 4 + k, GOLD[3]); c.set(CX + 6 - k, ccy - 4 + k, GOLD[3])
     c.set(CX - 1, ccy - 6, GOLD[7]); c.set(CX, ccy - 6, GOLD[6])
-    for k in range(8):                                               # solar flare spikes around the core
+    for k in range(8):
         a = k * math.pi / 4 + ph * 0.5
         for j in range(15, 21 + pulse):
             x, y = int(CX + math.cos(a) * j), int(ccy + math.sin(a) * j * 0.95)
@@ -345,42 +431,48 @@ def boss_sun(frame, w=270, h=260):
                 c.set(x, y, FIRE[7] if j < 17 else FIRE[6] if j < 19 else FIRE[5])
                 glow.add((x, y))
 
-    # ================================================================ arms, pauldrons, winged bracers, hands with sun orbs
+    # ================================================================ arms: left raised holding the sun, right lowered trailing flame
+    ARM = {-1: ((CX - 31, 116 + dy), (CX - 53, 101 + dy), (CX - 60, 76 + beat * 0.6 + dy)), 1: ((CX + 31, 118 + dy), (CX + 50, 134 + dy), (CX + 58, 154 + beat * 0.2 + dy))}
     for s in (-1, 1):
-        X = lambda dx, s=s: CX + s * dx
-        Sh = (X(31), 116 + dy)
-        El = (X(50), 108 + beat * 0.5 + dy)
-        Wr = (X(68), 94 + beat + dy)
+        Sh, El, Wr = ARM[s]
         paint(c, capsule(Sh, El, 9.5, 8), GOLD, cyl(Sh, El, 9, 0.42, 0.5), 0.07)
         paint(c, capsule(El, Wr, 8, 6.5), GOLD, cyl(El, Wr, 8, 0.42, 0.55), 0.07)
-        b0, b1 = lerp2(El, Wr, 0.38), lerp2(El, Wr, 0.92)
-        paint(c, capsule(b0, b1, 8.8, 7.4), GOLD, cyl(b0, b1, 8.6, 0.44, 0.6), 0.06)
+        b0, b1 = lerp2(El, Wr, 0.34), lerp2(El, Wr, 0.92)
+        paint(c, capsule(b0, b1, 8.8, 7.4), LAPIS, cyl(b0, b1, 8.6, 0.46, 0.5), 0.06)
+        c0, c1 = lerp2(b0, b1, 0.16), lerp2(b0, b1, 0.84)
+        paint(c, capsule(b0, c0, 8.9, 8.5), GOLD, cyl(b0, c0, 8.8, 0.44, 0.6), 0.06)
+        paint(c, capsule(c1, b1, 7.9, 7.5), GOLD, cyl(c1, b1, 7.8, 0.44, 0.6), 0.06)
         mid = lerp2(b0, b1, 0.5)
-        paint(c, disc(mid[0], mid[1], 3), LAPIS, sph(mid[0], mid[1], 3, 3, 0.5, 0.6), 0.0)
+        paint(c, disc(mid[0], mid[1], 3), CRIM, sph(mid[0], mid[1], 3, 3, 0.5, 0.6), 0.0)
         for k in range(3):                                           # blade-wings on the bracer
             tip = (b0[0] - s * (12 + k * 3), b0[1] + 10 + k * 6 + beat * 0.15)
             tri = _mask([(b0[0], b0[1] - 6 + k * 3), (b0[0], b0[1] + 4 + k * 3), tip])
             paint(c, tri, GOLD, grad(tri, 0.3, 0.52 + 0.06 * k), 0.07)
-        pc = (X(34), 108 + dy)
-        paint(c, ell(pc[0], pc[1], 15, 11), GOLD, lambda x, y, pc=pc: sph(pc[0], pc[1], 15, 11, 0.44, 0.6)(x, y) + (-0.2 if abs(math.hypot((x - pc[0]) / 15.0, (y - pc[1]) / 11.0) - 0.72) < 0.06 else 0), 0.08)
-        paint(c, disc(pc[0], pc[1] - 1, 3.2), CRIM, sph(pc[0], pc[1] - 1, 3.2, 3.2, 0.5, 0.55), 0.0)
-        c.set(pc[0] - 1, pc[1] - 2, CRIM[7])
-        hc = (Wr[0] + s * 6, Wr[1] - 2)
-        paint(c, ell(hc[0], hc[1], 6, 5), GOLD, sph(hc[0], hc[1], 6, 5, 0.4, 0.6), 0.07)
-        for k in range(4):
-            c.line(Wr[0] + s * (3 + k * 2.4), Wr[1] - 6, Wr[0] + s * (4 + k * 2.2), Wr[1] - 10, GOLD[2])
-        ox, oy = Wr[0] + s * 8, Wr[1] - 17                           # the sun orb above the hand
-        for (x, y) in disc(ox, oy, 11):
-            i = 1 - math.hypot(x + .5 - ox, y + .5 - oy) / (9 + pulse * 0.6)
-            c.set(x, y, FIRE[7] if i > 0.6 else FIRE[6] if i > 0.42 else FIRE[5] if i > 0.26 else FIRE[4] if i > 0.1 else FIRE[3] if i > -0.1 else FIRE[2])
-            if i <= 0.1:
-                glow.add((x, y))
-        for k in range(6):
-            a = k * math.pi / 3 + ph * 0.7 * s
-            for j in range(11, 15 + pulse):
-                x, y = int(ox + math.cos(a) * j), int(oy + math.sin(a) * j)
-                c.set(x, y, FIRE[6] if j < 13 else FIRE[4])
-                glow.add((x, y))
+        pc = (CX + s * 34, 108 + dy)
+        paint(c, ell(pc[0], pc[1], 15, 11), CRIM, lambda x, y, pc=pc: sph(pc[0], pc[1], 15, 11, 0.5, 0.45)(x, y), 0.08)
+        for (x, y) in ell(pc[0], pc[1], 15, 11):
+            q = math.hypot((x - pc[0]) / 15.0, (y - pc[1]) / 11.0)
+            if q > 0.84:
+                c.set(x, y, GOLD[6 if (x - pc[0]) * LX + (y - pc[1]) * LY < 0 else 3])
+            elif 0.6 < q < 0.68:
+                c.set(x, y, GOLD[2])
+        paint(c, disc(pc[0], pc[1] - 1, 3.2), GOLD, sph(pc[0], pc[1] - 1, 3.2, 3.2, 0.5, 0.65), 0.0)
+        c.set(pc[0] - 1, pc[1] - 2, GOLD[7])
+        if s < 0:
+            hc = (Wr[0] - 1, Wr[1] - 5)
+            paint(c, ell(hc[0], hc[1], 6, 5), GOLD, sph(hc[0], hc[1], 6, 5, 0.4, 0.6), 0.07)
+            for k in range(4):
+                c.line(Wr[0] - 4 + k * 2.4, Wr[1] - 9, Wr[0] - 4 + k * 2.2, Wr[1] - 13, GOLD[2])
+        else:
+            hc = (Wr[0] + 2, Wr[1] + 3)
+            paint(c, ell(hc[0], hc[1], 6, 5), GOLD, sph(hc[0], hc[1], 6, 5, 0.4, 0.6), 0.07)
+            for k in range(4):
+                c.line(Wr[0] - 1 + k * 2.4, Wr[1] + 6, Wr[0] + k * 2.2, Wr[1] + 10, GOLD[2])
+    Wl = ARM[-1][2]
+    orb(c, glow, Wl[0] - 2, Wl[1] - 26, 12, ph, pulse, 0.0)
+    Wl = ARM[1][2]
+    tongue(c, Wl[0] + 5, Wl[1] + 16, math.pi / 2, 5, 34 + 3 * pulse, 7, ph, 1.3, 6.0)
+    orb(c, glow, Wl[0] + 5, Wl[1] + 16, 8, ph + 1.0, pulse, 0.5)
 
     # ================================================================ usekh collar
     for (x, y) in ell(CX, 102 + dy, 36, 33):
@@ -396,63 +488,102 @@ def boss_sun(frame, w=270, h=260):
             v -= 0.2
         c.set(x, y, rp[int(clamp(v, 0, 0.999) * 8)])
 
-    # ================================================================ head
-    neck = _mask([(HX - 8, HY + 10), (HX + 8, HY + 10), (HX + 11, 104 + dy), (HX - 11, 104 + dy)])
-    paint(c, neck, GOLD, lambda x, y: 0.32, 0.0)
-    cap = _mask([(HX - 17, HY - 2), (HX - 19, HY - 16), (HX - 11, HY - 27), (HX, HY - 29), (HX + 11, HY - 27), (HX + 19, HY - 16), (HX + 17, HY - 2)])
-    for sd in (-1, 1):                                               # nemes lappets, striped lapis and gold
-        lap = _mask([(HX + sd * 12, HY), (HX + sd * 18, HY - 2), (HX + sd * 24, HY + 24), (HX + sd * 31, HY + 38), (HX + sd * 18, HY + 40), (HX + sd * 13, HY + 24)])
+    # ================================================================ head: larger commanding face, double crown
+    neck = _mask([(HX - 9, HY + 12), (HX + 9, HY + 12), (HX + 12, 104 + dy), (HX - 12, 104 + dy)])
+    paint(c, neck, GOLD, lambda x, y: 0.3, 0.0)
+    for sd in (-1, 1):                                               # nemes lappets
+        lap = _mask([(HX + sd * 14, HY), (HX + sd * 21, HY - 2), (HX + sd * 27, HY + 24), (HX + sd * 34, HY + 38), (HX + sd * 21, HY + 40), (HX + sd * 16, HY + 24)])
         ev = {p for p in lap if (p[1] // 3) % 2 == 0}
-        paint(c, ev, LAPIS, cyl((HX + sd * 18, HY), (HX + sd * 24, HY + 38), 8, 0.4, 0.56), 0.0, lap)
-        paint(c, lap - ev, GOLD, cyl((HX + sd * 18, HY), (HX + sd * 24, HY + 38), 8, 0.4, 0.58), 0.0, lap)
-    evc = {p for p in cap if (p[1] // 3) % 2 == 0}
-    paint(c, evc, LAPIS, sph(HX, HY - 10, 20, 20, 0.4, 0.55), 0.0, cap)
-    paint(c, cap - evc, GOLD, sph(HX, HY - 10, 20, 20, 0.4, 0.62), 0.0, cap)
-    bd = _mask([(HX - 3, HY + 12), (HX + 3, HY + 12), (HX + 4, HY + 32), (HX + 3, HY + 36), (HX - 3, HY + 36), (HX - 4, HY + 32)])
-    paint(c, bd, LAPIS, lambda x, y: 0.56 + 0.2 * ((x - HX) * LX) / 4.0 + (0.16 if (y // 3) % 2 else -0.12), 0.0)
-    face = ell(HX, HY, 12, 15)
+        paint(c, ev, LAPIS, cyl((HX + sd * 21, HY), (HX + sd * 27, HY + 38), 8, 0.4, 0.56), 0.0, lap)
+        paint(c, lap - ev, GOLD, cyl((HX + sd * 21, HY), (HX + sd * 27, HY + 38), 8, 0.4, 0.58), 0.0, lap)
+    # red deshret: tall back spire then wide base, white hedjet rising from it
+    spire = _mask([(HX + 2, HY - 44), (HX + 15, HY - 44), (HX + 16, HY - 60), (HX + 12, HY - 66), (HX + 6, HY - 62), (HX + 3, HY - 52)])
+    paint(c, spire, CRIM, grad(spire, 0.4, 0.52), 0.08)
+    for yy in range(HY - 62, HY - 45, 3):
+        for xx in range(HX + 4, HX + 15):
+            if (xx, yy) in spire:
+                c.set(xx, yy, CRIM[2])
+    cap = _mask([(HX - 19, HY - 2), (HX - 21, HY - 18), (HX - 17, HY - 28), (HX - 15, HY - 42), (HX - 11, HY - 47), (HX + 11, HY - 47), (HX + 15, HY - 42), (HX + 17, HY - 28), (HX + 21, HY - 18), (HX + 19, HY - 2)])
+    low = {p for p in cap if p[1] > HY - 28}
+    evc = {p for p in low if (p[1] // 3) % 2 == 0}
+    paint(c, evc, LAPIS, sph(HX, HY - 12, 21, 21, 0.4, 0.55), 0.0, low)
+    paint(c, low - evc, GOLD, sph(HX, HY - 12, 21, 21, 0.4, 0.62), 0.0, low)
+    redb = cap - low
+    paint(c, redb, CRIM, grad(redb, 0.42, 0.55), 0.08)
+    for yy in range(HY - 46, HY - 28, 4):                            # hammered rows on the red crown
+        for xx in range(HX - 15, HX + 16, 4):
+            if (xx, yy) in redb:
+                c.set(xx + (yy // 4) % 2 * 2, yy, CRIM[6]) if (xx + (yy // 4) % 2 * 2, yy) in redb else None
+    for xx in range(HX - 17, HX + 18):                               # gold band at the base of the red crown
+        for yy in (HY - 29, HY - 28, HY - 27):
+            if (xx, yy) in cap:
+                c.set(xx, yy, GOLD[int(clamp(0.56 + 0.3 * ((xx - HX) * LX) / 17.0 + (0.14 if yy == HY - 29 else -0.1), 0, 0.999) * 8)])
+    wh = _mask([(HX - 6, HY - 44), (HX + 6, HY - 44), (HX + 8, HY - 56), (HX + 9, HY - 66), (HX + 6, HY - 74), (HX + 2, HY - 77), (HX - 2, HY - 77), (HX - 6, HY - 74), (HX - 9, HY - 66), (HX - 8, HY - 56)])
+    paint(c, wh, LINEN, lambda x, y: 0.7 + 0.3 * ((x - HX) * LX) / 8.0 + 0.1 * ((y - HY + 50) * LY) / 20.0 - (0.14 if (x - HX) in (-3, 2) else 0), 0.07)
+    for k in range(3):
+        yy = int(HY - 50 - k * 9)
+        for xx in range(HX - 9, HX + 10):
+            if (xx, yy) in wh or (xx, yy + 1) in wh:
+                c.set(xx, yy, GOLD[5 if xx < HX else 3])
+    cxs, cys = HX - 11, HY - 55                                       # curled wire on the front of the red crown
+    for yy in range(int(cys + 4), HY - 44):
+        c.set(cxs + 4, yy, GOLD[6]); c.set(cxs + 5, yy, GOLD[2])
+    for i in range(30):
+        an = i * 0.3 - 0.4
+        r_ = 4.6 - i * 0.13
+        x, y = int(cxs + math.cos(an) * r_), int(cys + math.sin(an) * r_)
+        c.set(x, y, GOLD[6]); c.set(x + 1, y + 1, GOLD[2])
+    c.set(int(cxs), int(cys), FIRE[7])
+    glow.add((int(cxs), int(cys)))
+    face = ell(HX, HY, 14, 17)
 
     def ff(x, y):
-        nx, ny = (x + .5 - HX) / 12.0, (y + .5 - HY) / 15.0
+        nx, ny = (x + .5 - HX) / 14.0, (y + .5 - HY) / 17.0
         v = 0.6 + 0.36 * (nx * LX + ny * LY) + 0.12 * math.sqrt(max(0, 1 - nx * nx - ny * ny)) - 0.05
-        if 0.2 < ny < 0.55 and abs(nx) < 0.15:
+        if 0.15 < ny < 0.5 and abs(nx) < 0.13:
             v += 0.12
+        if ny > 0.55 and abs(nx) < 0.5:
+            v -= 0.05
+        if abs(nx) > 0.78 and ny > -0.1:
+            v -= 0.1
         return v
     paint(c, face, GOLD, ff, 0.07)
-    for e in (-1, 1):                                                # kohl eyes aflame
-        ex = HX + e * 5
-        for xx in range(-3, 4):
-            c.set(ex + xx, HY - 3, GOLD[0])
-            c.set(ex + xx, HY - 2, FIRE[7] if abs(xx) <= 1 else FIRE[6] if abs(xx) == 2 else FIRE[4])
-            c.set(ex + xx, HY - 5 + (1 if abs(xx) > 2 else 0), GOLD[1])
-        c.set(ex + e * 4, HY - 3, GOLD[0]); c.set(ex + e * 5, HY - 2, GOLD[0])
-        glow.add((ex, HY - 2))
-    for yy in range(HY - 1, HY + 7):
-        c.set(HX, yy, GOLD[6]); c.set(HX + 1, yy, GOLD[3])
-    c.set(HX - 1, HY + 7, GOLD[1]); c.set(HX + 2, HY + 7, GOLD[1]); c.set(HX, HY + 7, GOLD[2])
-    for xx in range(-3, 4):
-        c.set(HX + xx, HY + 10, GOLD[1] if abs(xx) < 3 else GOLD[2]); c.set(HX + xx, HY + 11, GOLD[5])
-    red = _mask([(HX - 14, HY - 26), (HX + 14, HY - 26), (HX + 15, HY - 40), (HX + 18, HY - 56), (HX + 12, HY - 58), (HX + 9, HY - 44), (HX - 5, HY - 40), (HX - 13, HY - 34)])
-    paint(c, red, CRIM, grad(red, 0.36, 0.55), 0.08)
-    wh = _mask([(HX - 6, HY - 27), (HX + 6, HY - 27), (HX + 8, HY - 38), (HX + 10, HY - 52), (HX + 8, HY - 64), (HX + 4, HY - 70), (HX, HY - 71), (HX - 4, HY - 70), (HX - 8, HY - 64), (HX - 10, HY - 52), (HX - 8, HY - 38)])
-    paint(c, wh, LINEN, lambda x, y: 0.7 + 0.3 * ((x - HX) * LX) / 8.0 + 0.1 * ((y - HY + 50) * LY) / 20.0 - (0.14 if (y - HY) % 9 == 0 else 0), 0.07)
-    for k in range(3):                                               # gold rings around the white crown
-        yy = int(HY - 32 - k * 14)
-        for xx in range(HX - 9, HX + 10):
-            if c.get(xx, yy)[3]:
-                c.set(xx, yy, GOLD[5 if xx < HX else 3])
-    bandg = _mask([(HX - 15, HY - 24), (HX + 15, HY - 24), (HX + 16, HY - 20), (HX - 16, HY - 20)])
-    paint(c, bandg, GOLD, lambda x, y: 0.6 + 0.3 * ((x - HX) * LX) / 16.0, 0.05)
-    ur = _mask([(HX - 3, HY - 17), (HX + 3, HY - 17), (HX + 5, HY - 25), (HX + 4, HY - 30), (HX + 1, HY - 33), (HX - 1, HY - 33), (HX - 4, HY - 30), (HX - 5, HY - 25)])
+    for e in (-1, 1):                                                # glowing almond eyes under a severe brow
+        ex = HX + e * 7
+        for xx in range(-4, 5):
+            top = HY - 6 + (1 if abs(xx) > 2 else 0)
+            c.set(ex + xx, top, GOLD[0])
+            c.set(ex + xx, top - 1 if abs(xx) < 3 else top, GOLD[0])
+            c.set(ex + xx, HY - 5 + (1 if abs(xx) > 3 else 0), FIRE[6] if abs(xx) == 3 else FIRE[7] if abs(xx) < 3 else FIRE[5])
+            c.set(ex + xx, HY - 4 + (1 if abs(xx) > 3 else 0), FIRE[7] if abs(xx) < 2 else FIRE[5] if abs(xx) < 4 else FIRE[3])
+            c.set(ex + xx, HY - 3 + (1 if abs(xx) > 2 else 0), FIRE[6] if abs(xx) < 3 else FIRE[4]); c.set(ex + xx, HY - 2 + (1 if abs(xx) > 2 else 0), GOLD[0])
+            c.set(ex + xx, HY, FIRE[3] if (xx + e) % 2 == 0 else GOLD[3])    # eye glow cast on the cheek
+            by = HY - 9 + (2 if (xx * e) > 0 else 0) - (1 if abs(xx) > 2 else 0)
+            c.set(ex + xx, by, GOLD[0]); c.set(ex + xx, by - 1, GOLD[1])         # angled brow, inner ends lowered
+        c.set(ex + e * 5, HY - 5, GOLD[0]); c.set(ex + e * 6, HY - 5, GOLD[0]); c.set(ex + e * 7, HY - 6, GOLD[1])
+        glow.add((ex, HY - 4))
+    for yy in range(HY - 3, HY + 7):                                 # nose: lit bridge, shadowed side, nostrils
+        c.set(HX, yy, GOLD[6]); c.set(HX + 1, yy, GOLD[3]); c.set(HX + 2, yy, GOLD[2])
+    c.set(HX - 2, HY + 7, GOLD[1]); c.set(HX + 3, HY + 7, GOLD[1]); c.set(HX - 1, HY + 7, GOLD[0]); c.set(HX + 2, HY + 7, GOLD[0]); c.set(HX, HY + 7, GOLD[2]); c.set(HX + 1, HY + 7, GOLD[2])
+    for xx in range(-5, 6):                                          # stern mouth: upper shadow, lit lower lip, down-turned corners
+        cy_ = HY + 11 + (1 if abs(xx) > 3 else 0)
+        c.set(HX + xx, cy_, GOLD[0] if abs(xx) < 5 else GOLD[1])
+        c.set(HX + xx, cy_ + 1, GOLD[6] if abs(xx) < 3 else GOLD[4])
+        c.set(HX + xx, cy_ + 2, GOLD[2])
+    for yy in range(HY - 2, HY + 9):                                 # cheek planes
+        c.set(HX - 11, yy, GOLD[6]); c.set(HX + 11, yy, GOLD[2])
+    bd = _mask([(HX - 3, HY + 15), (HX + 3, HY + 15), (HX + 4, HY + 34), (HX + 3, HY + 38), (HX - 3, HY + 38), (HX - 4, HY + 34)])
+    paint(c, bd, LAPIS, lambda x, y: 0.56 + 0.2 * ((x - HX) * LX) / 4.0 + (0.16 if (y // 3) % 2 else -0.12), 0.0)
+    ur = _mask([(HX - 3, HY - 21), (HX + 3, HY - 21), (HX + 5, HY - 28), (HX + 4, HY - 33), (HX + 1, HY - 36), (HX - 1, HY - 36), (HX - 4, HY - 33), (HX - 5, HY - 28)])
     paint(c, ur, GOLD, lambda x, y: 0.62 + 0.3 * ((x - HX) * LX) / 5.0, 0.0)
-    c.set(HX - 1, HY - 29, FIRE[7]); c.set(HX + 1, HY - 29, FIRE[7])
-    glow.add((HX, HY - 29))
+    c.set(HX - 1, HY - 32, FIRE[7]); c.set(HX + 1, HY - 32, FIRE[7])
+    glow.add((HX, HY - 32))
 
-    # ================================================================ drifting solar sparks
+    # ================================================================ drifting solar sparks (loops every 4 frames)
     for k in range(10):
-        a = k * math.pi / 5 + rot * 1.4
-        rr_ = R + 58 + 6 * math.sin(k * 2.1 + ph)
-        sx_, sy_ = int(CX + math.cos(a) * rr_), int(DCY + math.sin(a) * rr_ * 0.98)
+        a = k * math.pi / 5 + f * math.pi * 0.05
+        rr_ = RR + 62 + 6 * math.sin(k * 2.1 + ph)
+        sx_, sy_ = int(CX + math.cos(a) * rr_), int(DY0 + math.sin(a) * rr_ * 0.9)
         if 3 < sx_ < w - 3 and 3 < sy_ < h - 3 and c.px[sy_ * w + sx_][3] == 0:
             c.set(sx_, sy_, FIRE[7])
             for dx_, dy_ in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -482,5 +613,5 @@ def boss_sun(frame, w=270, h=260):
                 d_ = snap[(y + 1) * w + x] if y + 1 < h else (0, 0, 0, 0)
                 if (sum(r_[:3]) < 90 or sum(d_[:3]) < 90) and r_[3] and d_[3] and (x + y) % 2 == 0:
                     c.px[y * w + x] = lerp(p, RIM, 0.36)
-    quantize(c, 100)
+    quantize(c, 124)
     return c

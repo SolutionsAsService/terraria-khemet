@@ -17,7 +17,7 @@ def _r(*xs):
 
 
 OBS = _r("#04030a", "#0a0716", "#130c26", "#1d1238", "#2c1b50", "#41306e", "#5f4b94", "#8a77bf")
-VIO = _r("#0c0420", "#1c0a40", "#34146a", "#5424a0", "#7c3ccc", "#a868ee")
+VIO = _r("#0c0618", "#1a0f3a", "#2e1f68", "#4a3496", "#6c52bc", "#9a84e0")
 CRIM = _r("#14030a", "#34060f", "#5e0b1a", "#8e1226", "#c4203a", "#f0506a")
 PLATE = _r("#140e04", "#2c200a", "#54400f", "#86651e", "#b88f32", "#e0bd58")
 HOODM = _r("#07040e", "#100a20", "#1c1238", "#2c1c56", "#3f2a78", "#5c44a0")
@@ -114,7 +114,7 @@ def tube(c, smp, ramp=OBS, ss=4.6, seed=1, belly=0.0, bsign=1.0, pale=PLATE, rim
         isb = belly and (u * bsign > belly)
         if isb:
             v = 0.0 + 0.74 * d1
-            row = ar / (bell_ss or ss * 1.3)
+            row = (ar + (xx + 0.5 - cx) * tx + (yy + 0.5 - cy) * ty) / (bell_ss or ss * 1.3)
             ri = int(math.floor(row))
             fb = row - ri
             if fb > 0.78:
@@ -134,7 +134,7 @@ def tube(c, smp, ramp=OBS, ss=4.6, seed=1, belly=0.0, bsign=1.0, pale=PLATE, rim
         v = 0.0 + 0.60 * d1
         sh = 0
         if scales:
-            row = ar / ss
+            row = (ar + (xx + 0.5 - cx) * tx + (yy + 0.5 - cy) * ty) / ss
             ri = int(math.floor(row))
             fb = row - ri
             lat = math.asin(u)
@@ -257,14 +257,15 @@ def spine_pts():
 
 
 def body_rad(t):
-    if t < 0.06:
-        return 2.2 + 8.0 * (t / 0.06) ** 0.8
-    return 17.0 - 5.2 * t + 1.1 * math.sin(t * 22.0)
+    base = 17.0 - 5.2 * t + 1.1 * math.sin(t * 22.0)
+    if t < 0.13:
+        return min(base, 0.9 + 15.6 * (t / 0.13) ** 0.9)
+    return base
 
 
-def warp(x, y, sw):
-    k = max(0.0, (252.0 - y) / 190.0) ** 1.4
-    return x + sw * k, y
+def warp(x, y, sw, fl=0.0):
+    k0 = max(0.0, (252.0 - y) / 190.0)
+    return x + sw * k0 ** 1.4 + fl * math.sin(k0 * 5.6) * min(1.0, k0 * 2.0), y
 
 
 def sand_base(c, f):
@@ -301,15 +302,35 @@ def sand_base(c, f):
             c.set(x + 1, y, SAND[2])
 
 
+def _depths(cells, cap=9):
+    dep = {}
+    cur = []
+    for (x, y) in cells:
+        if any((x + dx, y + dy) not in cells for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            dep[(x, y)] = 0
+            cur.append((x, y))
+    for d in range(1, cap):
+        nxt = []
+        for (x, y) in cur:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (x + dx, y + dy)
+                if q in cells and q not in dep:
+                    dep[q] = d
+                    nxt.append(q)
+        cur = nxt
+    for q in cells:
+        dep.setdefault(q, cap)
+    return dep
+
+
 def hood(c, cx, top, bot, rx, flare, seed, f):
-    """Ribbed, flared hood membrane: spoke ribs from the neck, sphere light, gold trim, torn right edge."""
+    """Hood membrane: raised spoke ribs from the neck, scaled membrane between them, scalloped torn edge, gold-bone rib tips."""
     cells = {}
     for y in range(top, bot + 1):
         s = (y - top) / float(bot - top)
-        hw = rx * flare * (math.sin(math.pi * s ** 0.72)) ** 0.78
+        hw = rx * flare * (math.sin(math.pi * s ** 0.70)) ** 0.74
         if hw < 2:
             continue
-        hw += 2.4 * abs(math.sin(y * 0.41 + seed)) * (1.0 if hw > 8 else 0.0)
         mid = cx + 16.0 * s - 8.0
         x0 = int(round(mid - hw * 0.90))
         x1 = int(round(mid + hw * 1.0))
@@ -318,67 +339,185 @@ def hood(c, cx, top, bot, rx, flare, seed, f):
         for x in range(x0, x1):
             cells[(x, y)] = (mid, hw, s)
     ax, ay = cx + 6.0, bot + 8.0
+    RIB = 0.19
+    dep = _depths(cells)
+    # torn scallops between the ribs
+    for (x, y) in list(cells):
+        ang = math.atan2(x + 0.5 - ax, ay - y)
+        pos = ang / RIB
+        ri = int(math.floor(pos))
+        fr = pos - ri
+        g = (_hash(ri, 5, seed) % 100) / 100.0
+        bump = max(0.0, math.sin(math.pi * min(1.0, max(0.0, (fr - 0.22) / 0.70)))) ** 1.1
+        depth_cut = (4.0 + 9.0 * g) * bump + (((_hash(x, y // 2, seed) % 100) - 50) / 50.0) * 0.9
+        if dep[(x, y)] < depth_cut and cells[(x, y)][2] < 0.93:
+            del cells[(x, y)]
+    dep = _depths(cells)
     for (x, y), (mid, hw, s) in cells.items():
         nx = (x + 0.5 - mid) / max(hw, 1.0)
         ang = math.atan2(x + 0.5 - ax, ay - y)
         d = math.hypot(x + 0.5 - ax, ay - y)
-        pos = ang / 0.19
-        fr = pos - math.floor(pos)
-        v = 0.38 - 0.28 * nx - 0.22 * (s - 0.35)
+        pos = ang / RIB
+        ri = int(math.floor(pos))
+        fr = pos - ri
+        v = 0.50 - 0.30 * nx - 0.20 * (s - 0.35)
         rib = 0
-        if fr < 0.20:
-            v += 0.16
+        if fr < 0.09:
+            v += 0.42
+            rib = 2
+        elif fr < 0.22:
+            v += 0.26 - 0.9 * (fr - 0.09)
             rib = 1
-        elif fr < 0.30:
-            v -= 0.10
-        elif fr > 0.90:
-            v -= 0.06
-        v += ((_hash(x // 3, y // 3, seed) % 100) - 50) / 700.0
-        # scale chevrons between ribs
-        edge = any((x + dx, y + dy) not in cells for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        elif fr < 0.29:
+            v -= 0.22
+        elif fr > 0.93:
+            v -= 0.12
+        else:
+            # scale rows between ribs, staggered per rib
+            row = d / 3.6 + 0.5 * (ri % 2)
+            rf = row - math.floor(row)
+            if rf < 0.20:
+                v -= 0.11
+            elif rf > 0.80:
+                v += 0.05
+            v -= 0.05 * (1 - abs(fr - 0.6) * 2) * 0.0
+        v += ((_hash(x // 3, y // 3, seed) % 100) - 50) / 800.0
+        dp = dep[(x, y)]
         idx = max(0, min(5, int(v * 6.4)))
         col = HOODM[idx]
         hs = _hash(x // 2, y // 2, seed + 3) % 100
-        if rib and hs < 55 and idx >= 2:
-            col = VIO[min(5, idx)]
-        elif hs > 96 and idx >= 2:
+        if rib == 2:
+            col = VIO[5]
+        elif rib == 1 and idx >= 2:
+            col = VIO[min(5, idx - 1)] if (d / 4.0) % 1.0 > 0.2 else VIO[1]
+        elif hs > 97 and idx >= 2:
             col = CRIM[min(5, idx - 1)]
-        if edge:
-            col = PLATE[2] if nx < 0.2 else PLATE[1]
+        if dp == 0:
+            col = PLATE[3] if (nx < 0.35 and rib) else (PLATE[2] if nx < 0.35 else PLATE[1])
+        elif dp == 1 and rib == 0:
+            col = mix(col, VIO[1], 0.3)
+        # ember glow along torn edges near the hot lower right
+        if dp in (1, 2) and s > 0.45 and nx > 0.2 and hs < 22:
+            col = mix(col, CRIM[3], 0.55)
         c.set(x, y, col)
+    # bone-gold rib tips poking past the torn edge
+    for i in range(-6, 5):
+        a = (i + 0.07) * RIB
+        last = None
+        for dd in range(30, 150):
+            px, py = ax + dd * math.sin(a), ay - dd * math.cos(a)
+            if (int(px), int(py)) in cells:
+                last = (px, py, dd)
+        if last is None:
+            continue
+        px, py, dd = last
+        ln = 7.0 + (_hash(i, 2, seed) % 7)
+        tip = (px + ln * math.sin(a), py - ln * math.cos(a))
+        spike(c, (px - 2.5 * math.sin(a), py + 2.5 * math.cos(a)), tip, 2.4, PLATE, PLATE[5])
     return cells
 
 
+def sun_disc(c, cx, cy, r, f):
+    """A great sun being eaten: hot disc with banded rim, a bite taken out of it, heat rays and flares."""
+    bx, by, br = cx + 26.0, cy + 8.0, r * 0.82
+    for y in range(int(cy - r - 14), int(cy + r + 15)):
+        for x in range(int(cx - r - 14), int(cx + r + 15)):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            d = math.hypot(dx, dy)
+            if math.hypot(x + 0.5 - bx, y + 0.5 - by) < br:
+                continue
+            if d <= r:
+                u = d / r
+                v = 1.0 - u ** 1.6
+                v += 0.08 * math.sin(math.atan2(dy, dx) * 9 + u * 6)
+                idx = 5 if u < 0.20 else 4 if u < 0.46 else 3 if u < 0.76 else 2 if u < 0.92 else 1
+                c.set(x, y, FIRE[idx])
+
+    for k in range(22):
+        a = k * 6.2832 / 22 + 0.1
+        ln = 7 + (_hash(k, 3, 8) % 13)
+        spike(c, (cx + math.cos(a) * (r - 1), cy + math.sin(a) * (r - 1)), (cx + math.cos(a) * (r + ln), cy + math.sin(a) * (r + ln)), 2.2 if ln > 12 else 1.6, FIRE, FIRE[4] if ln > 14 else None)
+    # the bite edge: scorched dark rim with cinders
+    for y in range(int(cy - r - 2), int(cy + r + 3)):
+        for x in range(int(cx - r - 2), int(cx + r + 3)):
+            if c.get(x, y)[3] == 0:
+                continue
+            e = math.hypot(x + 0.5 - bx, y + 0.5 - by) - br
+            if 0 <= e < 3.2:
+                c.set(x, y, FIRE[0] if e < 1.6 else FIRE[1])
+
+
 def eye_mark(c, x, y, r, f, seed):
-    """A glowing eye-marking on the hood: gold ring, crimson iris, black slit pupil, 3-step glow."""
-    pulse = 0.6 * math.sin(f * 1.7 + seed)
-    glow(c, x, y, r + 1 + pulse, EYE, (0.34, 0.18, 0.08), 3)
+    """A glowing eye-marking on the hood: gold ring with studs, crimson iris, black slit pupil, 3-step glow."""
+    pulse = 0.7 * math.sin(f * math.pi / 2 + seed)
+    glow(c, x, y, r + 0.5 + pulse, EYE, (0.34, 0.14, 0.0), 2)
     for yy in range(int(y - r - 1), int(y + r + 2)):
         for xx in range(int(x - r - 1), int(x + r + 2)):
             dx, dy = (xx + 0.5 - x) / r, (yy + 0.5 - y) / (r * 1.12)
             d = math.hypot(dx, dy)
             if d > 1.0:
                 continue
-            if d > 0.80:
-                col = PLATE[4] if dx + dy < 0 else PLATE[3]
-            elif d > 0.64:
+            if d > 0.84:
+                col = PLATE[5] if dx + dy < 0 else PLATE[4]
+                if int((math.atan2(dy, dx) + 3.2) / 0.45) % 2 == 0:
+                    col = PLATE[3]
+            elif d > 0.68:
                 col = PLATE[1]
             else:
-                col = CRIM[4] if d > 0.36 else CRIM[5]
-                if dx + dy < -0.2 and d > 0.36:
+                col = CRIM[3] if d > 0.52 else (CRIM[4] if d > 0.30 else CRIM[5])
+                if dx + dy < -0.3 and d > 0.30:
                     col = CRIM[5]
-            if abs(dx) < 0.17 + 0.07 * (1 - abs(dy)) and abs(dy) < 0.62:
+            if abs(dx) < 0.15 + 0.07 * (1 - abs(dy)) and abs(dy) < 0.64:
                 col = OBS[0]
             c.set(xx, yy, col)
     c.set(int(x - r * 0.45), int(y - r * 0.5), EYEH)
+    c.set(int(x - r * 0.45) + 1, int(y - r * 0.5), EYEH)
+    c.set(int(x - r * 0.45), int(y - r * 0.5) + 1, EYE)
 
 
-def head(c, O, pitch, jaw, tongue, f, flare_eye):
+def tongue_fire(c, x, y, hgt, f, seed, wd, lean=0.0, ang=0.0):
+    """A curling fire tongue: path-swept layers (orange, gold, white-hot) that flicker with a loopable 4-frame phase."""
+    ph = f * math.pi / 2.0 + (_hash(seed, 1, 5) % 100) / 100.0 * 6.0
+    hh = hgt * (0.80 + 0.26 * math.sin(ph))
+    bend = lean + 2.6 * math.sin(ph + 1.3)
+    for shr, col in ((1.0, FIRE[2]), (0.74, FIRE[3]), (0.46, FIRE[4]), (0.22, FIRE[5])):
+        n = int(hh * shr * 1.5) + 2
+        for k in range(n + 1):
+            u = k / float(n)
+            px = x + math.sin(ang) * u * hh * shr + bend * (u * shr) ** 2 * 1.6
+            py = y - math.cos(ang) * u * hh * shr
+            rr = wd * shr * (1 - u ** 1.4) ** 0.62 + 0.6
+            c.disc(px, py, rr, col)
+
+
+def burst(c, x, y, size, f, seed):
+    """A big wound-fire burst: ember bed, hot core, tall curling tongues, rising embers, glow on the flesh around."""
+    glow(c, x, y + 2, size * 0.5, FIRE[3], (0.34, 0.18, 0.08), 3)
+    for k, (ang, hm, wm, ln) in enumerate(((0.0, 1.35, 1.0, 0.0), (-0.34, 0.95, 0.66, -3.5), (0.38, 1.05, 0.7, 3.5), (-0.7, 0.6, 0.5, -3.0), (0.72, 0.66, 0.5, 3.0))):
+        tongue_fire(c, x + ang * 7.0, y, size * hm, f, seed + k * 7, size * 0.25 * wm, ln, ang)
+    bed = size * 0.16
+    c.disc(x, y + 1, bed * 1.3, FIRE[1])
+    c.disc(x, y, bed * 0.9, FIRE[2])
+    c.disc(x, y, bed * 0.4, FIRE[4])
+    for k in range(8):
+        ph = ((f / 4.0) + k / 8.0) % 1.0
+        ex = x + (((_hash(k, seed, 7) % 100) - 50) / 50.0) * size * 0.6 + math.sin(ph * 6.28 + k) * 3.0
+        ey = y - ph * size * 1.7 - 4
+        c.set(int(ex), int(ey), FIRE[4] if ph < 0.6 else FIRE[3])
+        if ph < 0.4:
+            c.set(int(ex) + 1, int(ey), FIRE[3])
+
+
+def head(c, O, pitch, jaw, tongue, f, flare_eye, S=1.35):
     D = (math.cos(math.radians(pitch)), math.sin(math.radians(pitch)))
     P = (D[1], -D[0])
 
     def L(lx, ly):
-        return (O[0] + lx * D[0] + ly * P[0], O[1] + lx * D[1] + ly * P[1])
+        return (O[0] + (lx * D[0] + ly * P[0]) * S, O[1] + (lx * D[1] + ly * P[1]) * S)
+
+    def loc(x, y):
+        dx, dy = x + 0.5 - O[0], y + 0.5 - O[1]
+        return ((dx * D[0] + dy * D[1]) / S, (dx * P[0] + dy * P[1]) / S)
 
     al = math.radians(jaw)
     H = (12.0, 7.0)
@@ -388,84 +527,97 @@ def head(c, O, pitch, jaw, tongue, f, flare_eye):
     cells = _mask(inner)
     thr = L(11, 3)
     for (x, y) in cells:
-        d = math.hypot(x - thr[0], y - thr[1]) / 62.0
+        d = math.hypot(x - thr[0], y - thr[1]) / (62.0 * S)
         d += (((_hash(x, y, f + 5) % 100) - 50) / 50.0) * 0.03
         idx = 5 if d < 0.10 else 4 if d < 0.20 else 3 if d < 0.34 else 2 if d < 0.52 else 1 if d < 0.78 else 0
         c.set(x, y, MOUTH[idx])
     for (x, y) in cells:
-        if math.hypot(x - thr[0], y - thr[1]) < 3 + (f % 2):
+        if math.hypot(x - thr[0], y - thr[1]) < (3 + (f % 2)) * S:
             c.set(x, y, FIRE[4])
-    # tongue (behind the lower jaw so it rests on it)
+    # tongue
     base = L(15, 5)
-    tl = 36 + tongue
+    tl = (36 + tongue) * S
     wav = [0.0, 0.5, -0.4, 0.3][f % 4]
     tp = []
-    for k in range(0, 13):
-        t = k / 12.0
-        a = al * 0.50 + 0.22 * math.sin(t * 5.0 + wav * 3)
+    for k in range(0, 15):
+        t = k / 14.0
+        a = al * 0.50 + 0.24 * math.sin(t * 5.0 + wav * 3)
         tp.append((base[0] + (D[0] * math.cos(a) + P[0] * math.sin(a)) * tl * t, base[1] + (D[1] * math.cos(a) + P[1] * math.sin(a)) * tl * t))
     for k, (x, y) in enumerate(tp):
-        rr = 2.5 - 1.0 * k / 12.0
+        rr = (2.5 - 1.0 * k / 14.0) * S * 0.85
         c.disc(x, y, rr, BLOOD[3] if k % 3 else BLOOD[2])
         c.set(int(x), int(y) - 1, BLOOD[4])
     ex, ey = tp[-1]
     a0 = math.atan2(tp[-1][1] - tp[-3][1], tp[-1][0] - tp[-3][0])
     for sgn in (-1, 1):
-        for k in range(1, 8):
+        for k in range(1, 9):
             aa = a0 + sgn * (0.30 + 0.05 * k)
-            c.disc(ex + math.cos(aa) * k * 1.3, ey + math.sin(aa) * k * 1.3, 1.1 if k < 5 else 0.6, BLOOD[4] if k < 6 else BLOOD[3])
+            c.disc(ex + math.cos(aa) * k * 1.4, ey + math.sin(aa) * k * 1.4, 1.2 if k < 5 else 0.6, BLOOD[4] if k < 6 else BLOOD[3])
     # lower jaw
-    lj = [L(*H), L(H[0] + 26 * math.cos(al) - 1, H[1] + 26 * math.sin(al)), L(*tip)]
-    sm = samples([L(H[0], H[1]), L(H[0] + 26 * math.cos(al), H[1] + 26 * math.sin(al)), L(*tip)], lambda t: 7.4 - 4.0 * t, 1.0)
-    pts = [L(H[0] + (tip[0] - H[0]) * t, H[1] + (tip[1] - H[1]) * t) for t in [i / 26.0 for i in range(27)]]
-    tube(c, samples(pts, lambda t: 7.4 - 4.2 * t, 1.0), OBS, 3.0, 61, belly=0.55, bsign=1.0 if True else -1.0, bell_ss=3.6)
+    pts = [L(H[0] + (tip[0] - H[0]) * t, H[1] + (tip[1] - H[1]) * t) for t in [i / 30.0 for i in range(31)]]
+    tube(c, samples(pts, lambda t: (7.6 - 4.2 * t) * S, 1.0), OBS, 3.2, 61, belly=0.55, bsign=1.0, bell_ss=3.8)
     # lower teeth
-    for lx in (22, 33, 43):
+    up = (-math.sin(al), math.cos(al))
+    for lx in (20, 28, 36, 44):
         q = (H[0] + lx * math.cos(al), H[1] + lx * math.sin(al))
-        up = (-math.sin(al), math.cos(al))
-        b = L(q[0] + up[0] * 3.4, q[1] + up[1] * 3.4)
-        t_ = L(q[0] + up[0] * -2.6 + 1.5, q[1] + up[1] * -2.6)
-        spike(c, b, t_, 1.4, BONE)
+        b = L(q[0] + up[0] * 3.6, q[1] + up[1] * 3.6)
+        t_ = L(q[0] + up[0] * -3.6 + 1.5, q[1] + up[1] * -3.6)
+        spike(c, b, t_, 1.5 * S, BONE)
     # upper jaw and skull
-    up = [L(-2 + 62 * t, -7 + 1.5 * t - 0.0) for t in [i / 38.0 for i in range(39)]]
-    tube(c, samples(up, lambda t: 13.5 - 8.4 * t ** 0.85 + 2.2 * math.sin(t * 3.14) * (1 - t), 1.0), OBS, 3.0, 67, belly=0.0)
-    # brow, horns, crest
-    for sgn, (a, b, c2, d, rr, dk) in enumerate(((L(10, -12), L(-6, -24), L(-14, -26), L(-34, -44), 5.4, 0.0), (L(16, -13), L(2, -30), L(-4, -36), L(-12, -54), 4.0, 0.25))):
-        hp = bez(a, b, c2, d, 22)
-        tube(c, samples(hp, lambda t, rr=rr: rr * (1 - t) + 0.9, 1.0), PLATE, 4.0, 90 + sgn, scales=False, dark=dk, rim=False, shot=False)
-        # banded gold rings on the horn
-        for k in range(3, 20, 5):
+    upj = [L(-2 + 62 * t, -7 + 1.5 * t) for t in [i / 44.0 for i in range(45)]]
+    tube(c, samples(upj, lambda t: (13.5 - 8.4 * t ** 0.85 + 2.2 * math.sin(t * 3.14) * (1 - t)) * S, 1.0), OBS, 3.4, 67, belly=0.0)
+    # horns: two swept pairs, banded
+    for sgn, (a, b, c2, d, rr, dk) in enumerate(((L(10, -12), L(-6, -22), L(-16, -22), L(-34, -34), 5.0, 0.0), (L(17, -13), L(3, -27), L(-3, -33), L(-9, -44), 3.8, 0.25))):
+        hp = bez(a, b, c2, d, 26)
+        tube(c, samples(hp, lambda t, rr=rr: (rr * (1 - t) ** 0.9 + 0.7) * S, 1.0), PLATE, 3.6, 90 + sgn, scales=False, dark=dk, rim=False, shot=False)
+        for k in range(3, 24, 4):
             c.set(int(hp[k][0]), int(hp[k][1]), PLATE[5])
-    for lx in (8, 18, 28):
-        spike(c, L(lx, -17 + lx * 0.12), L(lx - 10, -27 + lx * 0.12), 2.6, OBS, VIO[3])
-    brow = [L(14, -12), L(24, -10), L(35, -6)]
-    c.line(brow[0][0], brow[0][1], brow[1][0], brow[1][1], OBS[1], 1)
-    c.line(brow[1][0], brow[1][1], brow[2][0], brow[2][1], OBS[2], 1)
-    # eye, nostril
-    e = L(27, -4)
-    glow(c, e[0], e[1], 2.4, EYE, (0.55, 0.28, 0.12), 2)
-    for k in range(-3, 4):
-        q = L(27 + k, -4 + (abs(k) * 0.35) * 1.0 - 0.8)
-        c.set(int(q[0]), int(q[1]), EYE if abs(k) < 3 else PLATE[3])
-    q = L(27, -4)
-    c.set(int(q[0]), int(q[1]), EYEH)
-    q = L(28, -4.5)
-    c.set(int(q[0]), int(q[1]), OBS[0])
-    n_ = L(55, -6)
-    c.set(int(n_[0]), int(n_[1]), OBS[0])
-    # upper fangs
-    for lx, ln in ((47, 20), (33, 13)):
-        b1, b2 = L(lx - 3.2, -3), L(lx + 3.2, -3)
-        tp_ = L(lx + 3.0, -3 + ln)
-        cells = _mask([b1, b2, (tp_[0] + 0.6, tp_[1]), (tp_[0] - 0.6, tp_[1])])
-        cells = _mask([b1, L(lx + 4.2, -3), tp_])
-        lit_cells(c, cells, BONE)
-        for (x, y) in cells:
-            if math.hypot(x - tp_[0], y - tp_[1]) < 3.0:
+            c.set(int(hp[k][0]) + 1, int(hp[k][1]), PLATE[4])
+    # crest spines along the skull
+    for lx in (6, 15, 24, 33):
+        spike(c, L(lx, -17 + lx * 0.14), L(lx - 10, -29 + lx * 0.14), 2.6 * S * 0.8, OBS, VIO[4])
+    # brow ridge overhanging the eye, and snout plates
+    brow = bez(L(6, -12), L(18, -14.5), L(32, -11), L(46, -5.5), 22)
+    tube(c, samples(brow, lambda t: (3.8 - 1.6 * t) * S, 1.0), OBS, 3.2, 71, scales=True, rim=True, dark=-0.12)
+    # eye: slit under a heavy brow, hot yellow with a glow
+    e = L(27, -3.6)
+    glow(c, e[0], e[1], 3.0 * S, EYE, (0.40, 0.16, 0.0), 2)
+    for yy in range(int(e[1] - 9), int(e[1] + 9)):
+        for xx in range(int(e[0] - 11), int(e[0] + 11)):
+            lx, ly = loc(xx, yy)
+            ex_ = (lx - 27.0) / 6.6
+            ey_ = (ly + 3.6 + 0.34 * (lx - 27.0)) / 3.2
+            d = math.hypot(ex_, ey_)
+            if d > 1.0:
+                continue
+            col = PLATE[4] if d > 0.80 else (EYE if d > 0.34 else EYEH)
+            if abs(lx - 27.8) < 0.8 and abs(ey_) < 0.9:
+                col = OBS[0]
+            c.set(xx, yy, col)
+    # scar over the eye and nostril
+    for k in range(7):
+        q = L(21 + k * 1.2, -9.5 + k * 1.7)
+        c.set(int(q[0]), int(q[1]), CRIM[4] if k % 2 else CRIM[3])
+    n_ = L(56, -6)
+    c.disc(n_[0], n_[1], 1.2 * S, OBS[0])
+    # upper fangs: huge, with venom
+    for lx, ln in ((47, 27), (32, 17), (56, 11)):
+        b1 = L(lx - 3.4, -3)
+        tp_ = L(lx + 3.6, -3 + ln)
+        cells2 = _mask([b1, L(lx + 4.4, -3), tp_])
+        lit_cells(c, cells2, BONE)
+        for (x, y) in cells2:
+            if math.hypot(x - tp_[0], y - tp_[1]) < 3.4:
                 c.set(x, y, BONE[4])
-    # cheek frill spines
-    spike(c, L(2, 4), L(-14, 14), 2.8, OBS, VIO[3])
-    spike(c, L(6, 9), L(-9, 22), 2.4, OBS, CRIM[4])
+        dl = 2 + (_hash(f, lx, 4) % 5)
+        for k in range(dl):
+            c.set(int(tp_[0]), int(tp_[1]) + 1 + k, FIRE[3] if k < dl - 1 else FIRE[2])
+    # mouth glow spilling onto teeth and jaw edges
+    # cheek frill spines and chin barbs
+    spike(c, L(2, 4), L(-18, 16), 3.2, OBS, VIO[4])
+    spike(c, L(6, 9), L(-12, 26), 2.8, OBS, CRIM[4])
+    spike(c, L(10, 13), L(-4, 32), 2.4, OBS, CRIM[3])
+    spike(c, L(26, 11 + 0.5 * jaw * 0.0), L(20, 22), 2.0, BONE)
     return L
 
 
@@ -474,20 +626,33 @@ def boss_apep(frame, w=W_DEFAULT, h=H_DEFAULT):
     f = frame % 4
     t = f * math.pi / 2.0 + 0.5
     sw = 4.6 * math.sin(t)
-    flare = 1.0 + 0.085 * math.cos(t + 0.3)
-    jaw = (14, 30, 40, 22)[f]
+    fl = 3.6 * math.sin(t - 1.2)
+    flare = 1.0 + 0.085 * math.cos(t - 0.6)
+    jaw = (20, 38, 52, 30)[f]
     tongue = (8, 22, 3, 30)[f]
 
-    # ---- back coil, deep in shadow
+    # ---- the sun being eaten, behind everything
+    sun_disc(c, 66, 56, 40, f)
+
+    # ---- far coil filling the arch, deep in shadow
+    back2 = bez((198, 254), (190, 224), (146, 220), (112, 256), 60)
+    tube(c, samples(back2, lambda q: 9.5 - 1.5 * q, 1.4), OBS, 4.2, 27, belly=0.5, bsign=1.0, dark=0.42, rim=False)
+    # ---- back coil
     back = bez((214, 238), (200, 196), (140, 196), (104, 250), 70)
     tube(c, samples(back, lambda q: 12.5 - 3 * q, 1.4), OBS, 4.8, 21, belly=0.5, bsign=1.0, dark=0.22, rim=False)
+    bsm = samples(back, lambda q: 12.5 - 3 * q, 1.4)
+    for i in range(6, len(bsm) - 6, 7):
+        x, y, r, tx, ty, ar = bsm[i]
+        px_, py_ = ty, -tx
+        base_ = (x - px_ * r * 0.8, y - py_ * r * 0.8)
+        tip_ = (x - px_ * (r + 6) - tx * 3, y - py_ * (r + 6) - ty * 3)
+        spike(c, base_, tip_, 2.6, OBS, VIO[3])
 
     # ---- main spine
     raw = spine_pts()
-    wp = [warp(x, y, sw) for (x, y) in raw]
+    wp = [warp(x, y, sw, fl) for (x, y) in raw]
     smp = samples(wp, body_rad, 1.4)
     total = smp[-1][5]
-    # back ridge spikes, drawn before the body so only the blades show
     arcpos = 10.0
     k = 0
     for (x, y, r, tx, ty, ar) in smp:
@@ -503,28 +668,46 @@ def boss_apep(frame, w=W_DEFAULT, h=H_DEFAULT):
             tip = (x - px_ * (r + L_) - tx * L_ * 0.55, y - py_ * (r + L_) - ty * L_ * 0.55)
             spike(c, base, tip, 3.2 + 1.2 * (1 - tt), OBS, VIO[3] if k % 3 else CRIM[4])
 
+    # ---- tail barb: a proper tapered gold-bone stinger past the tip
+    t0 = smp[0]
+    tb = smp[2]
+    dxt, dyt = t0[0] - tb[0], t0[1] - tb[1]
+    ln_ = math.hypot(dxt, dyt) or 1.0
+    dxt, dyt = dxt / ln_, dyt / ln_
+    bar = bez((t0[0], t0[1]), (t0[0] + dxt * 8, t0[1] + dyt * 8), (t0[0] + dxt * 12 - dyt * 5, t0[1] + dyt * 12 + dxt * 5), (t0[0] + dxt * 15 - dyt * 11, t0[1] + dyt * 15 + dxt * 11), 14)
+    tube(c, samples(bar, lambda q: 2.6 * (1 - q) ** 0.8 + 0.4, 0.8), PLATE, 3.0, 17, scales=False, rim=False, shot=False)
+
     # ---- hood behind the neck
-    hx = 150 + sw * 0.55
+    hx = 150 + (warp(150, 112, sw, fl)[0] - 150) * 0.85 + 2.4 * math.sin(t - 0.9)
     hood_top, hood_bot = 24, 152
-    # fringe spikes of the hood rim
-    for (sx, sy, dx, dy, ln) in ((176, 40, 9, -12, 15), (192, 54, 13, -8, 14), (203, 76, 14, -3, 15), (205, 98, 13, 5, 13), (130, 30, -4, -13, 13), (152, 26, 3, -13, 14)):
-        spike(c, (hx + (sx - 150) * flare, sy), (hx + (sx - 150) * flare + dx * flare * 1.1, sy + dy), 3.0, OBS, PLATE[3])
     cells = hood(c, hx, hood_top, hood_bot, 56, flare, 7, f)
-    eye_mark(c, hx + 22 * flare, 78, 12.5, f, 1)
-    eye_mark(c, hx - 8 * flare, 70, 8, f, 2)
-    for (ex, ey) in ((hx + 22 * flare, 78),):
-        pass
+    eye_mark(c, hx + 22 * flare, 78, 13.5, f, 1)
+    eye_mark(c, hx - 8 * flare, 70, 8.5, f, 2)
+    eye_mark(c, hx + 2 * flare, 105, 4.2, f, 3)
 
     # ---- the body
     tube(c, smp, OBS, 4.7, 5, belly=0.42, bsign=1.0, bell_ss=6.2, dark=0.0)
+    # specular crest along the spine ridge
+    for i in range(8, len(smp) - 8, 5):
+        x, y, r, tx, ty, ar = smp[i]
+        px_, py_ = ty, -tx
+        tt = i / float(len(smp))
+        if 0.47 < tt < 0.66:
+            continue
+        hxp, hyp = int(x - px_ * r * 0.66), int(y - py_ * r * 0.66)
+        c.set(hxp, hyp, VIO[5])
+        c.set(hxp - int(round(tx)), hyp - int(round(ty)), VIO[4])
+        if i % 15 == 8:
+            c.set(hxp, hyp, EYEH if False else RIM2)
 
     # ---- sand over the ground loop
     sand_base(c, f)
+    sand_debris(c)
 
-    # ---- the head
-    O = warp(104, 66, sw)
-    O = (O[0] - 2 * math.cos(t), O[1] + 2 * math.sin(t))
-    head(c, O, 160 + 5 * math.sin(t + 1.0), jaw, tongue, f, 1)
+    # ---- the head: neck flex first, head lags with its own phase
+    O = warp(106, 70, sw, fl)
+    O = (O[0] + 5.0 * math.sin(t - 1.6), O[1] + 3.0 * math.cos(t - 1.0))
+    head(c, O, 160 + 8 * math.sin(t - 1.4), jaw, tongue, f, 1)
 
     # ---- wounds leaking sun-fire
     def at(frac):
@@ -532,17 +715,47 @@ def boss_apep(frame, w=W_DEFAULT, h=H_DEFAULT):
         return smp[i]
 
     s1 = at(0.585)
-    wound(c, s1[0] + 2, s1[1] - 3, f, 31, 17, 0.3)
+    wound(c, s1[0] + 2, s1[1] - 3, f, 31, 22, 0.3)
     s2 = at(0.31)
-    wound(c, s2[0] + 4, s2[1] + 2, f, 32, 14, 1.2)
+    wound(c, s2[0] + 4, s2[1] + 2, f, 32, 18, 1.2)
     s3 = at(0.84)
-    wound(c, s3[0] - 6, s3[1] + 4, f, 33, 13, 0.9, True)
-    wound(c, hx + 30 * flare, 112, f, 34, 16, 0.7, False)
-    # fire licking from the hood's torn edge and the upper back
-    flame(c, int(hx + 44 * flare), 90, 22, f, 3, 4.6)
-    flame(c, int(s1[0] + 2), int(s1[1] - 15), 20, f, 5, 4.2)
-    flame(c, int(hx + 6 * flare), 25, 17, f, 8, 3.6)
+    wound(c, s3[0] - 6, s3[1] + 4, f, 33, 16, 0.9, True)
+    wound(c, hx + 30 * flare, 112, f, 34, 20, 0.7, False)
+    # big fire bursts out of the wounds
+    burst(c, int(hx + 44 * flare), 94, 30, f, 3)
+    burst(c, int(s1[0] + 2), int(s1[1] - 12), 26, f, 5)
+    burst(c, int(hx + 4 * flare), 27, 22, f, 8)
+    burst(c, int(s2[0] + 6), int(s2[1] - 8), 18, f, 11)
     return _finish(c)
+
+
+def sand_debris(c):
+    """Bleached ribs, a half-buried skull, shards and a toppled column drum breaking the dune line."""
+    # bleached tusks leaning out of the sand
+    for (x0, dirn, k) in ((24, 1, 0), (46, 1, 1), (208, -1, 2), (188, -1, 3)):
+        arc = bez((x0, 267), (x0 + dirn * 1, 259), (x0 + dirn * 4, 254 - k), (x0 + dirn * 9, 251 - k), 12)
+        for i, (x, y) in enumerate(arc):
+            rr = 2.1 - 1.7 * i / 12.0
+            c.disc(x, y, rr, BONE[3] if i % 3 else BONE[2])
+            c.set(int(x) - 1, int(y), BONE[4])
+    # half-buried skull
+    sx, sy = 62, 262
+    for yy in range(-6, 3):
+        for xx in range(-7, 8):
+            if (xx / 7.0) ** 2 + (yy / 6.0) ** 2 <= 1.0 and sy + yy < 266:
+                v = 3 - int((xx + yy) / 5.0)
+                c.set(sx + xx, sy + yy, BONE[max(0, min(4, v))])
+    c.set(sx - 3, sy - 2, OBS[0])
+    c.set(sx - 2, sy - 2, OBS[0])
+    c.set(sx + 2, sy - 2, OBS[0])
+    c.set(sx + 3, sy - 2, OBS[0])
+    # shards and pebbles
+    for k in range(9):
+        x = 12 + (_hash(k, 3, 91) % 226)
+        y = 262 + (_hash(k, 4, 91) % 5)
+        c.set(x, y, SAND[5])
+        c.set(x + 1, y, SAND[4])
+        c.set(x, y + 1, SAND[1])
 
 
 def _cleanup(c):
@@ -564,8 +777,56 @@ def _cleanup(c):
                     c.px[y * W + x] = nb[0]
 
 
+def _quant(c, n):
+    """Fast weighted median cut: palette from unique colours, nearest-colour mapping through a cache."""
+    cnt = {}
+    for p in c.px:
+        if p[3]:
+            q = p[:3]
+            cnt[q] = cnt.get(q, 0) + 1
+    if len(cnt) <= n:
+        return
+    boxes = [list(cnt.items())]
+    while len(boxes) < n:
+        best, bs, bch = None, -1.0, 0
+        for bi, b in enumerate(boxes):
+            if len(b) < 2:
+                continue
+            rg = [max(q[0][i] for q in b) - min(q[0][i] for q in b) for i in range(3)]
+            ch = max(range(3), key=lambda i: rg[i])
+            sc = rg[ch] * math.sqrt(sum(q[1] for q in b))
+            if sc > bs:
+                best, bs, bch = bi, sc, ch
+        if best is None:
+            break
+        b = boxes.pop(best)
+        b.sort(key=lambda q: q[0][bch])
+        tot = sum(q[1] for q in b)
+        acc = 0
+        m = 1
+        for i, q in enumerate(b):
+            acc += q[1]
+            if acc >= tot / 2.0:
+                m = max(1, min(len(b) - 1, i + 1))
+                break
+        boxes += [b[:m], b[m:]]
+    pal = []
+    for b in boxes:
+        tw = float(sum(q[1] for q in b))
+        pal.append(tuple(int(sum(q[0][i] * q[1] for q in b) / tw + 0.5) for i in range(3)))
+    cache = {}
+    for i, p in enumerate(c.px):
+        if p[3] > 0:
+            q = p[:3]
+            r = cache.get(q)
+            if r is None:
+                r = min(pal, key=lambda z: (z[0] - q[0]) ** 2 + (z[1] - q[1]) ** 2 + (z[2] - q[2]) ** 2)
+                cache[q] = r
+            c.px[i] = r + (255,)
+
+
 def _finish(c):
     _cleanup(c)
     outline_sel(c, 0.28)
-    quantize(c, 96)
+    _quant(c, 112)
     return c

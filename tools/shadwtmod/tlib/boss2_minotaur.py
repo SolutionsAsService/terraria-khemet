@@ -254,213 +254,300 @@ def rotp(p, o, a):
 
 
 # ------------------------------------------------------------------ palettes
-HIDE = ramp8("#94603c")
-FUR = ramp8("#5c4238")
-FURD = ramp8("#2c2024")
-SNOUT = ramp8("#a8806e")
-BRONZE = ramp8("#bf8a34")
-BONE = ramp8("#ddd2b0")
-CLOTH = ramp8("#a8202e")
-HOOF = ramp8("#463a4c")
-WOOD = ramp8("#76502e")
-IRON = ramp8("#6a7280")
+HIDE = ramp8("#9a643c")
+FUR = ramp8("#6a4a3e")
+FURD = ramp8("#32242a")
+FURL = ramp8("#b08a6c")
+FACE = ramp8("#8c664e")
+SNOUT = ramp8("#a47a68")
+NOSE = ramp8("#8a4c54")
+BRONZE = ramp8("#c8923a")
+BONE = ramp8("#e6dcb8")
+CLOTH = ramp8("#b0242e")
+LEATH = ramp8("#5c3424")
+HOOF = ramp8("#4c3e56")
+WOOD = ramp8("#7c5430")
+IRON = ramp8("#5c6478")
+STEEL = ramp8("#8c9cb8")
 NOSTRIL = ramp8("#2a1218")
-EYE = [(60, 4, 8, 255), (140, 12, 14, 255), (230, 40, 24, 255), (255, 120, 40, 255), (255, 236, 190, 255)]
+EYE = [(60, 4, 8, 255), (140, 12, 14, 255), (236, 50, 24, 255), (255, 150, 50, 255), (255, 244, 200, 255)]
 GLOWC = (255, 70, 36)
 RUNE = (255, 150, 50)
-VEIN = (74, 52, 88, 255)
+VEIN = (84, 56, 100, 255)
+STEAM = [(232, 232, 240, 255), (186, 190, 208, 255), (140, 144, 170, 255)]
 
-FRAMES = [
-    dict(bob=0, sh=0, hx=0, hy=0, up=0, ax=0, tilt=0.0, lf=0, rl=0, jaw=0),
-    dict(bob=-1, sh=-3, hx=1, hy=2, up=-1, ax=-2, tilt=-0.03, lf=-2, rl=0, jaw=1),
-    dict(bob=-1, sh=-2, hx=2, hy=-3, up=4, ax=-4, tilt=0.08, lf=1, rl=0, jaw=3),
-    dict(bob=1, sh=1, hx=-3, hy=1, up=-3, ax=-3, tilt=-0.08, lf=3, rl=10, jaw=2),
+FR = [
+    dict(bob=0, hd=(0, 0), hr=-0.10, jaw=1, fist=(136, 104), tilt=0.10, lh=(31, 130), lopen=0.0, lift=0, sway=0, steam=1, rl=0),
+    dict(bob=4, hd=(-1, 5), hr=-0.02, jaw=0, fist=(140, 120), tilt=0.24, lh=(40, 116), lopen=0.5, lift=0, sway=-3, steam=2, rl=0),
+    dict(bob=-5, hd=(-5, -2), hr=-0.20, jaw=7, fist=(128, 94), tilt=-0.10, lh=(28, 98), lopen=1.0, lift=14, sway=3, steam=3, rl=0),
+    dict(bob=5, hd=(-1, 9), hr=-0.28, jaw=3, fist=(128, 118), tilt=-0.32, lh=(26, 146), lopen=0.8, lift=0, sway=-4, steam=2, rl=0),
 ]
+
+
+def _ik(a, b, l1, l2, bend):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    d = max(1.0, min(math.hypot(dx, dy), l1 + l2 - 0.6))
+    base = math.atan2(dy, dx)
+    cosv = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)
+    ang = math.acos(max(-1.0, min(1.0, cosv)))
+    th = base + bend * ang
+    return (a[0] + math.cos(th) * l1, a[1] + math.sin(th) * l1)
+
+
+def _fingers_open(c, cx, cy, ang, spread, rmp, curl):
+    """Open clawed hand: palm and four capsule fingers with two joints and bone claws. ang = direction of the fingers."""
+    pal = c_ell(cx, cy, 9.5, 8.5, ang)
+    idp = paint(c, pal, rmp, R=8, relief=1.2)
+    for k in range(4):
+        a = ang + (k - 1.5) * spread
+        bx, by = cx + math.cos(ang + (k - 1.5) * 0.34) * 7.5, cy + math.sin(ang + (k - 1.5) * 0.34) * 7.5
+        m1 = (bx + math.cos(a) * 7, by + math.sin(a) * 7)
+        a2 = a + curl * 0.6
+        m2 = (m1[0] + math.cos(a2) * 6, m1[1] + math.sin(a2) * 6)
+        a3 = a2 + curl * 0.7
+        tp = (m2[0] + math.cos(a3) * 5.5, m2[1] + math.sin(a3) * 5.5)
+        paint(c, c_cap((bx, by), m1, 3.0, 2.7), rmp, R=2.6, relief=1.1)
+        paint(c, c_cap(m1, m2, 2.7, 2.4), rmp, R=2.4, relief=1.1, shadow=False)
+        paint(c, c_poly([(m2[0] - math.sin(a3) * 2.2, m2[1] + math.cos(a3) * 2.2), (tp[0], tp[1]), (m2[0] + math.sin(a3) * 2.2, m2[1] - math.cos(a3) * 2.2)]), BONE, R=2, shadow=False)
+    th = (cx + math.cos(ang - 2.1) * 8, cy + math.sin(ang - 2.1) * 8)
+    paint(c, c_cap(th, (th[0] + math.cos(ang - 1.1) * 8, th[1] + math.sin(ang - 1.1) * 8), 3.2, 2.6), rmp, R=2.8, relief=1.1)
+
+
+def _fist_grip(c, cx, cy, A, rmp):
+    """Fingers wrapped around a haft that runs along the rotated vertical: four stacked knuckled fingers and a thumb."""
+    for k in range(4):
+        o = rotp((cx - 1, cy - 8 + k * 5.4), (cx, cy), A)
+        ids = paint(c, c_ell(o[0], o[1], 8.6, 3.2, A), rmp, R=3.2, relief=1.3, shadow=(k > 0))
+        kn = rotp((cx - 6, cy - 8 + k * 5.4), (cx, cy), A)
+        c.set(kn[0], kn[1], rmp[7])
+        kk = rotp((cx + 6, cy - 7 + k * 5.4), (cx, cy), A)
+        c.set(kk[0], kk[1], rmp[1])
+    t0, t1 = rotp((cx + 6, cy + 6), (cx, cy), A), rotp((cx + 1, cy - 8), (cx, cy), A)
+    paint(c, c_cap(t0, t1, 3.2, 2.7), rmp, R=3, relief=1.2)
+    nl = rotp((cx - 8, cy + 11), (cx, cy), A)
+    paint(c, c_poly([(nl[0] - 2, nl[1] - 1), (nl[0] + 1, nl[1] + 3), (nl[0] + 3, nl[1] - 1)]), BONE, R=2, shadow=False)
 
 
 def boss_minotaur(frame, w=190, h=216):
     c = Canvas(w, h)
-    P = FRAMES[frame % 4]
-    off = P["bob"] + P["sh"]
+    P = FR[frame % 4]
+    B = P["bob"]
+    lift = P["lift"]
 
-    def T(x, y):                                  # torso points follow the breath and the shoulder heave, the waist stays put
-        k = max(0.0, min(1.0, (136 - y) / 80.0))
-        return (x, y + off * k)
+    def T(x, y):                                  # the torso sinks and rises with the stance; the waist moves a little, the shoulders more
+        k = max(0.0, min(1.0, (150 - y) / 90.0))
+        return (x, y + B * (0.35 + 0.65 * k))
 
     def TT(pts):
         return [T(x, y) for (x, y) in pts]
 
-    # ---------------------------------------------------------------- back leg (right), lifts on frame 3
-    rl = P["rl"]
-    hip, knee, hock, fet = (120, 140), (131, 166 - rl * 0.55), (123, 186 - rl * 0.9), (131 - rl * 0.2, 203 - rl)
-    fy = fet[1]
-    idx = paint(c, c_cap(hip, knee, 19, 12.5), FURD)
-    strokes(c, idx, FURD, Rng(11), 60, 7, lambda x, y: 1.4 + (x - 125) * 0.01, dark=-2, light=2)
+    # ---------------------------------------------------------------- back spikes along the hump (behind everything)
+    for k, (sx_, sy_, tx, ty) in enumerate(((58, 46, 50, 20), (74, 40, 70, 12), (92, 38, 94, 8), (112, 40, 120, 14), (130, 46, 142, 28))):
+        p0, p1, p2 = T(sx_ - 7, sy_ + 6), T(tx, ty), T(sx_ + 8, sy_ + 6)
+        ids = paint(c, c_poly([p0, p1, p2]), IRON, R=4, shadow=False)
+        line_in(c, ids, IRON, T(sx_, sy_ + 4), T(tx, ty + 3), 3)
+
+    # ---------------------------------------------------------------- legs: weight on the front leg, the back leg trails out
+    hipL, hipR = (74, 142 + B), (122, 142 + B)
+    # back leg (viewer right)
+    knee = (142, 166 + B * 0.5)
+    hock = (130, 188)
+    fet = (146, 204)
+    idx = paint(c, c_cap(hipR, knee, 19, 12.5), FURD)
+    strokes(c, idx, FURD, Rng(11), 50, 7, lambda x, y: 1.3 + (x - 130) * 0.01, dark=-2, light=2)
     idx = paint(c, c_cap(knee, hock, 12.5, 7.5), FURD)
-    strokes(c, idx, FURD, Rng(12), 22, 6, lambda x, y: 1.5, dark=-2, light=2)
-    idx = paint(c, c_cap(hock, fet, 7, 5.5), HOOF, bias=0.05)
-    fx = fet[0]
-    for sx, ww in ((-1, 7), (1, 7)):
-        pts = [(fx + sx * 1, fy - 2), (fx + sx * ww, fy - 1), (fx + sx * (ww + 2), fy + 9), (fx + sx * 1.5, fy + 9)]
-        paint(c, c_poly(pts), HOOF, bias=0.05 if sx < 0 else -0.05)
-    # ---------------------------------------------------------------- front leg (left)
-    hip, knee, hock, fet = (76, 140), (59, 167), (70, 187), (61, 204)
+    strokes(c, idx, FURD, Rng(12), 18, 6, lambda x, y: 2.0, dark=-2, light=2)
+    paint(c, c_cap(hock, fet, 7, 5.5), HOOF, bias=0.05)
     fx, fy = fet
-    idx = paint(c, c_cap(hip, knee, 21, 13.5), FUR)
-    strokes(c, idx, FUR, Rng(21), 90, 8, lambda x, y: 1.5 - (x - 70) * 0.012, dark=-2, light=2)
-    kn = c_poly([(knee[0] - 10, knee[1] - 2), (knee[0] + 4, knee[1] - 4), (knee[0] + 10, knee[1] + 8), (knee[0] - 2, knee[1] + 16), (knee[0] - 14, knee[1] + 6)])
+    for sx, ww in ((-1, 7), (1, 8)):
+        paint(c, c_poly([(fx + sx * 1, fy - 2), (fx + sx * ww, fy - 1), (fx + sx * (ww + 3), fy + 4), (fx + sx * (ww + 1), fy + 5), (fx + sx * 1.5, fy + 5)]), HOOF, bias=0.05 if sx < 0 else -0.05)
+    # front leg (viewer left): knee bent forward, planted; on frame 2 the hoof is lifted for the stomp
+    knee = (50, 168 + B * 0.5 - lift * 0.35)
+    hock = (66, 188 - lift * 0.8)
+    fet = (54, 204 - lift)
+    fx, fy = fet
+    idx = paint(c, c_cap(hipL, knee, 21, 13.5), FUR)
+    strokes(c, idx, FUR, Rng(21), 80, 8, lambda x, y: 1.9 - (x - 60) * 0.012, dark=-2, light=2)
+    kn = c_poly([(knee[0] - 12, knee[1] - 4), (knee[0] + 3, knee[1] - 6), (knee[0] + 11, knee[1] + 6), (knee[0] - 1, knee[1] + 17), (knee[0] - 15, knee[1] + 6)])
     idx = paint(c, kn, FUR, shadow=False)
-    strokes(c, idx, FUR, Rng(22), 14, 5, lambda x, y: 2.2, dark=-2, light=2)
+    strokes(c, idx, FUR, Rng(22), 12, 5, lambda x, y: 2.2, dark=-2, light=2)
+    paint(c, c_poly([(knee[0] - 15, knee[1] + 2), (knee[0] - 24, knee[1] - 2), (knee[0] - 14, knee[1] + 10)]), BONE, R=3, shadow=False)   # knee spur
     idx = paint(c, c_cap(knee, hock, 13, 8), FUR)
-    strokes(c, idx, FUR, Rng(23), 26, 6, lambda x, y: 1.4, dark=-2, light=2)
-    idx = paint(c, c_cap(hock, fet, 7.5, 6), HOOF, bias=0.1)
+    strokes(c, idx, FUR, Rng(23), 22, 6, lambda x, y: 1.0, dark=-2, light=2)
+    paint(c, c_cap(hock, fet, 7.5, 6), HOOF, bias=0.1)
     for sx, ww in ((-1, 8), (1, 8)):
-        pts = [(fx + sx * 1, fy - 2), (fx + sx * ww, fy - 1), (fx + sx * (ww + 2), fy + 10), (fx + sx * 1.5, fy + 10)]
-        paint(c, c_poly(pts), HOOF, bias=0.1 if sx < 0 else -0.04)
-    # ---------------------------------------------------------------- axe (behind the arm)
-    fist = (160, 108 + P["ax"])
-    A = P["tilt"]
-    top, butt = rotp((fist[0], fist[1] - 92), fist, A), rotp((fist[0] + 1, fist[1] + 70), fist, A)
-    idx = paint(c, c_cap(butt, top, 2.7, 2.7), WOOD, R=3)
-    for k in range(9):                                              # wrapped grip bands
-        t = 0.45 + k * 0.045
-        px, py = butt[0] + (top[0] - butt[0]) * t, butt[1] + (top[1] - butt[1]) * t
-        for dx in (-2, -1, 0, 1, 2):
-            if (int(px + dx), int(py)) in idx:
-                c.set(int(px + dx), int(py), WOOD[2 + (k % 2)])
-    pk = [rotp(p, fist, A) for p in [(fist[0] - 3, fist[1] + 68), (fist[0] + 3, fist[1] + 68), (fist[0], fist[1] + 82)]]
-    paint(c, c_poly(pk), IRON)
-    # ---------------------------------------------------------------- torso
-    tp = TT(spline([(34, 66), (46, 50), (72, 42), (100, 38), (128, 44), (152, 54), (160, 72), (148, 94), (140, 116), (130, 138),
-                    (112, 146), (82, 146), (62, 138), (54, 116), (44, 92)], 6))
+        paint(c, c_poly([(fx + sx * 1, fy - 2), (fx + sx * ww, fy - 1), (fx + sx * (ww + 3), fy + 5), (fx + sx * (ww + 1), fy + 6), (fx + sx * 1.5, fy + 6)]), HOOF, bias=0.1 if sx < 0 else -0.04)
+    if frame % 4 == 3:                                            # the slam kicks up rock chips
+        for (dx, dy, sz) in ((-14, 4, 3), (-22, 0, 2), (-8, 7, 2), (14, 3, 2), (20, -4, 2), (-18, -8, 2)):
+            for yy in range(sz):
+                for xx in range(sz):
+                    c.set(fx + dx + xx, fy + dy + yy, (150, 124, 112, 255) if xx + yy < 2 else (96, 80, 84, 255))
+
+    # ---------------------------------------------------------------- torso, shoulders turned: the right shoulder rides high
+    tp = TT(spline([(28, 80), (38, 64), (62, 56), (88, 50), (112, 44), (138, 42), (156, 52), (160, 74), (148, 96), (138, 118), (128, 138),
+                    (110, 150), (80, 150), (62, 142), (54, 118), (38, 100)], 6))
     tidx = paint(c, c_poly(tp), HIDE, R=26, relief=1.0)
-    strokes(c, tidx, HIDE, Rng(41), 120, 7, lambda x, y: 1.57 - (x - 96) * 0.012, dark=-1, light=1, jit=0.3)      # muscle fibres
-    pl = c_poly(spline(TT([(60, 66), (80, 60), (98, 70), (96, 92), (78, 100), (60, 90)]), 5))
-    pr = c_poly(spline(TT([(100, 70), (122, 60), (142, 68), (140, 90), (120, 100), (100, 92)]), 5))
-    idl = paint(c, pl, HIDE, R=11, relief=1.2)
-    idr = paint(c, pr, HIDE, R=11, relief=1.2)
-    strokes(c, idl, HIDE, Rng(42), 26, 6, lambda x, y: 0.5 + (y - 78) * 0.02, dark=-1, light=1)
-    strokes(c, idr, HIDE, Rng(43), 26, 6, lambda x, y: 0.4 + (y - 78) * 0.02, dark=-1, light=1)
+    strokes(c, tidx, HIDE, Rng(41), 90, 7, lambda x, y: 1.57 - (x - 96) * 0.012, dark=-1, light=1, jit=0.3)
+    pl = c_poly(spline(TT([(58, 74), (78, 68), (98, 78), (96, 98), (76, 106), (58, 96)]), 5))
+    pr = c_poly(spline(TT([(100, 66), (122, 56), (142, 64), (142, 86), (122, 94), (102, 86)]), 5))
+    idl = paint(c, pl, HIDE, R=11, relief=1.25)
+    idr = paint(c, pr, HIDE, R=11, relief=1.25)
+    strokes(c, idl, HIDE, Rng(42), 20, 6, lambda x, y: 0.5 + (y - 86) * 0.02, dark=-1, light=1)
+    strokes(c, idr, HIDE, Rng(43), 20, 6, lambda x, y: 0.4 + (y - 76) * 0.02, dark=-1, light=1)
     for r in range(3):
-        for cx0 in (84, 108):
-            x, y = T(cx0 + (r - 1) * (-1 if cx0 < 96 else 1), 106 + r * 11)
-            paint(c, c_ell(x, y, 9.5 - r * 0.6, 5.3), HIDE, R=4.5, relief=1.1)
-    for (x0, y0, x1, y1) in ((70, 94, 62, 124), (74, 96, 68, 124), (120, 94, 128, 122), (116, 96, 122, 122)):    # side ribs
+        for cx0 in (80, 104):
+            x, y = T(cx0 + (r - 1) * (-1 if cx0 < 92 else 1) - 2, 110 + r * 11)
+            paint(c, c_ell(x, y, 9.5 - r * 0.6, 5.3), HIDE, R=4.5, relief=1.15)
+    for (x0, y0, x1, y1) in ((68, 98, 60, 128), (72, 100, 66, 128), (122, 98, 130, 126), (118, 100, 124, 126)):
         line_in(c, tidx, HIDE, T(x0, y0), T(x1, y1), -3)
-    for (x0, y0, x1, y1) in ((78, 74, 92, 88), (82, 72, 94, 82), (124, 80, 112, 94)):                           # old scars
+    for (x0, y0, x1, y1) in ((76, 80, 92, 94), (80, 78, 94, 88), (126, 84, 114, 98)):
         line_in(c, tidx, HIDE, T(x0, y0), T(x1, y1), 2)
-    for (x0, y0, x1, y1) in ((50, 76, 58, 96), (140, 80, 134, 100)):                                            # veins
+    for (x0, y0, x1, y1) in ((48, 80, 56, 100), (142, 84, 136, 104)):
         a, b = T(x0, y0), T(x1, y1)
         for k in range(14):
             t = k / 14.0
             px, py = int(a[0] + (b[0] - a[0]) * t + math.sin(t * 7) * 1.5), int(a[1] + (b[1] - a[1]) * t)
             if (px, py) in tidx:
                 c.set(px, py, VEIN)
-    hump = c_poly(spline(TT([(52, 56), (70, 40), (96, 28), (124, 38), (142, 54), (128, 64), (96, 54), (72, 64)]), 5))
+    hump = c_poly(spline(TT([(48, 62), (66, 42), (94, 30), (124, 38), (146, 54), (130, 66), (96, 56), (70, 68)]), 5))
     idx = paint(c, hump, FUR, R=14)
-    strokes(c, idx, FUR, Rng(44), 80, 8, lambda x, y: 1.57 + (x - 96) * 0.02, dark=-2, light=2)
-    idx = paint(c, c_ell(40, 70 + off * 0.6, 20, 17, 0.3), FUR, R=14)
-    strokes(c, idx, FUR, Rng(45), 90, 7, lambda x, y: 1.6 - (x - 40) * 0.03, dark=-2, light=2)
-    mo = off * 0.6
-    mp = [(22, 66 + mo), (40, 52 + mo)] + fringe((22, 70 + mo), (58, 90 + mo), (0.2, 1), 12, 6, 51)
-    idx = paint(c, c_poly(mp + [(46, 60 + mo)]), FUR, R=6, shadow=False)
-    strokes(c, idx, FUR, Rng(46), 20, 6, lambda x, y: 1.9, dark=-2, light=2)
+    strokes(c, idx, FUR, Rng(44), 70, 8, lambda x, y: 1.57 + (x - 96) * 0.02, dark=-2, light=2)
+    idx = paint(c, c_ell(36, T(0, 74)[1], 19, 17, 0.3), FUR, R=14)
+    strokes(c, idx, FUR, Rng(45), 70, 7, lambda x, y: 1.6 - (x - 40) * 0.03, dark=-2, light=2)
+    mo = B * 0.65
+    mp = [(18, 70 + mo), (38, 56 + mo)] + fringe((18, 74 + mo), (56, 96 + mo), (0.2, 1), 12, 6, 51)
+    idx = paint(c, c_poly(mp + [(46, 64 + mo)]), FUR, R=6, shadow=False)
+    strokes(c, idx, FUR, Rng(46), 16, 6, lambda x, y: 1.9, dark=-2, light=2)
+    # bandolier: a leather strap from the right shoulder to the left hip, studded, with a ring where it crosses
+    bp = [T(112, 54), T(130, 60), T(96, 136), T(82, 136)]
+    bid = paint(c, c_poly(bp), LEATH, R=5, relief=1.2)
+    for k in range(6):
+        t = (k + 0.7) / 6.6
+        sx_, sy_ = T(121 - 34 * t * 1.0 + 0, 58 + 78 * t)
+        c.set(sx_ - 1, sy_, BRONZE[7])
+        c.set(sx_, sy_ + 1, BRONZE[0])
+    q = T(104, 96)
+    paint(c, c_ell(q[0], q[1], 5.5, 5.5), BRONZE, R=4, relief=1.4)
+    paint(c, c_ell(q[0], q[1], 2.4, 2.4), CLOTH, R=2, shadow=False)
 
-    # ---------------------------------------------------------------- belt and loin guard
-    cl = [(66, 136), (126, 136), (129, 160), (125, 176)] + list(reversed(fringe((68, 174), (125, 178), (0.05, 1), 11, 7, 61))) + [(64, 160)]
+    # ---------------------------------------------------------------- belt and tattered loin guard
+    sw = P["sway"]
+    bt = 142 + B * 0.35
+    cl = [(66, bt), (126, bt), (130, bt + 22), (128 + sw * 0.5, bt + 38)] + list(reversed(fringe((66 + sw * 0.4, bt + 36), (127 + sw * 0.5, bt + 40), (0.05 + sw * 0.03, 1), 11, 7, 61))) + [(62, bt + 22)]
     idx = paint(c, c_poly(cl), CLOTH, R=13)
-    strokes(c, idx, CLOTH, Rng(62), 50, 14, lambda x, y: 1.57 + (x - 96) * 0.01, dark=-2, light=1, jit=0.1)
-    for x0 in (80, 98, 112):
-        line_in(c, idx, CLOTH, (x0, 142), (x0 + 1, 170), -2)
-    line_in(c, idx, CLOTH, (74, 150), (88, 172), 2)
-    idx = paint(c, c_poly([(58, 127), (132, 127), (134, 142), (56, 142)]), BRONZE, R=8)
+    strokes(c, idx, CLOTH, Rng(62), 26, 12, lambda x, y: 1.57 + (x - 96) * 0.01, dark=-1, light=1, jit=0.08)
+    for x0 in (84, 110):
+        line_in(c, idx, CLOTH, (x0, bt + 4), (x0 + 1 + sw * 0.3, bt + 30), -2)
+    idx = paint(c, c_poly([(56, bt - 14), (134, bt - 14), (136, bt + 1), (54, bt + 1)]), BRONZE, R=8)
     rg = Rng(63)
-    for _ in range(26):
-        x, y = rg.i(60, 130), rg.i(129, 140)
+    for _ in range(16):
+        x, y = rg.i(60, 130), rg.i(int(bt - 12), int(bt))
         if (x, y) in idx:
             c.set(x, y, BRONZE[max(0, idx[(x, y)] - 2)])
-    for x in range(62, 130, 9):                                    # rivets: a light pixel with a dark one under it
-        if x not in range(86, 106):
-            for yy in (131, 138):
+    for x in range(60, 132, 9):
+        if x not in range(82, 104):
+            for yy in (int(bt - 10), int(bt - 3)):
                 c.set(x, yy, BRONZE[7])
                 c.set(x + 1, yy + 1, BRONZE[0])
-    paint(c, c_ell(96, 135, 9, 9), BRONZE, R=7, relief=1.3)
-    paint(c, c_ell(96, 135, 4.2, 4.2), CLOTH, R=3.5, relief=1.3, shadow=False)
-    c.set(95, 134, (255, 150, 140, 255))
+    paint(c, c_ell(94, bt - 6, 9, 9), BRONZE, R=7, relief=1.3)
+    paint(c, c_ell(94, bt - 6, 4.2, 4.2), CLOTH, R=3.5, relief=1.3, shadow=False)
+    c.set(93, bt - 7, (255, 170, 150, 255))
+    for k in range(7):                                            # a hanging chain that swings with the stride
+        px = 118 + sw * 0.4 * (k / 6.0) ** 2 * 2 + math.sin(k * 0.6) * 0.4
+        py = bt - 2 + k * 5
+        paint(c, c_ell(px, py, 2.2, 3.0), IRON, R=2, shadow=False)
+        c.set(px, py, IRON[0])
 
-    # ---------------------------------------------------------------- left arm (hangs, clenched)
-    lf = P["lf"]
-    sh_, el = (42, 72 + mo), (22, 104 + lf * 0.3)
+    # ---------------------------------------------------------------- left arm (viewer left): reaches forward with an open clawed hand
+    lh = P["lh"]
+    sh_ = (44, 78 + mo)
+    el = _ik(sh_, lh, 36, 34, -1.0)
     idx = paint(c, c_cap(sh_, el, 16, 13), HIDE, R=13)
-    strokes(c, idx, HIDE, Rng(71), 60, 8, lambda x, y: 1.9 - (x - 30) * 0.01, dark=-1, light=1)
-    paint(c, c_ell(34, 88 + off * 0.3, 11, 8.5, 1.0), HIDE, R=7, relief=1.2)
-    idx = paint(c, c_cap(el, (28, 130 + lf), 13, 10.5), HIDE, R=11)
-    strokes(c, idx, HIDE, Rng(72), 40, 8, lambda x, y: 1.6, dark=-1, light=1)
-    for k in range(7):                                             # a vein down the forearm
-        q = (int(24 + k * 0.6 + math.sin(k) * 1.2), int(108 + k * 3.4 + lf * 0.3))
-        if q in idx:
-            c.set(q[0], q[1], VEIN)
-    idx = paint(c, c_poly([(14, 118 + lf * 0.6), (40, 114 + lf * 0.6), (42, 130 + lf), (16, 136 + lf)]), BRONZE, R=7)
+    strokes(c, idx, HIDE, Rng(71), 50, 8, lambda x, y: math.atan2(el[1] - sh_[1], el[0] - sh_[0]), dark=-1, light=1)
+    paint(c, c_ell((sh_[0] + el[0]) / 2 + 2, (sh_[1] + el[1]) / 2 - 4, 10, 8, 0.8), HIDE, R=7, relief=1.3)
+    wr = (lh[0] + (el[0] - lh[0]) * 0.12, lh[1] + (el[1] - lh[1]) * 0.12)
+    idx = paint(c, c_cap(el, wr, 13, 9.5), HIDE, R=11)
+    strokes(c, idx, HIDE, Rng(72), 30, 8, lambda x, y: math.atan2(wr[1] - el[1], wr[0] - el[0]), dark=-1, light=1)
+    mid = ((el[0] + wr[0]) / 2, (el[1] + wr[1]) / 2)
+    fa = math.atan2(wr[1] - el[1], wr[0] - el[0])
+    br = [(mid[0] - math.sin(fa) * 13 - math.cos(fa) * 12, mid[1] + math.cos(fa) * 13 - math.sin(fa) * 12),
+          (mid[0] + math.sin(fa) * 13 - math.cos(fa) * 12, mid[1] - math.cos(fa) * 13 - math.sin(fa) * 12),
+          (mid[0] + math.sin(fa) * 11 + math.cos(fa) * 11, mid[1] - math.cos(fa) * 11 + math.sin(fa) * 11),
+          (mid[0] - math.sin(fa) * 11 + math.cos(fa) * 11, mid[1] + math.cos(fa) * 11 + math.sin(fa) * 11)]
+    bid = paint(c, c_poly(br), BRONZE, R=7)
+    for s in (-1, 1):
+        b0 = (mid[0] + s * math.sin(fa) * -8, mid[1] + s * math.cos(fa) * 8)
+        paint(c, c_poly([(b0[0] - 3, b0[1] + 2), (b0[0] + math.sin(fa) * -s * 9 - 2, b0[1] + math.cos(fa) * s * 9 - 2), (b0[0] + 3, b0[1] - 2)]), BRONZE, R=3, shadow=False)
     for k in range(3):
-        x, y = 19 + k * 9, 123 + k + int(lf * 0.8)
-        c.set(x, y, BRONZE[7])
-        c.set(x + 1, y + 1, BRONZE[0])
-    rg = Rng(73)
-    for _ in range(14):
-        x, y = rg.i(16, 40), rg.i(116, 134)
-        if (x, y) in idx:
-            c.set(x, y, BRONZE[max(0, idx[(x, y)] - 2)])
-    for (sx_, sy_) in ((14, 118), (24, 114), (36, 112)):            # spikes on the bracer
-        paint(c, c_poly([(sx_ - 3, sy_ + 6 + lf * 0.6), (sx_, sy_ - 3 + lf * 0.6), (sx_ + 3, sy_ + 6 + lf * 0.6)]), BRONZE, R=3, shadow=False)
-    idx = paint(c, c_ell(30, 148 + lf, 12, 11), HIDE, R=10, relief=1.2)
-    for k in range(3):
-        line_in(c, idx, HIDE, (22 + k * 6, 143 + lf), (23 + k * 6, 156 + lf), -3)
-    paint(c, c_poly([(18, 150 + lf), (24, 147 + lf), (26, 152 + lf), (21, 156 + lf)]), HIDE, R=3, shadow=False)
+        px = mid[0] - math.cos(fa) * 6 + math.cos(fa) * 6 * k - math.sin(fa) * 3
+        py = mid[1] - math.sin(fa) * 6 + math.sin(fa) * 6 * k + math.cos(fa) * 3
+        c.set(px, py, BRONZE[7])
+        c.set(px + 1, py + 1, BRONZE[0])
+    _fingers_open(c, lh[0], lh[1], fa + 0.1, 0.30 + 0.08 * P["lopen"], HIDE, 0.55)
 
-    # ---------------------------------------------------------------- right arm holds the axe, with a bronze pauldron
-    el2 = (158 + (P["ax"] * -0.6), 122 + P["ax"] * 0.45)
-    sh2 = (134, 68 + mo)
-    idx = paint(c, c_cap(sh2, el2, 16, 13), HIDE, R=13)
-    strokes(c, idx, HIDE, Rng(81), 60, 8, lambda x, y: 0.9, dark=-1, light=1)
-    paint(c, c_ell(150, 90 + P["ax"] * 0.2, 11, 8.5, 0.8), HIDE, R=7, relief=1.2)
-    idx = paint(c, c_cap(el2, (fist[0] - 2, fist[1] + 12), 12.5, 10.5), HIDE, R=11)
-    strokes(c, idx, HIDE, Rng(82), 36, 8, lambda x, y: -1.2, dark=-1, light=1)
-    mid = ((el2[0] + fist[0]) / 2, (el2[1] + fist[1]) / 2 + 4)
-    paint(c, c_poly([(mid[0] - 14, mid[1] + 6), (mid[0] - 10, mid[1] - 7), (mid[0] + 12, mid[1] - 4), (mid[0] + 12, mid[1] + 9)]), BRONZE, R=7)
+    # ---------------------------------------------------------------- right arm: raised to the axe, with a spiked pauldron
+    fist = P["fist"]
+    A = P["tilt"]
+    sh2 = T(130, 66)
+    el2 = _ik(sh2, fist, 44, 38, 1.0)
+    idx = paint(c, c_cap(sh2, el2, 17, 13), HIDE, R=13)
+    strokes(c, idx, HIDE, Rng(81), 50, 8, lambda x, y: math.atan2(el2[1] - sh2[1], el2[0] - sh2[0]), dark=-1, light=1)
+    paint(c, c_ell((sh2[0] + el2[0]) / 2, (sh2[1] + el2[1]) / 2 - 3, 11, 9, 0.5), HIDE, R=7, relief=1.3)
+    wr2 = (fist[0] + (el2[0] - fist[0]) * 0.10, fist[1] + (el2[1] - fist[1]) * 0.10)
+    idx = paint(c, c_cap(el2, wr2, 13, 10), HIDE, R=11)
+    strokes(c, idx, HIDE, Rng(82), 30, 8, lambda x, y: math.atan2(wr2[1] - el2[1], wr2[0] - el2[0]), dark=-1, light=1)
+    mid = ((el2[0] + wr2[0]) / 2, (el2[1] + wr2[1]) / 2)
+    fa2 = math.atan2(wr2[1] - el2[1], wr2[0] - el2[0])
+    br = [(mid[0] - math.sin(fa2) * 13 - math.cos(fa2) * 11, mid[1] + math.cos(fa2) * 13 - math.sin(fa2) * 11),
+          (mid[0] + math.sin(fa2) * 13 - math.cos(fa2) * 11, mid[1] - math.cos(fa2) * 13 - math.sin(fa2) * 11),
+          (mid[0] + math.sin(fa2) * 11 + math.cos(fa2) * 10, mid[1] - math.cos(fa2) * 11 + math.sin(fa2) * 10),
+          (mid[0] - math.sin(fa2) * 11 + math.cos(fa2) * 10, mid[1] + math.cos(fa2) * 11 + math.sin(fa2) * 10)]
+    paint(c, c_poly(br), BRONZE, R=7)
     for k in range(3):
-        c.set(mid[0] - 8 + k * 7, mid[1] + k % 2 - 1, BRONZE[7])
-        c.set(mid[0] - 7 + k * 7, mid[1] + k % 2, BRONZE[0])
-    idx = paint(c, c_ell(fist[0], fist[1], 12, 10.5), HIDE, R=10, relief=1.2)
-    for k in range(3):
-        line_in(c, idx, HIDE, (fist[0] - 8 + k * 5, fist[1] - 5), (fist[0] - 8 + k * 5, fist[1] + 7), -3)
-    paint(c, c_poly([(fist[0] - 14, fist[1] + 2), (fist[0] - 8, fist[1] - 2), (fist[0] - 6, fist[1] + 6), (fist[0] - 12, fist[1] + 8)]), HIDE, R=3, shadow=False)
-    pa = c_poly(spline(TT([(124, 52), (146, 46), (164, 58), (164, 76), (150, 84), (130, 74)]), 5))
-    pidx = paint(c, pa, BRONZE, R=12, relief=1.2)
+        px = mid[0] - math.cos(fa2) * 6 + math.cos(fa2) * 6 * k
+        py = mid[1] - math.sin(fa2) * 6 + math.sin(fa2) * 6 * k
+        c.set(px, py, BRONZE[7])
+        c.set(px + 1, py + 1, BRONZE[0])
+    pa = c_poly(spline(TT([(116, 54), (138, 44), (162, 52), (168, 72), (154, 86), (130, 78)]), 5))
+    pidx = paint(c, pa, BRONZE, R=12, relief=1.25)
     for k in range(5):
-        line_in(c, pidx, BRONZE, (134 + k * 6, 54 + mo + k), (131 + k * 6, 76 + mo), -2)
-    for (sx_, sy_, dx_, dy_) in ((136, 50, -2, -15), (150, 47, 3, -16), (162, 58, 12, -9)):
-        sy_ += mo
-        paint(c, c_poly([(sx_ - 4, sy_ + 4), (sx_ + dx_, sy_ + dy_), (sx_ + 5, sy_ + 3)]), BRONZE, R=3, shadow=False)
-    for (x, y) in ((133, 64), (146, 60), (158, 66), (152, 76)):
-        y = int(y + mo)
-        c.set(x, y, BRONZE[7])
-        c.set(x + 1, y + 1, BRONZE[0])
+        line_in(c, pidx, BRONZE, T(126 + k * 7, 52 + k * 0.8), T(123 + k * 7, 78), -2)
+    for (sx_, sy_, dx_, dy_) in ((122, 52, -10, -16), (140, 44, 0, -20), (158, 50, 12, -17), (167, 68, 17, -3)):
+        p0, p1, p2 = T(sx_ - 5, sy_ + 6), T(sx_ + dx_, sy_ + dy_), T(sx_ + 6, sy_ + 5)
+        sp = paint(c, c_poly([p0, p1, p2]), BRONZE, R=4, shadow=False)
+        line_in(c, sp, BRONZE, T(sx_, sy_ + 3), T(sx_ + dx_, sy_ + dy_ + 2), 3)
+    for (x, y) in ((126, 62), (140, 56), (154, 62), (150, 76)):
+        q = T(x, y)
+        c.set(q[0], q[1], BRONZE[7])
+        c.set(q[0] + 1, q[1] + 1, BRONZE[0])
     rg = Rng(83)
-    for _ in range(26):
-        x, y = rg.i(126, 164), int(rg.i(48, 82) + mo)
+    for _ in range(20):
+        x, y = rg.i(118, 166), int(rg.i(48, 82) + mo)
         if (x, y) in pidx:
             c.set(x, y, BRONZE[max(0, pidx[(x, y)] - 2)])
 
-    # ---------------------------------------------------------------- the head
-    hx, hy = 86 + P["hx"], int(64 + P["hy"] + off * 0.5)
-    up = P["up"]
-    hl = ((hx - 18, hy - 8), (hx - 44, hy - 12), (hx - 74, hy - 20 - up), (hx - 70, hy - 54 - up * 1.5))
-    hr = ((hx + 18, hy - 8), (hx + 42, hy - 14), (hx + 58, hy - 16 - up), (hx + 60, hy - 36 - up))
-    for (pts, r0, r1, seed, broken) in ((hl, 9, 1.0, 91, False), (hr, 8.5, 3.6, 92, True)):
-        idx = paint(c, c_bez(pts[0], pts[1], pts[2], pts[3], r0, r1), BONE, R=8, relief=1.3)
-        for t in (0.2, 0.32, 0.44, 0.56, 0.68, 0.8):                # growth rings
-            if broken and t > 0.74:
-                continue
+    # ---------------------------------------------------------------- the head: thrust forward and down, turned toward the viewer's left
+    hx, hy = 72 + P["hd"][0], int(80 + P["hd"][1] + B * 0.7)
+    hr = P["hr"]
+    S = 1.0
+    jaw = P["jaw"]
+
+    def Hp(x, y):
+        return rotp((hx + x * S, hy + y * S), (hx, hy), hr)
+
+    def HP(pts):
+        return [Hp(x, y) for (x, y) in pts]
+
+    def HE(x, y, rx, ry, rot=0.0):
+        p = Hp(x, y)
+        return c_ell(p[0], p[1], rx * S, ry * S, rot + hr)
+
+    # horns: left one sweeps out and forward then rises, right one sweeps back and up; both thick to a fine point, and they stay apart from the axe
+    hl = (Hp(-24, -16), Hp(-54, -10), Hp(-62, -38), Hp(-42, -62))
+    hrn = (Hp(24, -18), Hp(50, -14), Hp(64, -32), Hp(52, -60))
+    for (pts, r0, r1, seed, broken) in ((hl, 11, 2.2, 91, False), (hrn, 10, 2.4, 92, False)):
+        idx = paint(c, c_bez(pts[0], pts[1], pts[2], pts[3], r0, r1, 44), BONE, R=8, relief=1.4)
+        for t in (0.16, 0.27, 0.38, 0.49, 0.6, 0.71):
             x, y = bez(*pts, t)
             x2, y2 = bez(*pts, min(1, t + 0.02))
             ang = math.atan2(y2 - y, x2 - x) + 1.57
@@ -468,110 +555,143 @@ def boss_minotaur(frame, w=190, h=216):
             line_in(c, idx, BONE, (x - math.cos(ang) * rr, y - math.sin(ang) * rr), (x + math.cos(ang) * rr, y + math.sin(ang) * rr), -3)
             line_in(c, idx, BONE, (x - math.cos(ang) * rr + 1, y - math.sin(ang) * rr + 1), (x + math.cos(ang) * rr + 1, y + math.sin(ang) * rr + 1), 1)
         rg = Rng(seed)
-        for _ in range(16):                                         # cracks and staining along the grain
-            t = rg.f() * 0.9
+        for _ in range(10):
+            t = rg.f() * 0.85
             x, y = bez(*pts, t)
             x2, y2 = bez(*pts, min(1, t + 0.1))
             line_in(c, idx, BONE, (x + rg.i(-2, 2), y + rg.i(-2, 2)), (x2, y2), -2)
-    ear_l = [(hx - 22, hy - 4), (hx - 46, hy - 8), (hx - 40, hy + 2), (hx - 33, hy + 3), (hx - 24, hy + 6)]
-    ear_r = [(hx + 22, hy - 4), (hx + 40, hy - 14), (hx + 38, hy - 3), (hx + 30, hy + 4), (hx + 24, hy + 6)]
-    for e, sgn in ((ear_l, 1), (ear_r, -1)):
+        for k in range(0, 40):                                    # a darker, stained base and a gleaming tip
+            t = k / 40.0
+            x, y = bez(*pts, t)
+            if t < 0.14 and (int(x), int(y)) in idx:
+                c.set(int(x), int(y), BONE[max(0, idx[(int(x), int(y))] - 2)])
+        bt_ = bez(*pts, 0.93)
+        if (int(bt_[0]), int(bt_[1])) in idx:
+            c.set(int(bt_[0]), int(bt_[1]), (255, 252, 230, 255))
+    for e, sgn in ((HP([(-26, -4), (-52, -12), (-46, 0), (-38, 6), (-28, 10)]), 1), (HP([(26, -4), (48, -18), (46, -2), (36, 6), (28, 10)]), -1)):
         idx = paint(c, c_poly(e), FUR, R=5)
         strokes(c, idx, FUR, Rng(93), 6, 4, lambda x, y: 3.0 if x < hx else 0.2, dark=-2, light=1)
         q = c_poly([(e[0][0] + 3 * sgn, e[0][1] + 1), (e[1][0] + 5 * sgn, e[1][1] + 3), (e[3][0], e[3][1] - 1)])
         paint(c, q, CLOTH, R=3, shadow=False, bias=-0.1)
-    sk = spline([(hx - 24, hy - 14), (hx - 10, hy - 22), (hx + 10, hy - 22), (hx + 24, hy - 14), (hx + 27, hy + 4), (hx + 22, hy + 18), (hx + 16, hy + 30),
-                 (hx + 14 + up * 0.3, hy + 44 - up), (hx + 6, hy + 52 - up), (hx - 6, hy + 52 - up), (hx - 14 - up * 0.3, hy + 44 - up), (hx - 17, hy + 30),
-                 (hx - 22, hy + 18), (hx - 27, hy + 4)], 5)
-    sidx = paint(c, c_poly(sk), FUR, R=16, relief=1.1)
-    strokes(c, sidx, FUR, Rng(94), 90, 6, lambda x, y: 1.57 + (x - hx) * 0.045, dark=-2, light=2, jit=0.25)
-    fl = [(hx - 16, hy - 18), (hx - 10, hy - 30 - up * 0.3), (hx - 4, hy - 20), (hx + 2, hy - 34 - up * 0.3), (hx + 7, hy - 20), (hx + 15, hy - 31 - up * 0.3), (hx + 18, hy - 15)]
+    sk = HP(spline([(-26, -14), (-10, -26), (10, -26), (26, -14), (29, 4), (25, 20), (19, 32), (17, 44 - jaw * 0.2), (7, 53), (-8, 53), (-17, 44 - jaw * 0.2), (-20, 32),
+                    (-25, 20), (-29, 4)], 5))
+    sidx = paint(c, c_poly(sk), FACE, R=18, relief=1.25, bias=0.06)
+    strokes(c, sidx, FACE, Rng(94), 70, 6, lambda x, y: 1.57 + (x - hx) * 0.045, dark=-2, light=2, jit=0.25)
+    fl = HP([(-16, -20), (-10, -34), (-4, -22), (2, -37), (7, -22), (15, -33), (18, -17)])
     idx = paint(c, c_poly(fl), FURD, R=6, shadow=False)
-    strokes(c, idx, FURD, Rng(95), 10, 5, lambda x, y: -1.57, dark=-2, light=2)
-    for sx in (-1, 1):                                              # heavy brow
-        paint(c, c_poly([(hx + sx * 3, hy - 9), (hx + sx * 24, hy - 14), (hx + sx * 25, hy - 6), (hx + sx * 14, hy - 2), (hx + sx * 3, hy - 3)]), FURD, R=4, relief=1.2)
-    for sx in (-1, 1):                                              # eyes: a slit core and a three-step glow
-        ex, ey = hx + sx * 12, hy + 1
-        for dx, dy, i in ((-2, 0, 1), (-1, 0, 2), (0, 0, 3), (1, 0, 2), (2, 0, 1), (-1, 1, 1), (0, 1, 2), (1, 1, 1), (-1, -1, 0), (0, -1, 1), (1, -1, 0)):
-            c.set(ex + dx, ey + dy, EYE[i])
-        glow(c, ex + 0.5, ey + 0.5, GLOWC)
-        c.set(ex - 2, ey, EYE[2]); c.set(ex - 1, ey, EYE[3]); c.set(ex, ey, EYE[4]); c.set(ex + 1, ey, EYE[3]); c.set(ex + 2, ey, EYE[2])
-    jaw = P["jaw"]
-    sn = spline([(hx - 13, hy + 22), (hx - 14, hy + 38), (hx - 9, hy + 50 - up), (hx + 9, hy + 50 - up), (hx + 14, hy + 38), (hx + 13, hy + 22), (hx, hy + 17)], 5)
-    idx = paint(c, c_poly(sn), SNOUT, R=9, relief=1.1)
-    strokes(c, idx, SNOUT, Rng(96), 14, 4, lambda x, y: 1.57, dark=-2, light=1)
+    strokes(c, idx, FURD, Rng(95), 8, 5, lambda x, y: -1.57, dark=-2, light=2)
+    for sx in (-1, 1):                                            # a heavy brow slanted into a scowl, then a cheekbone highlight under the eye
+        paint(c, c_poly(HP([(sx * 3, -5), (sx * 26, -16), (sx * 28, -8), (sx * 24, -3), (sx * 14, 3), (sx * 3, 1)])), FURD, R=4, relief=1.4)
+        paint(c, c_poly(HP([(sx * 8, 8), (sx * 25, 2), (sx * 27, 10), (sx * 14, 15)])), FURL, R=4, relief=1.2, shadow=False, bias=-0.15)
+    for sx in (-1, 1):                                            # eyes: narrow slanted slits with a hot core and a three-step glow
+        pts = HP([(sx * 6, 2), (sx * 14, 0), (sx * 22, -4), (sx * 21, 2), (sx * 13, 5)])
+        ec = c_poly(pts)
+        for (x, y) in ec:
+            c.set(x, y, EYE[2])
+        e0 = Hp(sx * 13, 1)
+        glow(c, e0[0], e0[1], GLOWC, radii=(5.5, 7.5, 9.5), ts=(0.0, 0.30, 0.12))
+        for (x, y) in ec:
+            c.set(x, y, EYE[2])
+        for (x, y) in c_ell(e0[0], e0[1], 3.6 * S, 1.6 * S, hr + sx * -0.3):
+            c.set(x, y, EYE[3])
+        for (x, y) in c_ell(e0[0] - sx * 1, e0[1], 1.7, 1.0):
+            c.set(x, y, EYE[4])
+    sn = HP(spline([(-12, 18), (-15, 30), (-13, 42), (-8, 47), (8, 47), (13, 42), (15, 30), (12, 18), (0, 13)], 5))
+    idx = paint(c, c_poly(sn), SNOUT, R=11, relief=1.3, bias=0.04)
+    strokes(c, idx, SNOUT, Rng(96), 12, 4, lambda x, y: 1.57 + hr, dark=-2, light=1)
+    pad = HE(0, 43, 10, 5.0)                                      # a wet, glossy nose pad with highlights
+    pid = paint(c, pad, NOSE, R=5, relief=1.5, shadow=False)
+    np_ = Hp(-4, 41)
+    c.set(np_[0], np_[1], (255, 220, 214, 255))
+    c.set(np_[0] + 1, np_[1], (240, 180, 180, 255))
     for sx in (-1, 1):
-        paint(c, c_ell(hx + sx * 6, hy + 43 - up, 2.3, 3.0, sx * 0.4), NOSTRIL, R=2, shadow=False, bias=-0.2)
-    paint(c, c_poly([(hx - 10, hy + 51 - up), (hx + 10, hy + 51 - up), (hx + 8, hy + 56 - up + jaw), (hx - 8, hy + 56 - up + jaw)]), FURD, R=3, shadow=False)
-    for x in (-6, -3, 3, 6):
-        c.set(hx + x, hy + 52 - up + jaw // 2, (236, 226, 196, 255))
-        c.set(hx + x, hy + 53 - up + jaw // 2, (176, 160, 140, 255))
-    c.line(int(hx - 9), int(hy + 50 - up), int(hx + 9), int(hy + 50 - up), (40, 20, 28, 255))
-    ry = hy + 55 - up + jaw * 0.6
-    rr = c_ell(hx, ry, 6.5, 6.5) - c_ell(hx, ry, 3.6, 3.6)
-    rr = {p for p in rr if p[1] >= hy + 49 - up}
-    paint(c, rr, BRONZE, R=2.5, relief=1.2, shadow=False)
-    line_in(c, sidx, FUR, (hx - 20, hy - 6), (hx - 12, hy + 16), -3)                   # scars across the face
-    line_in(c, sidx, FUR, (hx - 18, hy - 6), (hx - 11, hy + 14), 2)
-    if frame % 4 in (2, 3):                                         # smoking breath on the raised frames
-        rg = Rng(99 + frame)
-        for k in range(10):
-            sx = -1 if k % 2 else 1
-            bx = hx + sx * (8 + k * 2.2) + rg.i(-1, 1)
-            by = hy + 52 - up + k * 1.7 + rg.i(0, 1)
-            col = (214, 205, 200, 255) if k < 5 else (150, 142, 150, 255)
-            for dx, dy in ((0, 0), (1, 0), (0, 1)):
-                c.set(bx + dx, by + dy, col)
-    rg = Rng(101 + frame)                                           # chest heat: ember glints under the hide
+        p = Hp(sx * 5, 44)
+        paint(c, c_ell(p[0], p[1], 2.8, 3.4, sx * 0.4 + hr), NOSTRIL, R=2, shadow=False, bias=-0.2)
+        c.set(p[0], p[1] + 2, NOSE[6])
+    ring = HE(0, 53 + jaw * 0.2, 6, 6) - HE(0, 53 + jaw * 0.2, 3.4, 3.4)
+    p0_ = Hp(0, 48)
+    ring = {p for p in ring if p[1] >= p0_[1] - 1}
+    paint(c, ring, BRONZE, R=2.5, relief=1.3, shadow=False)
+    for (a0, b0, a1, b1, ds) in ((-18, 24, -8, 40, 3), (-17, 26, -7, 42, -3), (-16, 36, 14, 34, 2), (6, 22, 14, 38, -2)):   # scars on the snout
+        line_in(c, idx, SNOUT, Hp(a0, b0), Hp(a1, b1), ds)
+    # mouth: the lower jaw drops open; tusk-like teeth
+    mj = jaw + 2
+    mouth = HP([(-11, 47), (11, 47), (9, 50 + mj), (0, 52 + mj), (-9, 50 + mj)])
+    paint(c, c_poly(mouth), FURD, R=3, shadow=False)
+    for x_ in (-10, -5, 5, 10):
+        p = Hp(x_ * 0.8, 48)
+        c.set(p[0], p[1], (244, 236, 208, 255))
+        c.set(p[0], p[1] + 1, (186, 168, 146, 255))
+        if mj > 3:
+            c.set(p[0], p[1] + 2, (244, 236, 208, 255))
+    for sx in (-1, 1):
+        a = Hp(sx * 9, 51 + mj)
+        b = Hp(sx * 13, 43 + mj * 0.4)
+        paint(c, c_cap(a, b, 2.4, 1.2), BONE, R=2, shadow=False)
+    # steaming breath from the nostrils; it grows on the raised frames and drifts upward
+    rg = Rng(199 + frame)
+    n_st = P["steam"] * 4
+    for sx in (-1, 1):
+        o = Hp(sx * 5, 44)
+        for k in range(n_st):
+            bx = o[0] + sx * (2 + k * 1.6) + rg.i(-1, 1)
+            by = o[1] + 2 - k * 1.4 + rg.i(-1, 1)
+            col = STEAM[0] if k < n_st * 0.4 else (STEAM[1] if k < n_st * 0.75 else STEAM[2])
+            sz = 2 if k < n_st * 0.5 else 3
+            for dy in range(sz):
+                for dx in range(sz):
+                    if (dx + dy) < sz + 1:
+                        c.set(bx + dx, by + dy, col)
+    rg = Rng(101 + frame)
     for _ in range(5):
-        x, y = rg.i(72, 120), rg.i(100, 124)
+        x, y = rg.i(72, 120), rg.i(104, 126)
         blend(c, x, y, (255, 120, 50), 0.32)
 
-    O = (top[0], top[1] + 19)                                       # blade centre on the haft
-    blades = []
-    for side, reach, tipu, tipd in ((-1, 27, -27, 23), (1, 18, -23, 19)):
-        outer, inner = [], []
-        for k in range(15):
-            t = k / 14.0
-            yy = tipu + (tipd - tipu) * t
-            sx = math.sin(math.pi * t) ** 0.85
-            outer.append((side * (4 + reach * sx), yy + (1 - abs(t - 0.5) * 2) * (-3 if side < 0 else 2)))
-        for k in range(14, -1, -1):
-            t = k / 14.0
-            yy = tipu + (tipd - tipu) * t
-            inner.append((side * (4 + 6 * math.sin(math.pi * t) ** 1.2), yy))
-        pts = [rotp((O[0] + x, O[1] + y), O, A) for (x, y) in outer + inner]
-        cells = c_poly(pts)
-        if side > 0:                                                # the right blade is notched and chipped
-            for (nx, ny, nr) in ((11, -6, 3.0), (14, 8, 2.4)):
-                q = rotp((O[0] + nx, O[1] + ny), O, A)
-                cells -= c_ell(q[0], q[1], nr, nr)
-        idx = paint(c, cells, BRONZE, R=9, shadow=False)
-        blades.append((side, idx, [rotp((O[0] + x, O[1] + y), O, A) for (x, y) in outer]))
-    for side, idx, outer in blades:                                 # bright cutting edge and scratches
-        for i in range(len(outer) - 1):
-            line_in(c, idx, BRONZE, outer[i], outer[i + 1], 3)
-        rg = Rng(31 + side)
-        for _ in range(7):
-            k = rg.i(2, len(outer) - 3)
-            x0, y0 = outer[k]
-            x1 = x0 - side * rg.i(3, 8)
-            line_in(c, idx, BRONZE, (x0 - side * 3, y0 + 1), (x1, y0 + rg.i(0, 3)), -2)
-    idx = paint(c, c_ell(O[0], O[1], 6, 12, A), IRON, R=5, shadow=False)
-    for dy in (-8, 8):
-        q = rotp((O[0], O[1] + dy), O, A)
-        c.set(q[0], q[1], IRON[7])
-    tipp = [rotp(p, O, A) for p in [(O[0] - 2.5, O[1] - 12), (O[0] + 2.5, O[1] - 12), (O[0], O[1] - 32)]]
-    paint(c, c_poly(tipp), BRONZE, R=3, shadow=False)
-    for side in (-1, 1):                                            # glowing runes burned into the blades
-        rc = rotp((O[0] + side * (12 if side < 0 else 10), O[1] + (-2 if side < 0 else -1)), O, A)
-        glow(c, rc[0], rc[1], RUNE, radii=(2.2, 4.0, 5.8), ts=(0.0, 0.22, 0.10))
-        for dx, dy in ((0, -3), (0, -2), (0, -1), (0, 0), (0, 1), (0, 2), (-1, -2), (1, 0), (-1, 2), (1, 2)):
-            q = (int(rc[0]) + dx, int(rc[1]) + dy)
-            if c.get(q[0], q[1])[3]:
-                c.set(q[0], q[1], (255, 196, 90, 255) if dy in (-1, 0) else (240, 110, 30, 255))
+    # ---------------------------------------------------------------- the axe: a long haft, a big steel crescent on the outer side and a back spike, kept clear of the horns
+    fh = (fist[0], fist[1])
+    top, butt = rotp((fh[0], fh[1] - 50), fh, A), rotp((fh[0] + 1, fh[1] + 52), fh, A)
+    pk = [rotp(p, fh, A) for p in [(fh[0] - 3, fh[1] + 52), (fh[0] + 3, fh[1] + 52), (fh[0], fh[1] + 68)]]
+    idx = paint(c, c_cap(butt, top, 2.8, 2.8), WOOD, R=3)
+    for k in range(10):
+        t = 0.30 + k * 0.045
+        px, py = butt[0] + (top[0] - butt[0]) * t, butt[1] + (top[1] - butt[1]) * t
+        for dx in (-2, -1, 0, 1, 2):
+            if (int(px + dx), int(py)) in idx:
+                c.set(int(px + dx), int(py), WOOD[2 + (k % 2)])
+    paint(c, c_poly(pk), IRON)
+    O = top
+    sc = 0.80
 
-    # ---------------------------------------------------------------- finishing: cool second light, then a selective outline
+    def AP(pts):
+        return [rotp((O[0] + x * sc, O[1] + y * sc), O, A) for (x, y) in pts]
+
+    # back spike and top spike
+    paint(c, c_poly(AP([(-2, -4), (-24, 0), (-4, 7)])), STEEL, R=3, shadow=False)
+    paint(c, c_poly(AP([(-3, -6), (0, -26), (3, -6)])), STEEL, R=3, shadow=False)
+    blade = AP([(2, -12), (14, -28), (32, -36), (42, -20), (44, 4), (37, 26), (24, 36), (10, 30), (20, 15), (22, 0), (20, -10), (8, -6)])
+    bc = c_poly(blade)
+    for (nx, ny, nr) in ((43, -10, 2.4), (41, 14, 2.0)):          # chipped cutting edge
+        q = rotp((O[0] + nx * sc, O[1] + ny * sc), O, A)
+        bc -= c_ell(q[0], q[1], nr, nr)
+    bidx = paint(c, bc, STEEL, R=9, shadow=False, relief=1.3)
+    outer = AP([(32, -36), (42, -20), (44, 4), (37, 26), (24, 36)])
+    for i in range(len(outer) - 1):
+        line_in(c, bidx, STEEL, outer[i], outer[i + 1], 3)
+    rg = Rng(31)
+    for _ in range(6):
+        p = AP([(rg.i(24, 38), rg.i(-26, 28))])[0]
+        line_in(c, bidx, STEEL, p, (p[0] - 5, p[1] + rg.i(0, 3)), -2)
+    O2 = rotp((O[0], O[1] + 2), O, A)
+    paint(c, c_ell(O2[0], O2[1], 5.5, 7, A), BRONZE, R=4, shadow=False, relief=1.3)         # bronze socket collar
+    rc = AP([(31, -1)])[0]
+    glow(c, rc[0], rc[1], RUNE, radii=(2.0, 3.8, 5.6), ts=(0.0, 0.22, 0.10))
+    for dx, dy in ((0, -3), (0, -2), (0, -1), (0, 0), (0, 1), (0, 2), (-1, -2), (1, 0), (-1, 2), (1, 2)):
+        q = (int(rc[0]) + dx, int(rc[1]) + dy)
+        if c.get(q[0], q[1])[3]:
+            c.set(q[0], q[1], (255, 200, 100, 255) if dy in (-1, 0) else (240, 110, 30, 255))
+    _fist_grip(c, fh[0], fh[1], A, HIDE)
+
+    # ---------------------------------------------------------------- finishing: cool second light, no stray pixels, a selective outline
     src = list(c.px)
     for y in range(h):
         for x in range(w):
@@ -585,11 +705,11 @@ def boss_minotaur(frame, w=190, h=216):
                 c.px[y * w + x] = tuple(int(p[i] + ((96, 150, 230)[i] - p[i]) * 0.38) for i in range(3)) + (255,)
             elif dg_:
                 c.px[y * w + x] = tuple(int(p[i] + ((96, 150, 230)[i] - p[i]) * 0.18) for i in range(3)) + (255,)
-    src = list(c.px)                                                # no stray pixels
+    src = list(c.px)
     for y in range(h):
         for x in range(w):
             if src[y * w + x][3] and not any(0 <= x + dx < w and 0 <= y + dy < h and src[(y + dy) * w + x + dx][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 c.px[y * w + x] = (0, 0, 0, 0)
     art.outline_sel(c, 0.30)
-    art.quantize(c, 100)                                            # a tight palette: 8-tone ramps survive, the blended glow and rim steps merge
+    art.quantize(c, 112)
     return c

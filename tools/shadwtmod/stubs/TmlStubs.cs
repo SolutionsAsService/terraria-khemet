@@ -18,6 +18,7 @@ namespace Microsoft.Xna.Framework
         public static Vector2 operator -(Vector2 a, Vector2 b) => new Vector2(a.X - b.X, a.Y - b.Y);
         public static Vector2 operator *(Vector2 a, float k) => new Vector2(a.X * k, a.Y * k);
         public static Vector2 Lerp(Vector2 a, Vector2 b, float t) => a;
+        public float Length() => 0f;
     }
     public struct Point { public int X, Y; }
     public struct Rectangle
@@ -27,13 +28,21 @@ namespace Microsoft.Xna.Framework
         public static Rectangle Empty => new Rectangle(0, 0, 0, 0);
         public bool Contains(Point p) => true;
     }
-    public struct Color { public Color(int r, int g, int b) { } }
+    public struct Color { public Color(int r, int g, int b) { } public static Color White => new Color(255, 255, 255); }
     public static class MathHelper { public const float PiOver2 = 1.5707964f; public const float Pi = 3.1415927f; public static float Lerp(float a, float b, float t) => a; }
+}
+
+namespace Microsoft.Xna.Framework.Graphics
+{
+    public class Texture2D { public int Width, Height; }
+    public class SpriteBatch { }
+    public enum SpriteEffects { None, FlipHorizontally }
 }
 
 namespace Terraria
 {
     using Microsoft.Xna.Framework;
+    using Microsoft.Xna.Framework.Graphics;
     using Terraria.ModLoader;
 
     public static class Utils
@@ -76,6 +85,7 @@ namespace Terraria
         public static bool dayTime;
         public static string npcChatText;
         public static Player LocalPlayer => player[myPlayer];
+        public static void EntitySpriteDraw(Texture2D texture, Vector2 position, Rectangle? sourceRectangle, Color color, float rotation, Vector2 origin, float scale, SpriteEffects effects, float worthless = 0f) { }
         public static void NewText(string text, byte r = 255, byte g = 255, byte b = 255) { }
     }
     public class Item
@@ -111,7 +121,9 @@ namespace Terraria
         public static bool AnyNPCs(int type) => false;
         public static int maxNPCs = 200;
         public static void SpawnOnPlayer(int plr, int type) { }
-        public static int NewNPC(Terraria.DataStructures.IEntitySource source, int x, int y, int type) => 0;
+        public int whoAmI;
+        public int SimpleStrikeNPC(int damage, int hitDirection, bool crit = false, float knockBack = 0f, DamageClass damageType = null, bool damageVariation = false, float luck = 0f, bool noPlayerInteraction = false) => 0;
+        public static int NewNPC(Terraria.DataStructures.IEntitySource source, int x, int y, int type, int start = 0, float ai0 = 0f, float ai1 = 0f, float ai2 = 0f, float ai3 = 0f, int target = 255) => 0;
         public void TargetClosest(bool faceTarget = true) { }
         public void EncourageDespawn(int time) { }
         public Terraria.DataStructures.IEntitySource GetSource_FromAI() => null;
@@ -144,7 +156,7 @@ namespace Terraria
         public static int NewProjectile(Terraria.DataStructures.IEntitySource source, Vector2 position, Vector2 velocity, int type, int damage, float knockback, int owner = 255) => 0;
     }
     public static class Dust { public static int NewDust(Vector2 position, int width, int height, int type, float speedX = 0f, float speedY = 0f, int alpha = 0, Color newColor = default(Color), float scale = 1f) => 0; }
-    public static class Lighting { public static void AddLight(Vector2 position, float r, float g, float b) { } }
+    public static class Lighting { public static void AddLight(Vector2 position, float r, float g, float b) { } public static Color GetColor(int x, int y) => Color.White; }
     public static class NetMessage { public static void SendData(int msgType, int remoteClient = -1, int ignoreClient = -1, object text = null, int number = 0, float number2 = 0f, float number3 = 0f, float number4 = 0f, int number5 = 0, int number6 = 0, int number7 = 0) { } }
     public static class WorldGen
     {
@@ -230,7 +242,9 @@ namespace Terraria.ModLoader
         public static int ProjectileType<T>() where T : ModProjectile => 0;
         public static int TileType<T>() where T : ModTile => 0;
         public static int BuffType<T>() where T : ModBuff => 0;
+        public static Asset<T> Request<T>(string path) => new Asset<T>();
     }
+    public class Asset<T> { public T Value => default(T); }
     public class AutoloadBossHeadAttribute : Attribute { }
     public class AutoloadHeadAttribute : Attribute { }
     public class NPCShop { public NPCShop(int npcType, string name = "Shop") { } public NPCShop Add(int itemType) => this; public NPCShop Register() => this; }
@@ -277,6 +291,7 @@ namespace Terraria.ModLoader
         public virtual void FindFrame(int frameHeight) { }
         public virtual void ModifyNPCLoot(NPCLoot npcLoot) { }
         public virtual void OnKill() { }
+        public virtual bool PreDraw(Microsoft.Xna.Framework.Graphics.SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor) => true;
         public virtual float SpawnChance(NPCSpawnInfo spawnInfo) => 0f;
         public virtual void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment) { }
         public virtual bool CanTownNPCSpawn(int numTownNPCs) => false;

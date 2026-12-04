@@ -84,7 +84,7 @@ def _b64(path):
     return "data:image/png;base64," + base64.b64encode(Path(path).read_bytes()).decode()
 
 
-def build(m, out_dir, nframes, tile_png, armor_sheets):
+def build(m, out_dir, nframes, tile_png, armor_sheets, assembled=None):
     """Write <out_dir>/stage.html. `nframes(npc)` gives an enemy's frame count; `tile_png(tile)` and `armor_sheets(set)` return PNG file paths for a tile and for a set's head, body and legs sheets."""
     root = m.out
     img, data = {}, {"armor": [], "npcs": [], "items": [], "tiles": [], "projs": [], "buffs": []}
@@ -96,8 +96,10 @@ def build(m, out_dir, nframes, tile_png, armor_sheets):
     for n in m.npcs:
         f = root / "NPCs" / f"{n['id']}.png"
         if f.exists():
-            img[f"npc:{n['id']}"] = _b64(f)
             w, h = n["size"]
+            if n.get("parts") and assembled:
+                f, w, h = assembled(n)
+            img[f"npc:{n['id']}"] = _b64(f)
             data["npcs"].append({"id": n["id"], "w": w, "h": h, "frames": nframes(n), "boss": bool(n.get("boss"))})
     for it in m.all_items():
         f = root / "Items" / f"{it['id']}.png"

@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from tlib import armor as armor_, art, cs, guild, metrics as metrics_, norse, norse_reg, psprite as ps, pyramid, sfx, stage as stage_, sprites2 as s2, sprites3 as s3, sprites4 as s4, structs  # noqa: E402
 from tlib import boss2_khemet_forgotten as b2kf, boss2_khemet_anubis as b2ka, boss2_khemet_sun as b2ks, boss2_khemet_apep as b2kp, boss2_asgard_fenrir as b2af, boss2_asgard_nidhogg as b2an, boss2_asgard_surtr as b2as, boss2_asgard_hel as b2ah  # noqa: E402
+from tlib import boss3, parts as parts_  # noqa: E402
 from tlib import boss2_minotaur as b2m, boss2_medusa as b2d, boss2_zeus as b2z, boss2_cerberus as b2c, boss2_hydra as b2h  # noqa: E402
 
 KNOWN = {  # vanilla names the generator relies on and is confident exist; anything else is reported as unverified
@@ -86,6 +87,9 @@ class Mod:
                 extra.append({"id": t["id"], "name": t["name"], "tooltip": t.get("tooltip", ""), "kind": "tile", "tile": t["id"], "value": t.get("value", 0), "sprite": "tile", "tile_ref": t["id"],
                               "recipe": t.get("recipe")})
         return self.items + extra
+
+    def all_parts(self):
+        return [p for n in self.npcs for p in n.get("parts", [])]
 
     def bosses(self):
         return [n for n in self.npcs if n.get("boss")]
@@ -186,7 +190,7 @@ def lint(m):
     npcs = {n["id"] for n in m.npcs}
     projs = {p["id"] for p in m.projs}
     tiles = {t["id"] for t in m.tiles}
-    for what, ids in (("item", [i["id"] for i in m.all_items()]), ("npc", [n["id"] for n in m.npcs + m.townnpcs]), ("projectile", [p["id"] for p in m.projs]), ("tile", [t["id"] for t in m.tiles])):
+    for what, ids in (("item", [i["id"] for i in m.all_items()]), ("npc", [n["id"] for n in m.npcs + m.townnpcs + m.all_parts()]), ("projectile", [p["id"] for p in m.projs]), ("tile", [t["id"] for t in m.tiles])):
         seen = set()
         for i in ids:
             if not re.fullmatch(r"[A-Z][A-Za-z0-9]{2,40}", i):
@@ -240,6 +244,7 @@ def lint(m):
             a = n.get("attacks", {})
             if not a:
                 errors.append(f"{w}: a boss needs attacks")
+            errors += parts_.lint_parts(n, m.projs)
             if a.get("volley") and a["volley"]["projectile"] not in projs:
                 errors.append(f"{w}: volley projectile '{a['volley']['projectile']}' is not a projectile")
             if a.get("summon"):
@@ -498,7 +503,7 @@ def npc_sheet(n):
         return ps.sheet([fn(i) for i in range(k)])
     if sp.startswith("boss:"):
         kind = sp.split(":")[1]
-        if kind not in BOSS_FNS and kind not in norse_reg.BOSSES:
+        if kind not in BOSS_FNS and kind not in norse_reg.BOSSES and kind not in BOSS2:
             raise SpecError(f"npc {n['id']}: unknown boss sprite {sp}")
         return ps.sheet([boss_frame(kind, i, *n["size"]) for i in range(4)])
     raise SpecError(f"npc {n['id']}: unknown sprite {sp}")
@@ -511,6 +516,8 @@ BOSS_SIZE = {"minotaur": (190, 216), "medusa": (180, 230), "zeus": (240, 270), "
 BOSS2 = {"minotaur": b2m.boss_minotaur, "medusa": b2d.boss_medusa, "zeus": b2z.boss_zeus, "cerberus": b2c.boss_cerberus, "hydra": b2h.boss_hydra,
          "khemet_forgotten": b2kf.boss_forgotten, "khemet_anubis": b2ka.boss_anubis, "khemet_sun": b2ks.boss_sun, "khemet_apep": b2kp.boss_apep,
          "fenrir": b2af.boss_fenrir, "nidhogg": b2an.boss_nidhogg, "surtr": b2as.boss_surtr, "hel": b2ah.boss_hel}
+BOSS2.update(boss3.BODIES)                                  # body-only sprites of the multi-part bosses (their heads and necks are parts)
+BOSS_SIZE.update(boss3.BODY_SIZE)
 
 
 def boss_frame(kind, i, w, h):
@@ -522,6 +529,67 @@ def boss_frame(kind, i, w, h):
     out = ps.Canvas(src.w, src.h)
     out.px = list(src.px)
     return out
+
+
+def part_sheet(p):
+    """A part's sprite: one frame, `part:<name>` from tlib/boss3.PARTS, drawn at the part's size (the sprite is its hitbox)."""
+    name = p["sprite"].split(":", 1)[1]
+    if not p["sprite"].startswith("part:") or name not in boss3.PARTS:
+        raise SpecError(f"part {p['id']}: unknown sprite {p['sprite']}")
+    return boss3.PARTS[name](0, *p["size"])
+
+
+def neck_sprite(p):
+    name = p["neck"].split(":", 1)[1]
+    if not p["neck"].startswith("neck:") or name not in boss3.NECKS:
+        raise SpecError(f"part {p['id']}: unknown neck {p['neck']}")
+    return boss3.NECKS[name]()
+
+
+def boss_assembled(n, fr):
+    """A multi-part boss as it hangs in the game: the body frame with every part at its rest position and its neck drawn back to the anchor (the same curve the game draws).
+    Returns (canvas, (ox, oy)) where (ox, oy) is where the body's top-left sits in the canvas."""
+    w, h = n["size"]
+    body = boss_frame(n["sprite"].split(":")[1], fr, w, h)
+    parts = n.get("parts", [])
+    if not parts:
+        return body, (0, 0)
+    cx, cy = w / 2.0, h / 2.0
+    x0, y0, x1, y1 = 0.0, 0.0, float(w), float(h)
+    for p in parts:
+        pw, ph = p["size"]
+        sx, sy = p.get("sway", [10, 8])
+        px, py = cx + p["rest"][0], cy + p["rest"][1]
+        x0, y0 = min(x0, px - pw / 2 - sx), min(y0, py - ph / 2 - sy)
+        x1, y1 = max(x1, px + pw / 2 + sx), max(y1, py + ph / 2 + sy)
+    ox, oy = int(-x0) + 2, int(-y0) + 2
+    out = ps.Canvas(int(x1 - x0) + 4, int(y1 - y0) + 4)
+    for p in parts:                                                      # necks first, behind everything
+        if not p.get("neck"):
+            continue
+        seg = neck_sprite(p)
+        ax, ay = ox + cx + p.get("anchor", [0, 0])[0], oy + cy + p.get("anchor", [0, 0])[1]
+        bx, by = ox + cx + p["rest"][0], oy + cy + p["rest"][1]
+        ccx, ccy = ax, by
+        ln = ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5 + abs(by - ay)
+        step = p.get("neck_step", 12)
+        k = int(ln / step) + 2
+        for i in range(k + 1):
+            u = i / k
+            v = 1 - u
+            qx, qy = ax * v * v + ccx * 2 * v * u + bx * u * u, ay * v * v + ccy * 2 * v * u + by * u * u
+            sc = 1 - 0.28 * u
+            sw, sh = max(1, round(seg.w * sc)), max(1, round(seg.h * sc))
+            for yy in range(sh):
+                for xx in range(sw):
+                    c = seg.px[min(seg.h - 1, int(yy / sc)) * seg.w + min(seg.w - 1, int(xx / sc))]
+                    if c[3]:
+                        out.set(int(qx - sw / 2) + xx, int(qy - sh / 2) + yy, c)
+    out.paste(body, ox, oy)
+    for p in parts:
+        sp = part_sheet(p)
+        out.paste(sp, int(ox + cx + p["rest"][0] - sp.w / 2), int(oy + cy + p["rest"][1] - sp.h / 2))
+    return out, (ox, oy)
 
 
 def boss_head(kind):
@@ -584,7 +652,10 @@ def gen(m):
     for p in m.projs:
         files[f"Projectiles/{p['id']}.cs"] = cs.projectile_cs(p)
     for n in m.npcs:
-        files[f"NPCs/{n['id']}.cs"] = cs.boss_cs(n) if n.get("boss") else (guild.critter_cs(n) if n.get("ai") == "critter" else cs.enemy_cs(n))
+        files[f"NPCs/{n['id']}.cs"] = parts_.boss_parts_hook(n, cs.boss_cs(n)) if n.get("boss") else (guild.critter_cs(n) if n.get("ai") == "critter" else cs.enemy_cs(n))
+    for n in m.npcs:
+        for p in n.get("parts", []):
+            files[f"NPCs/{p['id']}.cs"] = parts_.part_cs(n, p)
     for n in m.townnpcs:
         files[f"NPCs/{n['id']}.cs"] = guild.town_npc_cs(n)
     if m.guild:
@@ -604,7 +675,7 @@ def gen(m):
         for piece in ("head", "body", "legs"):
             files[f"Items/{st['pieces'][piece]['id']}.cs"] = armor_.piece_cs(m.name, piece, st["pieces"][piece], st)
     files["KhemetMod.cs"] = cs.mod_cs()
-    files["Localization/en-US_Mods.Khemet.hjson"] = cs.hjson(m.all_items(), m.tiles, m.npcs + m.townnpcs, m.projs, m.buffs)
+    files["Localization/en-US_Mods.Khemet.hjson"] = cs.hjson(m.all_items(), m.tiles, m.npcs + m.townnpcs + m.all_parts(), m.projs, m.buffs)
     if m.armor:
         hj = files["Localization/en-US_Mods.Khemet.hjson"]
         ents = "\n".join(armor_.hjson_entries(st) for st in m.armor)
@@ -655,6 +726,10 @@ def gen(m):
         npc_sheet(n).save(out / f"NPCs/{n['id']}.png")
         if n.get("boss"):
             boss_head(n["sprite"].split(":")[1]).save(out / f"NPCs/{n['id']}_Head_Boss.png")
+        for p in n.get("parts", []):
+            part_sheet(p).save(out / f"NPCs/{p['id']}.png")
+            if p.get("neck"):
+                neck_sprite(p).save(out / f"NPCs/{p['id']}_Neck.png")
     for bf in m.buffs:
         buff_sprite(bf).save(out / f"Buffs/{bf['id']}.png")
     for rel, canvas in armor_.generate(m.armor, out).items():
@@ -679,8 +754,22 @@ def stage_build(m):
     def armor_sheets(st):
         return {part: m.out / f"Items/{st['pieces'][slot]['id']}_{part.capitalize()}.png" for part, slot in (("head", "head"), ("body", "body"), ("legs", "legs"))}
 
+    def assembled(n):
+        """The stage draws a multi-part boss as one sheet: the body with its parts and necks at rest."""
+        frames = [boss_assembled(n, i)[0] for i in range(4)]
+        w = max(f.w for f in frames)
+        h = max(f.h for f in frames)
+        padded = []
+        for f in frames:
+            cnv = ps.Canvas(w, h)
+            cnv.paste(f, (w - f.w) // 2, 0)
+            padded.append(cnv)
+        p = tmp / f"{n['id']}_assembled.png"
+        ps.sheet(padded).save(p)
+        return p, w, h
+
     (m.root / "preview").mkdir(exist_ok=True)
-    return stage_.build(m, m.root / "preview", nframes, tile_png, armor_sheets)
+    return stage_.build(m, m.root / "preview", nframes, tile_png, armor_sheets, assembled)
 
 
 def preview(m):
@@ -724,7 +813,7 @@ def preview(m):
     for n in m.bosses():
         w, h = n["size"]
         for fr in (0, 2):
-            bcells.append(boss_frame(n["sprite"].split(":")[1], fr, w, h))
+            bcells.append(boss_assembled(n, fr)[0] if n.get("parts") else boss_frame(n["sprite"].split(":")[1], fr, w, h))
     board(bcells, 2, (70, 90, 140, 255), pv / "bosses.png", wrap=1100)
     if m.buffs:
         board([buff_sprite(b) for b in m.buffs], 4, (40, 36, 48, 255), pv / "buffs.png", wrap=1100)
