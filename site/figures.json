@@ -1,0 +1,32 @@
+[
+  {
+    "label": "sounds",
+    "value": 44,
+    "how": "count of content/sounds.json sounds"
+  },
+  {
+    "label": "bosses",
+    "value": 4,
+    "how": "count of content/npcs.json entries with boss"
+  },
+  {
+    "label": "enemies",
+    "value": 6,
+    "how": "count of content/npcs.json entries without boss"
+  },
+  {
+    "label": "structures",
+    "value": 1,
+    "how": "count of content/structures.json"
+  },
+  {
+    "label": "chests",
+    "value": 9,
+    "how": "sum of len(structs.build(st)['chests'])"
+  },
+  {
+    "label": "items",
+    "value": 32,
+    "how": "content/items.json minus tile items, plus the armour pieces in content/armor.json"
+  }
+]

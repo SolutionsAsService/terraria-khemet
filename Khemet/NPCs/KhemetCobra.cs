@@ -21,8 +21,8 @@ namespace Khemet.NPCs
             NPC.damage = 22;
             NPC.defense = 6;
             NPC.lifeMax = 70;
-            NPC.HitSound = SoundID.NPCHit1;
-            NPC.DeathSound = SoundID.NPCDeath1;
+            NPC.HitSound = new SoundStyle("Khemet/Sounds/cobra_hit");
+            NPC.DeathSound = new SoundStyle("Khemet/Sounds/cobra_death");
             NPC.knockBackResist = 0.5f;
             NPC.value = 120.0f;
             NPC.aiStyle = NPCAIStyleID.Fighter;

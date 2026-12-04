@@ -3,7 +3,7 @@
   "id": "KhemetCobra",
   "name": "Tomb Cobra",
   "ai": "fighter",
-  "sprite": "cobra",
+  "sprite": "tomb_cobra",
   "size": [
    34,
    48
@@ -30,7 +30,7 @@
   "id": "TombGuardian",
   "name": "Tomb Guardian",
   "ai": "fighter",
-  "sprite": "guardian",
+  "sprite": "tomb_guardian",
   "size": [
    40,
    56
@@ -63,7 +63,7 @@
   "id": "ScarabSwarm",
   "name": "Sacred Scarab",
   "ai": "bat",
-  "sprite": "scarab",
+  "sprite": "sacred_scarab",
   "size": [
    30,
    24
@@ -83,7 +83,7 @@
   "id": "ForgottenPharaoh",
   "name": "The Forgotten Pharaoh",
   "boss": true,
-  "sprite": "boss:forgotten",
+  "sprite": "boss:khemet_forgotten",
   "size": [
    100,
    120
@@ -150,7 +150,7 @@
   "id": "Anubis",
   "name": "Anubis, the Judge",
   "boss": true,
-  "sprite": "boss:anubis",
+  "sprite": "boss:khemet_anubis",
   "size": [
    90,
    130
@@ -217,7 +217,7 @@
   "id": "SunPharaoh",
   "name": "The Sun Pharaoh",
   "boss": true,
-  "sprite": "boss:sun",
+  "sprite": "boss:khemet_sun",
   "size": [
    140,
    150
@@ -273,6 +273,152 @@
     "item": "mod:SunstoneShard",
     "min": 20,
     "max": 30
+   }
+  ]
+ },
+ {
+  "id": "MummyPriest",
+  "name": "Mummy Priest",
+  "ai": "fighter",
+  "sprite": "mummy_priest",
+  "size": [
+   36,
+   52
+  ],
+  "life": 140,
+  "damage": 30,
+  "defense": 8,
+  "kb": 0.4,
+  "value": 300,
+  "spawn": {
+   "desert": 0.05,
+   "pyramid": 0.7
+  },
+  "drops": [
+   {
+    "item": "mod:SunstoneShard",
+    "denom": 3,
+    "min": 1,
+    "max": 2
+   },
+   {
+    "item": "vanilla:Silk",
+    "denom": 2,
+    "min": 2,
+    "max": 4
+   }
+  ]
+ },
+ {
+  "id": "SandJackal",
+  "name": "Sand Jackal",
+  "ai": "fighter",
+  "sprite": "sand_jackal",
+  "size": [
+   50,
+   32
+  ],
+  "life": 55,
+  "damage": 20,
+  "defense": 3,
+  "kb": 0.5,
+  "value": 90,
+  "spawn": {
+   "desert": 0.12,
+   "pyramid": 0.2
+  },
+  "drops": [
+   {
+    "item": "vanilla:GoldCoin",
+    "denom": 8,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "TombWraith",
+  "name": "Tomb Wraith",
+  "ai": "bat",
+  "sprite": "tomb_wraith",
+  "size": [
+   32,
+   44
+  ],
+  "life": 170,
+  "damage": 44,
+  "defense": 10,
+  "kb": 0.3,
+  "value": 500,
+  "spawn": {
+   "desert": 0.02,
+   "pyramid": 0.5
+  },
+  "drops": [
+   {
+    "item": "mod:DuatShard",
+    "denom": 3,
+    "min": 1,
+    "max": 2
+   }
+  ]
+ },
+ {
+  "id": "Apep",
+  "name": "Apep, the Devourer",
+  "boss": true,
+  "sprite": "boss:khemet_apep",
+  "size": [
+   140,
+   110
+  ],
+  "life": 26000,
+  "damage": 84,
+  "defense": 26,
+  "music": "Boss3",
+  "gold": 20,
+  "hover": {
+   "height": 250,
+   "speed": 12
+  },
+  "attacks": {
+   "dash": {
+    "speed": 20,
+    "passes": 5
+   },
+   "volley": {
+    "projectile": "DuatFlame",
+    "count": 7,
+    "spread": 0.2,
+    "speed": 12,
+    "damage": 58,
+    "interval": 15
+   },
+   "summon": {
+    "npc": "mod:TombWraith",
+    "count": 3
+   }
+  },
+  "bag": "ApepBag",
+  "flag": "downedApep",
+  "drops": [
+   {
+    "item": "mod:ApepFang",
+    "denom": 3
+   },
+   {
+    "item": "mod:ApepStaff",
+    "denom": 3
+   },
+   {
+    "item": "mod:DuatShard",
+    "min": 16,
+    "max": 26
+   },
+   {
+    "item": "vanilla:HallowedBar",
+    "min": 10,
+    "max": 16
    }
   ]
  }

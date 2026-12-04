@@ -22,7 +22,7 @@ namespace Khemet.Items
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.noMelee = true;
             Item.knockBack = 4.0f;
-            Item.UseSound = SoundID.Item5;
+            Item.UseSound = new SoundStyle("Khemet/Sounds/bow_horus");
             Item.autoReuse = true;
             Item.shoot = ProjectileID.WoodenArrowFriendly;
             Item.shootSpeed = 17.0f;

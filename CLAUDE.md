@@ -19,3 +19,5 @@ Rules for any Claude session working on this repository.
 - Be honest about what is verified. `check` compiles against a **stub** of the tModLoader API, not the real one; nothing counts as built until a real tModLoader build passes (`TML_DIR=... shadw-mod content . build`, or the CI `real-build` job). Never describe the mod as tested in the game unless it was.
 - Sprites are generated pixel art: look at `preview/*.png` after changing content or the generator.
 - Keep README.md (what exists, status stated plainly) and DESIGN.md (the roadmap) in step with the content.
+
+- Real-game test: `TML_DIR=... bash tools/boot-test.sh` (or gdada `tools/tmod-test/tmod_test.py`) must pass before a content commit; it requires a PLACED line with chests for the pyramid. Site: `python3 tools/build_site.py` then `python3 tools/check_site.py`.

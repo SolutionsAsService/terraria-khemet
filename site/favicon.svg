@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <style>
+    .bg{fill:#f3ead6}.sun{fill:#c8481e}.py{fill:#b8861f}.sh{fill:#7a5a10}.line{fill:#14204a}
+    @media (prefers-color-scheme: dark){.bg{fill:#0c1020}.sun{fill:#ff8a3a}.py{fill:#e2b24a}.sh{fill:#a8782a}.line{fill:#2ec4b0}}
+  </style>
+  <rect class="bg" width="32" height="32" rx="6"/>
+  <circle class="sun" cx="16" cy="12" r="6"/>
+  <path class="py" d="M3 27 L16 9 L29 27 Z"/>
+  <path class="sh" d="M16 9 L29 27 L16 27 Z"/>
+  <path class="line" d="M7 21 H25 V22.5 H7 Z M10 16 H22 V17.5 H10 Z"/>
+</svg>

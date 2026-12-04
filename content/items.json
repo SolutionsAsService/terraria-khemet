@@ -4,7 +4,7 @@
   "name": "Sunstone Shard",
   "tooltip": "A splinter of captured noon.",
   "kind": "material",
-  "sprite": "shard",
+  "sprite": "n:shard",
   "palette": "sun",
   "size": [
    22,
@@ -18,7 +18,7 @@
   "name": "Duat Shard",
   "tooltip": "Cold light from the underworld of the dead.",
   "kind": "material",
-  "sprite": "shard",
+  "sprite": "n:shard",
   "palette": "duat",
   "size": [
    22,
@@ -32,7 +32,7 @@
   "name": "Khopesh",
   "tooltip": "A sickle-sword of the old kingdom.\nCuts the undead 40% deeper.",
   "kind": "sword",
-  "sprite": "khopesh",
+  "sprite": "n:khopesh",
   "palette": "gold",
   "damage": 26,
   "use_time": 22,
@@ -58,7 +58,7 @@
   "name": "Pharaoh's Staff",
   "tooltip": "Hurls bolts of noon light.",
   "kind": "staff",
-  "sprite": "staff",
+  "sprite": "n:staff_of_ra",
   "palette": "wood",
   "accent": "sun",
   "damage": 28,
@@ -79,7 +79,7 @@
   "name": "Scarab Charm",
   "tooltip": "Increases movement speed by 12%\nIncreases critical strike chance by 6%",
   "kind": "accessory",
-  "sprite": "charm",
+  "sprite": "n:scarab_charm",
   "palette": "scarab",
   "accent": "gold",
   "size": [
@@ -98,7 +98,7 @@
   "name": "Ankh of Life",
   "tooltip": "Increases maximum life by 40\nIncreases life regeneration",
   "kind": "accessory",
-  "sprite": "ankh",
+  "sprite": "n:ankh",
   "palette": "gold",
   "size": [
    32,
@@ -116,7 +116,7 @@
   "name": "Khopesh of Anubis",
   "tooltip": "The judge's blade, edged with cold fire.\nCuts the undead 40% deeper.",
   "kind": "sword",
-  "sprite": "khopesh",
+  "sprite": "n:khopesh",
   "palette": "duat",
   "damage": 78,
   "use_time": 20,
@@ -142,7 +142,7 @@
   "name": "Staff of Judgement",
   "tooltip": "Throws a piercing bolt from the underworld.",
   "kind": "staff",
-  "sprite": "staff",
+  "sprite": "n:staff_of_ra",
   "palette": "basalt",
   "accent": "duat",
   "damage": 88,
@@ -163,7 +163,7 @@
   "name": "Amulet of the Duat",
   "tooltip": "Increases damage by 12%\nIncreases critical strike chance by 8%",
   "kind": "accessory",
-  "sprite": "charm",
+  "sprite": "n:scarab_charm",
   "palette": "duat",
   "accent": "basalt",
   "size": [
@@ -182,7 +182,7 @@
   "name": "Solar Khopesh",
   "tooltip": "Forged in the sun's own furnace.",
   "kind": "sword",
-  "sprite": "khopesh",
+  "sprite": "n:khopesh",
   "palette": "flame",
   "damage": 152,
   "use_time": 18,
@@ -208,7 +208,7 @@
   "name": "Staff of the Sun",
   "tooltip": "Calls down the noon.",
   "kind": "staff",
-  "sprite": "staff",
+  "sprite": "n:staff_of_ra",
   "palette": "gold",
   "accent": "flame",
   "damage": 170,
@@ -229,7 +229,7 @@
   "name": "Disc of Ra",
   "tooltip": "Increases damage by 15%\nIncreases maximum life by 60\nIncreases life regeneration",
   "kind": "accessory",
-  "sprite": "ankh",
+  "sprite": "n:sun_disc",
   "palette": "sun",
   "size": [
    32,
@@ -250,7 +250,7 @@
   "kind": "summon",
   "boss": "ForgottenPharaoh",
   "desert": true,
-  "sprite": "cartouche",
+  "sprite": "n:cartouche",
   "palette": "gold",
   "accent": "blood",
   "size": [
@@ -280,7 +280,7 @@
   "kind": "summon",
   "boss": "Anubis",
   "desert": true,
-  "sprite": "cartouche",
+  "sprite": "n:maat_scales",
   "palette": "basalt",
   "accent": "duat",
   "size": [
@@ -310,7 +310,7 @@
   "kind": "summon",
   "boss": "SunPharaoh",
   "desert": true,
-  "sprite": "cartouche",
+  "sprite": "n:ra_relic",
   "palette": "sun",
   "accent": "flame",
   "size": [
@@ -343,7 +343,7 @@
   "tooltip": "{$CommonItemTooltip.RightClickToOpen}",
   "kind": "bag",
   "boss": "ForgottenPharaoh",
-  "sprite": "bag",
+  "sprite": "n:pharaoh_bag",
   "palette": "wood",
   "accent": "gold",
   "prehardmode": true,
@@ -374,7 +374,7 @@
   "tooltip": "{$CommonItemTooltip.RightClickToOpen}",
   "kind": "bag",
   "boss": "Anubis",
-  "sprite": "bag",
+  "sprite": "n:pharaoh_bag",
   "palette": "basalt",
   "accent": "duat",
   "drops": [
@@ -407,7 +407,7 @@
   "tooltip": "{$CommonItemTooltip.RightClickToOpen}",
   "kind": "bag",
   "boss": "SunPharaoh",
-  "sprite": "bag",
+  "sprite": "n:pharaoh_bag",
   "palette": "sun",
   "accent": "flame",
   "drops": [
@@ -440,7 +440,7 @@
   "name": "Bow of Horus",
   "tooltip": "The falcon-god's bow.\nUses arrows.",
   "kind": "bow",
-  "sprite": "bow",
+  "sprite": "n:horus_bow",
   "palette": "gold",
   "damage": 84,
   "use_time": 15,
@@ -458,7 +458,7 @@
   "name": "Sunwater",
   "tooltip": "Water that has stood a day in the noon.",
   "kind": "potion",
-  "sprite": "potion",
+  "sprite": "n:tomb_potion",
   "palette": "sun",
   "buff": "SolarBlessing",
   "seconds": 420,
@@ -487,7 +487,7 @@
   "name": "Elixir of the Duat",
   "tooltip": "See as the dead see.",
   "kind": "potion",
-  "sprite": "potion",
+  "sprite": "n:tomb_potion",
   "palette": "duat",
   "buff": "DuatSight",
   "seconds": 300,
@@ -505,6 +505,142 @@
     ],
     [
      "vanilla:BottledWater",
+     1
+    ]
+   ],
+   "station": "vanilla:Bottles"
+  }
+ },
+ {
+  "id": "ApepFang",
+  "name": "Fang of Apep",
+  "tooltip": "A tooth of the night-serpent.\nCuts the undead 40% deeper.",
+  "kind": "sword",
+  "sprite": "n:khopesh",
+  "palette": "scarab",
+  "damage": 118,
+  "use_time": 18,
+  "knockback": 6,
+  "size": [
+   44,
+   44
+  ],
+  "rarity": "Yellow",
+  "value": 300000,
+  "bonus_vs": [
+   "vanilla:Mummy",
+   "vanilla:DarkMummy",
+   "vanilla:LightMummy",
+   "vanilla:Zombie",
+   "vanilla:Skeleton",
+   "vanilla:Ghost",
+   "mod:TombGuardian",
+   "mod:MummyPriest",
+   "mod:TombWraith"
+  ]
+ },
+ {
+  "id": "ApepStaff",
+  "name": "Staff of the Serpent",
+  "tooltip": "Spits a piercing bolt of the Duat.",
+  "kind": "staff",
+  "sprite": "n:staff_of_ra",
+  "palette": "basalt",
+  "accent": "duat",
+  "damage": 120,
+  "mana": 16,
+  "use_time": 20,
+  "knockback": 4,
+  "shoot": "JudgementBolt",
+  "shoot_speed": 16,
+  "size": [
+   40,
+   40
+  ],
+  "rarity": "Yellow",
+  "value": 300000
+ },
+ {
+  "id": "CoilOfApep",
+  "name": "Coil of Apep",
+  "tooltip": "A scale shed by the devourer of the sun.\nSummons Apep in the desert.",
+  "kind": "summon",
+  "boss": "Apep",
+  "desert": true,
+  "sprite": "n:cartouche",
+  "palette": "basalt",
+  "accent": "blood",
+  "size": [
+   30,
+   36
+  ],
+  "rarity": "Yellow",
+  "value": 80000,
+  "recipe": {
+   "ingredients": [
+    [
+     "mod:DuatShard",
+     14
+    ],
+    [
+     "vanilla:HallowedBar",
+     8
+    ],
+    [
+     "mod:SunstoneShard",
+     10
+    ]
+   ],
+   "station": "vanilla:MythrilAnvil"
+  }
+ },
+ {
+  "id": "ApepBag",
+  "name": "Treasure Bag (Apep)",
+  "tooltip": "{$CommonItemTooltip.RightClickToOpen}",
+  "kind": "bag",
+  "boss": "Apep",
+  "sprite": "n:pharaoh_bag",
+  "palette": "basalt",
+  "accent": "blood",
+  "drops": [
+   {
+    "item": "mod:ApepFang",
+    "denom": 3
+   },
+   {
+    "item": "mod:ApepStaff",
+    "denom": 3
+   },
+   {
+    "item": "mod:DuatShard",
+    "min": 16,
+    "max": 26
+   }
+  ]
+ },
+ {
+  "id": "NileWater",
+  "name": "Water of the Nile",
+  "tooltip": "Blessed water from the sacred river.\nGrants Solar Blessing.",
+  "kind": "potion",
+  "sprite": "n:tomb_potion",
+  "palette": "turquoise",
+  "buff": "SolarBlessing",
+  "size": [
+   22,
+   30
+  ],
+  "rarity": "Green",
+  "value": 2000,
+  "recipe": {
+   "ingredients": [
+    [
+     "vanilla:BottledWater",
+     1
+    ],
+    [
+     "mod:SunstoneShard",
      1
     ]
    ],

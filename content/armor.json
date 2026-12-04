@@ -1,0 +1,184 @@
+[
+ {
+  "id": "PharaohRegalia",
+  "name": "Pharaoh's Regalia",
+  "rarity": "Orange",
+  "colors": {
+   "main": "#e0b838",
+   "trim": "#fff0a0",
+   "accent": "#2a58b0",
+   "cloth": "#e8e0c8",
+   "metal": "#d4a838"
+  },
+  "set_bonus": "+5 defense, +10% damage. The sun crowns the king.",
+  "set_effects": {
+   "defense": 5,
+   "damage": 0.1
+  },
+  "pieces": {
+   "head": {
+    "id": "PharaohNemes",
+    "name": "Pharaoh's Nemes",
+    "style": "nemes",
+    "defense": 6,
+    "value": 30000,
+    "effects": {
+     "damage": 0.07
+    },
+    "tooltip": "7% increased damage",
+    "recipe": {
+     "ingredients": [
+      [
+       "mod:SunstoneShard",
+       8
+      ],
+      [
+       "vanilla:GoldBar",
+       6
+      ]
+     ],
+     "station": "vanilla:Anvils"
+    }
+   },
+   "body": {
+    "id": "PharaohWesekh",
+    "name": "Pharaoh's Wesekh",
+    "style": "wesekh",
+    "defense": 7,
+    "value": 40000,
+    "effects": {
+     "life": 30
+    },
+    "tooltip": "Increases maximum life by 30",
+    "recipe": {
+     "ingredients": [
+      [
+       "mod:SunstoneShard",
+       12
+      ],
+      [
+       "vanilla:GoldBar",
+       10
+      ]
+     ],
+     "station": "vanilla:Anvils"
+    }
+   },
+   "legs": {
+    "id": "PharaohShendyt",
+    "name": "Pharaoh's Shendyt",
+    "style": "shendyt",
+    "defense": 5,
+    "value": 35000,
+    "effects": {
+     "speed": 0.1
+    },
+    "tooltip": "Increases movement speed by 10%",
+    "recipe": {
+     "ingredients": [
+      [
+       "mod:SunstoneShard",
+       10
+      ],
+      [
+       "vanilla:GoldBar",
+       8
+      ]
+     ],
+     "station": "vanilla:Anvils"
+    }
+   }
+  }
+ },
+ {
+  "id": "DuatRegalia",
+  "name": "Duat Regalia",
+  "rarity": "Lime",
+  "colors": {
+   "main": "#2a2a3a",
+   "trim": "#e0b838",
+   "accent": "#40c8e8",
+   "cloth": "#5a6a88",
+   "metal": "#7ae8f8"
+  },
+  "set_bonus": "+9 defense, +14% critical chance. The judge sees all.",
+  "set_effects": {
+   "defense": 9,
+   "crit": 14
+  },
+  "pieces": {
+   "head": {
+    "id": "DuatNemes",
+    "name": "Duat Nemes",
+    "style": "nemes",
+    "defense": 14,
+    "value": 110000,
+    "effects": {
+     "crit": 7
+    },
+    "tooltip": "7% increased critical strike chance",
+    "recipe": {
+     "ingredients": [
+      [
+       "mod:DuatShard",
+       10
+      ],
+      [
+       "vanilla:HallowedBar",
+       8
+      ]
+     ],
+     "station": "vanilla:MythrilAnvil"
+    }
+   },
+   "body": {
+    "id": "DuatWesekh",
+    "name": "Duat Wesekh",
+    "style": "wesekh",
+    "defense": 16,
+    "value": 140000,
+    "effects": {
+     "damage": 0.08
+    },
+    "tooltip": "8% increased damage",
+    "recipe": {
+     "ingredients": [
+      [
+       "mod:DuatShard",
+       16
+      ],
+      [
+       "vanilla:HallowedBar",
+       12
+      ]
+     ],
+     "station": "vanilla:MythrilAnvil"
+    }
+   },
+   "legs": {
+    "id": "DuatShendyt",
+    "name": "Duat Shendyt",
+    "style": "shendyt",
+    "defense": 12,
+    "value": 120000,
+    "effects": {
+     "speed": 0.12
+    },
+    "tooltip": "Increases movement speed by 12%",
+    "recipe": {
+     "ingredients": [
+      [
+       "mod:DuatShard",
+       12
+      ],
+      [
+       "vanilla:HallowedBar",
+       10
+      ]
+     ],
+     "station": "vanilla:MythrilAnvil"
+    }
+   }
+  }
+ }
+]

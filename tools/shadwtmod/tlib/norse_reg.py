@@ -7,10 +7,16 @@ norse_world.ITEMS        same, for materials, potions, bags, summons
 norse_tiles.TILES        {key: fn() -> Canvas 16x16, seamless}         content "pattern": "n:<key>"
 norse_tiles.PROJ         {key: fn(projectile_spec) -> Canvas}          content "sprite": "n:<key>"
 """
-from . import norse_creatures, norse_bosses, norse_items, norse_world, norse_tiles
+from . import norse_creatures, norse_bosses, norse_items, norse_world, norse_tiles, egypt_items, egypt_creatures
 
 ENEMIES = dict(getattr(norse_creatures, "ENEMIES", {}))
 BOSSES = dict(getattr(norse_bosses, "BOSSES", {}))
 ITEMS = {**getattr(norse_world, "ITEMS", {}), **getattr(norse_items, "ITEMS", {})}
 TILES = dict(getattr(norse_tiles, "TILES", {}))
 PROJ = dict(getattr(norse_tiles, "PROJ", {}))
+
+ENEMIES.update(egypt_creatures.ENEMIES)
+BOSSES.update(egypt_creatures.BOSSES)
+ITEMS.update(egypt_items.ITEMS)
+TILES.update(egypt_items.TILES)
+PROJ.update(egypt_items.PROJ)

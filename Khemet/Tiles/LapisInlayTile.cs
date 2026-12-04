@@ -16,7 +16,7 @@ namespace Khemet.Tiles
             Main.tileBlockLight[Type] = true;
             AddMapEntry(new Color(42, 88, 176));
             DustType = DustID.Stone;
-            HitSound = SoundID.Tink;
+            HitSound = new SoundStyle("Khemet/Sounds/chisel_tink");
             MineResist = 3.0f;
             MinPick = 0;
         }

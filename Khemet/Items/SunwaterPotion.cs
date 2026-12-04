@@ -24,7 +24,7 @@ namespace Khemet.Items
             Item.useAnimation = 17;
             Item.useTime = 17;
             Item.useStyle = ItemUseStyleID.DrinkLiquid;
-            Item.UseSound = SoundID.Item3;
+            Item.UseSound = new SoundStyle("Khemet/Sounds/gulp");
             Item.consumable = true;
             Item.buffType = ModContent.BuffType<Buffs.SolarBlessing>();
             Item.buffTime = 25200;

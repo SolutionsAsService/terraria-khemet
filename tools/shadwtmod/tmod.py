@@ -22,7 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from tlib import armor as armor_, art, cs, guild, metrics as metrics_, norse, norse_reg, psprite as ps, pyramid, sfx, sprites2 as s2, sprites3 as s3, structs  # noqa: E402
+from tlib import armor as armor_, art, cs, guild, metrics as metrics_, norse, norse_reg, psprite as ps, pyramid, sfx, stage as stage_, sprites2 as s2, sprites3 as s3, sprites4 as s4, structs  # noqa: E402
 
 KNOWN = {  # vanilla names the generator relies on and is confident exist; anything else is reported as unverified
     "ItemID": {"BottledWater", "StoneBlock", "Obsidian", "Leather", "Feather", "Cobweb", "Gel", "Lens", "GoldBar", "IronBar", "Silk", "Cactus", "SandBlock", "Sandstone", "Bone", "LifeCrystal", "HealingPotion", "GreaterHealingPotion", "LesserHealingPotion", "SoulofFlight", "SoulofNight", "SoulofLight",
@@ -30,7 +30,7 @@ KNOWN = {  # vanilla names the generator relies on and is confident exist; anyth
                "GoldCoin", "SilverCoin", "PlatinumBar", "Torch", "Wood", "Chain", "Rope", "CopperCoin", "BlueSlime", "Spike", "ManaPotion", "GreaterManaPotion", "Fireblossom", "Daybloom", "SpelunkerPotion", "IronskinPotion", "SwiftnessPotion", "AncientCloth"},
     "NPCID": {"Bunny", "Guide", "BlueSlime", "Zombie", "CaveBat", "Mummy", "DarkMummy", "LightMummy", "Skeleton", "Ghost", "Tumbleweed", "Antlion", "WalkingAntlion", "Vulture", "Wraith", "Mimic", "Pixie"},
     "TileID": {"Bottles", "Rope", "Grass", "Dirt", "Stone", "Anvils", "Sandstone", "HardenedSand", "Sand", "Platforms", "Spikes", "Torches", "Containers", "WorkBenches", "Furnaces", "MythrilAnvil", "AdamantiteForge", "DemonAltar"},
-    "DustID": {"Sand", "Torch", "IceTorch", "Gold", "BlueTorch", "YellowTorch", "Stone", "Fire", "Smoke"},
+    "DustID": {"Sand", "Torch", "IceTorch", "Gold", "BlueTorch", "YellowTorch", "Stone", "Smoke"},
     "MusicID": {"Boss1", "Boss2", "Boss3", "Boss4", "Boss5", "Eclipse", "TheTowers", "LunarBoss", "PlanteraBattle"},
     "SoundID": {"Item1", "Item3", "Item5", "Item8", "Item14", "Item20", "Item43", "NPCHit1", "NPCHit54", "NPCDeath1", "NPCDeath6", "Roar", "Tink"},
     "WallID": {"SandstoneBrick", "GrayBrick", "Wood"},
@@ -374,6 +374,7 @@ def item_sprite(it):
         "lens": lambda: s2.item_lens(p), "medal": lambda: s2.item_medal(p, a), "compass": lambda: s2.item_compass(p),
         "eye": lambda: s2.a_eye(p, a), "cloak": lambda: s2.a_cloak(p), "disc": lambda: s2.a_disc(p), "scales": lambda: s2.s_scales(p, a), "relic": lambda: s2.s_relic(p, a), "offering": lambda: s2.s_offering(p, a),
     }
+    table.update({k: (lambda f=f: f(p, a)) for k, f in s4.TABLE.items()})
     if sp not in table:
         raise SpecError(f"item {it.get('id')}: unknown sprite {sp}")
     return table[sp]()
@@ -454,6 +455,8 @@ def proj_sprite(p):
         sp = p["sprite_v1"]
     if isinstance(sp, str) and sp.startswith("n:"):
         return norse_reg.PROJ[sp[2:]](p)
+    if sp == "wave":
+        return s4.proj_wave(pa)
     if sp == "ray":
         return s2.proj_ray(pa)
     if sp == "bolt":
@@ -580,6 +583,23 @@ def gen(m):
 
 
 # ---------------------------------------------------------------- preview
+def stage_build(m):
+    """preview/stage.html: the sprites in context (see tlib/stage.py). Needs the generated mod folder, so `gen` runs first."""
+    tmp = m.root / "build" / "stage"
+    tmp.mkdir(parents=True, exist_ok=True)
+
+    def tile_png(t):
+        p = tmp / f"{t['id']}.png"
+        tile_canvas(t).save(p)
+        return p
+
+    def armor_sheets(st):
+        return {part: m.out / f"Items/{st['pieces'][slot]['id']}_{part.capitalize()}.png" for part, slot in (("head", "head"), ("body", "body"), ("legs", "legs"))}
+
+    (m.root / "preview").mkdir(exist_ok=True)
+    return stage_.build(m, m.root / "preview", nframes, tile_png, armor_sheets)
+
+
 def preview(m):
     pv = m.root / "preview"
     pv.mkdir(exist_ok=True)
@@ -843,6 +863,7 @@ def main(argv):
             return 0
         if cmd == "preview":
             print("wrote", preview(m))
+            print("wrote", stage_build(m))
             return 0
         if cmd == "check":
             ok, n, unverified = check(m)

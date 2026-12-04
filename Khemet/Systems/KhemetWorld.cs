@@ -12,6 +12,7 @@ namespace Khemet.Systems
         public static bool downedForgottenPharaoh;
         public static bool downedAnubis;
         public static bool downedSunPharaoh;
+        public static bool downedApep;
         public static Rectangle GrandPyramidArea;
 
         public static bool InArea(Player player, Rectangle area)
@@ -24,6 +25,7 @@ namespace Khemet.Systems
             downedForgottenPharaoh = false;
             downedAnubis = false;
             downedSunPharaoh = false;
+            downedApep = false;
             GrandPyramidArea = Rectangle.Empty;
         }
 
@@ -32,6 +34,7 @@ namespace Khemet.Systems
             if (downedForgottenPharaoh) { tag["downedForgottenPharaoh"] = true; }
             if (downedAnubis) { tag["downedAnubis"] = true; }
             if (downedSunPharaoh) { tag["downedSunPharaoh"] = true; }
+            if (downedApep) { tag["downedApep"] = true; }
             tag["GrandPyramidX"] = GrandPyramidArea.X;
             tag["GrandPyramidY"] = GrandPyramidArea.Y;
             tag["GrandPyramidW"] = GrandPyramidArea.Width;
@@ -43,6 +46,7 @@ namespace Khemet.Systems
             downedForgottenPharaoh = tag.ContainsKey("downedForgottenPharaoh");
             downedAnubis = tag.ContainsKey("downedAnubis");
             downedSunPharaoh = tag.ContainsKey("downedSunPharaoh");
+            downedApep = tag.ContainsKey("downedApep");
             GrandPyramidArea = new Rectangle(tag.GetInt("GrandPyramidX"), tag.GetInt("GrandPyramidY"), tag.GetInt("GrandPyramidW"), tag.GetInt("GrandPyramidH"));
         }
 
@@ -51,6 +55,7 @@ namespace Khemet.Systems
             writer.Write(downedForgottenPharaoh);
             writer.Write(downedAnubis);
             writer.Write(downedSunPharaoh);
+            writer.Write(downedApep);
             writer.Write(GrandPyramidArea.X);
             writer.Write(GrandPyramidArea.Y);
             writer.Write(GrandPyramidArea.Width);
@@ -62,6 +67,7 @@ namespace Khemet.Systems
             downedForgottenPharaoh = reader.ReadBoolean();
             downedAnubis = reader.ReadBoolean();
             downedSunPharaoh = reader.ReadBoolean();
+            downedApep = reader.ReadBoolean();
             GrandPyramidArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
         }
     }

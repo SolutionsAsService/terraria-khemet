@@ -1,6 +1,36 @@
 Mods: {
 	Khemet: {
 		Items: {
+			PharaohNemes: {
+				DisplayName: Pharaoh's Nemes
+				Tooltip: 7% increased damage
+			}
+
+			PharaohWesekh: {
+				DisplayName: Pharaoh's Wesekh
+				Tooltip: Increases maximum life by 30
+			}
+
+			PharaohShendyt: {
+				DisplayName: Pharaoh's Shendyt
+				Tooltip: Increases movement speed by 10%
+			}
+
+			DuatNemes: {
+				DisplayName: Duat Nemes
+				Tooltip: 7% increased critical strike chance
+			}
+
+			DuatWesekh: {
+				DisplayName: Duat Wesekh
+				Tooltip: 8% increased damage
+			}
+
+			DuatShendyt: {
+				DisplayName: Duat Shendyt
+				Tooltip: Increases movement speed by 12%
+			}
+
 			SunstoneShard: {
 				DisplayName: Sunstone Shard
 				Tooltip: A splinter of captured noon.
@@ -147,6 +177,43 @@ Mods: {
 				Tooltip: See as the dead see.
 			}
 
+			ApepFang: {
+				DisplayName: Fang of Apep
+				Tooltip:
+					'''
+					A tooth of the night-serpent.
+					Cuts the undead 40% deeper.
+					'''
+			}
+
+			ApepStaff: {
+				DisplayName: Staff of the Serpent
+				Tooltip: Spits a piercing bolt of the Duat.
+			}
+
+			CoilOfApep: {
+				DisplayName: Coil of Apep
+				Tooltip:
+					'''
+					A scale shed by the devourer of the sun.
+					Summons Apep in the desert.
+					'''
+			}
+
+			ApepBag: {
+				DisplayName: Treasure Bag (Apep)
+				Tooltip: "{$CommonItemTooltip.RightClickToOpen}"
+			}
+
+			NileWater: {
+				DisplayName: Water of the Nile
+				Tooltip:
+					'''
+					Blessed water from the sacred river.
+					Grants Solar Blessing.
+					'''
+			}
+
 			PharaohBrick: {
 				DisplayName: Pharaoh Brick
 				Tooltip: ""
@@ -175,6 +242,10 @@ Mods: {
 			ForgottenPharaoh.DisplayName: The Forgotten Pharaoh
 			Anubis.DisplayName: Anubis, the Judge
 			SunPharaoh.DisplayName: The Sun Pharaoh
+			MummyPriest.DisplayName: Mummy Priest
+			SandJackal.DisplayName: Sand Jackal
+			TombWraith.DisplayName: Tomb Wraith
+			Apep.DisplayName: Apep, the Devourer
 		}
 
 		Projectiles: {
@@ -195,6 +266,11 @@ Mods: {
 				DisplayName: Duat Sight
 				Description: Critical strike chance and movement speed increased
 			}
+		}
+
+		SetBonus: {
+			PharaohRegalia: +5 defense, +10% damage. The sun crowns the king.
+			DuatRegalia: +9 defense, +14% critical chance. The judge sees all.
 		}
 	}
 }
@@ -227,8 +303,28 @@ Items: {
 		Tooltip: ""
 	}
 
+	ApepBag: {
+		DisplayName: Apep Bag
+		Tooltip: ""
+	}
+
+	ApepFang: {
+		DisplayName: Apep Fang
+		Tooltip: ""
+	}
+
+	ApepStaff: {
+		DisplayName: Apep Staff
+		Tooltip: ""
+	}
+
 	BowOfHorus: {
 		DisplayName: Bow Of Horus
+		Tooltip: ""
+	}
+
+	CoilOfApep: {
+		DisplayName: Coil Of Apep
 		Tooltip: ""
 	}
 
@@ -242,8 +338,23 @@ Items: {
 		Tooltip: ""
 	}
 
+	DuatNemes: {
+		DisplayName: Duat Nemes
+		Tooltip: ""
+	}
+
 	DuatShard: {
 		DisplayName: Duat Shard
+		Tooltip: ""
+	}
+
+	DuatShendyt: {
+		DisplayName: Duat Shendyt
+		Tooltip: ""
+	}
+
+	DuatWesekh: {
+		DisplayName: Duat Wesekh
 		Tooltip: ""
 	}
 
@@ -282,13 +393,33 @@ Items: {
 		Tooltip: ""
 	}
 
+	NileWater: {
+		DisplayName: Nile Water
+		Tooltip: ""
+	}
+
 	PharaohBrick: {
 		DisplayName: Pharaoh Brick
 		Tooltip: ""
 	}
 
+	PharaohNemes: {
+		DisplayName: Pharaoh Nemes
+		Tooltip: ""
+	}
+
+	PharaohShendyt: {
+		DisplayName: Pharaoh Shendyt
+		Tooltip: ""
+	}
+
 	PharaohsStaff: {
 		DisplayName: Pharaohs Staff
+		Tooltip: ""
+	}
+
+	PharaohWesekh: {
+		DisplayName: Pharaoh Wesekh
 		Tooltip: ""
 	}
 
@@ -340,11 +471,15 @@ Items: {
 
 NPCs: {
 	Anubis.DisplayName: Anubis
+	Apep.DisplayName: Apep
 	ForgottenPharaoh.DisplayName: Forgotten Pharaoh
 	KhemetCobra.DisplayName: Khemet Cobra
+	MummyPriest.DisplayName: Mummy Priest
+	SandJackal.DisplayName: Sand Jackal
 	ScarabSwarm.DisplayName: Scarab Swarm
 	SunPharaoh.DisplayName: Sun Pharaoh
 	TombGuardian.DisplayName: Tomb Guardian
+	TombWraith.DisplayName: Tomb Wraith
 }
 
 Projectiles: {

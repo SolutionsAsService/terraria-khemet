@@ -23,7 +23,7 @@ namespace Khemet.Items
             Item.useAnimation = 20;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.knockBack = 5.0f;
-            Item.UseSound = SoundID.Item43;
+            Item.UseSound = new SoundStyle("Khemet/Sounds/staff_sun");
             Item.autoReuse = true;
             Item.shoot = ModContent.ProjectileType<Projectiles.StaffBolt>();
             Item.shootSpeed = 16.0f;

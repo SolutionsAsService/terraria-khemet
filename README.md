@@ -6,18 +6,20 @@ The Terraria sibling of [minecraft-khemet](https://github.com/SolutionsAsService
 
 ![The Grand Pyramid of Khemet, as the world generator will build it](preview/grand-pyramid.png)
 
-## What is in it (v0.1.0)
+## What is in it (v0.2.0)
 
 | | |
 |---|---|
-| **World** | The **Grand Pyramid of Khemet**: 121 tiles wide and 60 tall above the sand, with a foundation 34 deep. A stepped pyramid with golden courses and a gold capstone; an entrance gate and the **Hall of Gates**; the **Great Gallery**, one tall room that climbs the pyramid's slope to the **Throne Room**, with platforms up the wall; a shaft down to the **Hall of Judgement** (Anubis's court); a west **crypt** and an east **treasure vault**; spike pits, torches, pillars, lapis floors and nine stocked chests. It is placed after the vanilla Pyramids pass on the sandiest flat stretch of desert. |
-| **Bosses** | **The Forgotten Pharaoh** (pre-Hardmode, 3,400 life), **Anubis, the Judge** (Hardmode, 9,500) and **The Sun Pharaoh** (post-Plantera, 42,000). Each hovers over you, then dashes, fires a fan of bolts or calls minions; below half life they attack faster and fan wider. Each has a summon item, a treasure bag, drops, a boss-bar head icon and a "downed" world flag. |
-| **Enemies** | Tomb Cobra, Tomb Guardian, Sacred Scarab. They fill the pyramid and trickle through the desert. |
-| **Potions** | Sunwater (Solar Blessing: damage and regeneration), Elixir of the Duat (Duat Sight: crit and speed). |
-| **Items** | Bow of Horus (Anubis's drop, uses arrows); Khopesh, Khopesh of Anubis, Solar Khopesh (each cuts the undead 40% deeper); Pharaoh's Staff, Staff of Judgement, Staff of the Sun; Scarab Charm, Ankh of Life, Amulet of the Duat, Disc of Ra; Sunstone and Duat shards; the three summons (Cursed Cartouche, Scales of Judgement, Relic of Ra). |
+| **World** | The **Grand Pyramid of Khemet** (121 wide, 60 tall above the sand, 34 deep below): golden courses and a capstone, the Hall of Gates, the Great Gallery that climbs to the Throne Room, a shaft to the Hall of Judgement, a west crypt and an east treasure vault, spike pits, lapis floors and nine stocked chests. Placed after the vanilla Pyramids pass on the sandiest flat desert. |
+| **Bosses** | **The Forgotten Pharaoh** (pre-Hardmode, 3,400 life), **Anubis, the Judge** (Hardmode, 9,500), **Apep, the Devourer** (Hardmode, 26,000) and **The Sun Pharaoh** (post-Plantera, 42,000). Each hovers, dashes, fires a fan of bolts and calls minions; below half life they attack faster. Each has a summon, a treasure bag, drops and a boss-bar icon. |
+| **Enemies** | Tomb Cobra, Tomb Guardian, Sacred Scarab, **Mummy Priest, Sand Jackal, Tomb Wraith**. |
+| **Armour** | **Pharaoh's Regalia** (pre-Hardmode; Sunstone and Gold) and **Duat Regalia** (Hardmode; Duat Shards and Hallowed Bars): striped nemes with a cobra, a wesekh collar, a pleated shendyt. Set bonuses. |
+| **Items** | Khopesh, Khopesh of Anubis, Solar Khopesh, **Fang of Apep**; Pharaoh's Staff, Staff of Judgement, Staff of the Sun, **Staff of the Serpent**; Bow of Horus; Scarab Charm, Ankh of Life, Amulet of the Duat, Disc of Ra; Sunwater, Elixir of the Duat, **Water of the Nile**; Sunstone and Duat shards; four summons (Cursed Cartouche, Scales of Judgement, Relic of Ra, **Coil of Apep**) and four bags. |
 | **Blocks** | Pharaoh Brick, Golden Sandstone, Hieroglyph Brick, Lapis Inlay, all craftable. |
+| **Sound** | 44 synthesised sounds (`content/sounds.json`, gdada sfx recipes) for every weapon, summon, potion, creature and boss. |
 
-Previews (drawn by the generator, not screenshots of the game): [items](preview/items.png), [tiles and projectiles](preview/tiles-and-projectiles.png), [enemies](preview/enemies.png), [bosses](preview/bosses.png).
+Previews (drawn by the generator, not game screenshots): [items](preview/items.png), [tiles and projectiles](preview/tiles-and-projectiles.png), [enemies](preview/enemies.png), [bosses](preview/bosses.png), [armour](preview/armor.png), `preview/stage.html` (sprites in context).
+The static site is in `site/` (`python3 tools/build_site.py`, `python3 tools/check_site.py`); it deploys to https://terraria-khemet.shadw.app/ (not yet deployed).
 
 ## How it is made
 
@@ -29,6 +31,8 @@ python3 tools/shadwtmod/tmod.py . gen       # content/ -> Khemet/
 python3 tools/shadwtmod/tmod.py . lint      # references resolve, every boss has a bag and a summon, every pyramid room is reachable
 python3 tools/shadwtmod/tmod.py . check     # compile Khemet/ against a stub of the tModLoader API (needs the .NET 8 SDK)
 python3 tools/shadwtmod/tmod.py . preview   # preview/*.png
+python3 tools/shadwtmod/tmod.py . armor check
+TML_DIR=/path/to/tModLoader bash tools/boot-test.sh   # real tModLoader boot test
 ```
 
 Edit the JSON, not `Khemet/`. (With the SHADW CLI: `shadw-mod content . gen`.)
@@ -42,13 +46,10 @@ Edit the JSON, not `Khemet/`. (With the SHADW CLI: `shadw-mod content . gen`.)
 
 ## Status, stated plainly
 
-* **Not yet built against, or loaded in, a real tModLoader.** The machine that wrote this had no route to tModLoader's releases, so the C# was compiled only against a stub of the API
-  (`shadw-mod content . check`), which catches syntax, names and types but cannot prove the real API accepts the code. `.github/workflows/build.yml` has an experimental job that builds
-  against a real tModLoader download. Expect to fix a few API details on the first real build.
-* Nothing has been played: boss balance, the attack patterns, the spawn rates and the pyramid's feel are untested. The pyramid's layout is proven only on paper: the generator flood-fills the
-  blueprint from the entrance and confirms every room can be reached, and renders `preview/grand-pyramid.png`.
-* Sprites are generated pixel art, redrawn on 2026-11-24 with a lit-primitive toolkit (the owner graded the first pass C-; the redraw awaits a grade: see `preview/grade-sheet.png`, numbered G1.., plus `preview/silhouettes.png` and `preview/actual-size.png`). The enemies use vanilla zombie and bat animation timing.
-* No armour yet (a set needs the head, body and leg sheets drawn on the player template), no trophies or relics, no music, no custom walls.
-* The vanilla ID names the generated code uses are listed as "unverified" by the check when they are not in the generator's confirmed list; the real build is the check on those.
+* **Built and booted on a real tModLoader (2026-12-03).** `tools/boot-test.sh` (or `tmod_test.py` from gdada) packages the mod with tModLoader 2026.10.3.1, starts a dedicated server on a new small world and fails unless the mod loads, the server reaches Listening and `PLACED GrandPyramid ... chests=9/9`-style output shows chests placed. It passed with all content in this version.
+* **Measured only:** `armor check` (every equip pixel inside the measured vanilla envelope), `sfx-report.json` (length, loudness, clipping of the 44 sounds), sprite palette and outline checks, the stub compile.
+* **Unverified (not seen or heard in the game client):** how any sprite, armour piece, boss or sound looks and sounds in play; boss balance and attack feel; spawn rates; the pyramid's feel. A dedicated server draws nothing and plays no sound.
+* **Not built:** music (the gdada music tool needs numpy, not installed), buff icon redraw, trophies, custom walls, a second structure. The tomb cobra sprite is the weakest one.
+* Sprites: redrawn 2026-12-03 in Terraria's three-band style (see `GDADA-LOG.md`); the owner has not graded them.
 
 See [DESIGN.md](DESIGN.md) for where this goes next.

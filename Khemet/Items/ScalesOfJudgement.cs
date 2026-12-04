@@ -37,7 +37,7 @@ namespace Khemet.Items
         {
             if (player.whoAmI == Main.myPlayer)
             {
-                SoundEngine.PlaySound(SoundID.Roar, player.position);
+                SoundEngine.PlaySound(new SoundStyle("Khemet/Sounds/summon_scales"), player.position);
                 int type = ModContent.NPCType<NPCs.Anubis>();
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {

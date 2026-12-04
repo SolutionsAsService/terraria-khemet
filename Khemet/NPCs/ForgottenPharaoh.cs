@@ -25,8 +25,8 @@ namespace Khemet.NPCs
             NPC.damage = 30;
             NPC.defense = 10;
             NPC.lifeMax = 3400;
-            NPC.HitSound = SoundID.NPCHit54;
-            NPC.DeathSound = SoundID.NPCDeath6;
+            NPC.HitSound = new SoundStyle("Khemet/Sounds/forgotten_hit");
+            NPC.DeathSound = new SoundStyle("Khemet/Sounds/forgotten_death");
             NPC.knockBackResist = 0f;
             NPC.value = Item.buyPrice(gold: 5);
             NPC.aiStyle = -1;
@@ -99,7 +99,7 @@ namespace Khemet.NPCs
                     else if (timer == 30f)
                     {
                         NPC.velocity = (target.Center - NPC.Center).SafeNormalize(Vector2.UnitY) * 14.0f * (enraged ? 1.25f : 1f);
-                        SoundEngine.PlaySound(SoundID.Roar, NPC.Center);
+                        SoundEngine.PlaySound(new SoundStyle("Khemet/Sounds/forgotten_roar"), NPC.Center);
                     }
                     else if (timer > 56f)
                     {
@@ -125,7 +125,7 @@ namespace Khemet.NPCs
                             Vector2 vel = aim.RotatedBy(spread) * 8.0f;
                             Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center, vel, ModContent.ProjectileType<Projectiles.ForgottenBolt>(), 20, 0f, Main.myPlayer);
                         }
-                        SoundEngine.PlaySound(SoundID.Item20, NPC.Center);
+                        SoundEngine.PlaySound(new SoundStyle("Khemet/Sounds/fire_burst"), NPC.Center);
                     }
                     if (timer > 64f)
                     {
@@ -143,7 +143,7 @@ namespace Khemet.NPCs
                         {
                             NPC.NewNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X + (i - minions / 2) * 40, (int)NPC.Center.Y, ModContent.NPCType<NPCs.ScarabSwarm>());
                         }
-                        SoundEngine.PlaySound(SoundID.Item8, NPC.Center);
+                        SoundEngine.PlaySound(new SoundStyle("Khemet/Sounds/stomp"), NPC.Center);
                     }
                     if (timer > 70f)
                     {
