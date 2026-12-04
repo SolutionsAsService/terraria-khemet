@@ -21,7 +21,7 @@ namespace Khemet.Items
             Item.useAnimation = 20;
             Item.useStyle = ItemUseStyleID.Swing;
             Item.knockBack = 6.0f;
-            Item.UseSound = new SoundStyle("Khemet/Sounds/swing_anubis");
+            Item.UseSound = new SoundStyle("Khemet/Sounds/swing_anubis", 3) { MaxInstances = 4 };
             Item.autoReuse = true;
         }
 

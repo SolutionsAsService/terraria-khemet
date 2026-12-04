@@ -37,7 +37,7 @@ namespace Khemet.Items
         {
             if (player.whoAmI == Main.myPlayer)
             {
-                SoundEngine.PlaySound(new SoundStyle("Khemet/Sounds/summon_relic"), player.position);
+                SoundEngine.PlaySound(new SoundStyle("Khemet/Sounds/summon_relic", 2) { MaxInstances = 3 }, player.position);
                 int type = ModContent.NPCType<NPCs.SunPharaoh>();
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {

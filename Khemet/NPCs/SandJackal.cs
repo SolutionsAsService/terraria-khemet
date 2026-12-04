@@ -21,7 +21,7 @@ namespace Khemet.NPCs
             NPC.damage = 20;
             NPC.defense = 3;
             NPC.lifeMax = 55;
-            NPC.HitSound = new SoundStyle("Khemet/Sounds/jackal_hit");
+            NPC.HitSound = new SoundStyle("Khemet/Sounds/jackal_hit", 2) { Volume = 0.9f, MaxInstances = 4 };
             NPC.DeathSound = new SoundStyle("Khemet/Sounds/jackal_death");
             NPC.knockBackResist = 0.5f;
             NPC.value = 90.0f;

@@ -25,7 +25,7 @@ namespace Khemet.NPCs
             NPC.damage = 84;
             NPC.defense = 26;
             NPC.lifeMax = 26000;
-            NPC.HitSound = new SoundStyle("Khemet/Sounds/apep_hit");
+            NPC.HitSound = new SoundStyle("Khemet/Sounds/apep_hit", 2) { Volume = 0.9f, MaxInstances = 4 };
             NPC.DeathSound = new SoundStyle("Khemet/Sounds/apep_death");
             NPC.knockBackResist = 0f;
             NPC.value = Item.buyPrice(gold: 20);
@@ -125,7 +125,7 @@ namespace Khemet.NPCs
                             Vector2 vel = aim.RotatedBy(spread) * 12.0f;
                             Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center, vel, ModContent.ProjectileType<Projectiles.DuatFlame>(), 58, 0f, Main.myPlayer);
                         }
-                        SoundEngine.PlaySound(new SoundStyle("Khemet/Sounds/fire_burst"), NPC.Center);
+                        SoundEngine.PlaySound(new SoundStyle("Khemet/Sounds/fire_burst", 2) { MaxInstances = 3 }, NPC.Center);
                     }
                     if (timer > 55f)
                     {
@@ -143,7 +143,7 @@ namespace Khemet.NPCs
                         {
                             NPC.NewNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X + (i - minions / 2) * 40, (int)NPC.Center.Y, ModContent.NPCType<NPCs.TombWraith>());
                         }
-                        SoundEngine.PlaySound(new SoundStyle("Khemet/Sounds/stomp"), NPC.Center);
+                        SoundEngine.PlaySound(new SoundStyle("Khemet/Sounds/stomp", 3) { Volume = 0.8f, MaxInstances = 5 }, NPC.Center);
                     }
                     if (timer > 70f)
                     {

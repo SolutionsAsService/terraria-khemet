@@ -285,6 +285,22 @@ def lint(m):
 
 
 # ---------------------------------------------------------------- sprites
+def expand_sounds(sounds):
+    """A sound with "variants": N becomes N files id1..idN (seed, seed+1, ...), loaded in the game as one SoundStyle("path", N) that picks one at random (Calamity's convention)."""
+    out = []
+    for x in sounds:
+        n = int(x.get("variants", 1) or 1)
+        if n <= 1:
+            out.append(x)
+            continue
+        for i in range(1, n + 1):
+            y = {k: v for k, v in x.items() if k not in ("variants", "volume", "max_instances")}
+            y["id"] = f"{x['id']}{i}"
+            y["seed"] = int(x.get("seed", 1)) + i - 1
+            out.append(y)
+    return out
+
+
 def sound_lint(sp):
     """content/sounds.json: {"sounds": [{id, recipe, ...}], "map": {"default" or a class id: {"SoundID.X": "<sound id>"}}}."""
     errs = []
@@ -292,6 +308,12 @@ def sound_lint(sp):
     for x in sp.get("sounds", []):
         if x.get("recipe") not in sfx.RECIPES:
             errs.append(f"sound {x.get('id')}: unknown recipe {x.get('recipe')} (known: {', '.join(sorted(sfx.RECIPES))})")
+        if not 1 <= int(x.get("variants", 1) or 1) <= 9:
+            errs.append(f"sound {x.get('id')}: variants must be 1 to 9")
+        if not 0 < float(x.get("volume", 1.0)) <= 2.0:
+            errs.append(f"sound {x.get('id')}: volume must be above 0 and at most 2")
+        if "max_instances" in x and not 1 <= int(x["max_instances"]) <= 32:
+            errs.append(f"sound {x.get('id')}: max_instances must be 1 to 32")
         if not re.fullmatch(r"[a-z][a-z0-9_]{1,40}", str(x.get("id", ""))):
             errs.append(f"sound id '{x.get('id')}' must be snake_case")
     if len(ids) != len(set(ids)):
@@ -308,6 +330,19 @@ def sound_lint(sp):
 def apply_sounds(files, sp):
     """Swap vanilla SoundID.X in the generated C# for the mod's own sounds: the class's map first, then the default map."""
     mp = sp.get("map", {})
+    rec = {x["id"]: x for x in sp.get("sounds", [])}
+
+    def style(sid):
+        x = rec[sid]
+        n = int(x.get("variants", 1) or 1)
+        props = []
+        if x.get("volume", 1.0) != 1.0:
+            props.append(f"Volume = {float(x['volume'])}f")
+        if "max_instances" in x:
+            props.append(f"MaxInstances = {int(x['max_instances'])}")
+        head = f'new SoundStyle("Khemet/Sounds/{sid}"' + (f", {n}" if n > 1 else "") + ")"
+        return head + (" { " + ", ".join(props) + " }" if props else "")
+
     for rel in list(files):
         if not rel.endswith(".cs"):
             continue
@@ -318,7 +353,7 @@ def apply_sounds(files, sp):
             continue
         text = files[rel]
         for vid, sid in table.items():
-            text = re.sub(re.escape(vid) + r"\b", f'new SoundStyle("Khemet/Sounds/{sid}")', text)
+            text = re.sub(re.escape(vid) + r"\b", lambda _m, sid=sid: style(sid), text)
         files[rel] = text
 
 
@@ -330,12 +365,17 @@ def write_sounds(m, out):
     if not sp.get("sounds"):
         return
     d = out / "Sounds"
-    key = hashlib.sha1((json.dumps(sp["sounds"], sort_keys=True) + Path(sfx.__file__).read_text(encoding="utf-8").replace(chr(13), "")).encode()).hexdigest()
+    files_ = expand_sounds(sp["sounds"])
+    key = hashlib.sha1((json.dumps(files_, sort_keys=True) + Path(sfx.__file__).read_text(encoding="utf-8").replace(chr(13), "")).encode()).hexdigest()
     lock = d / "sfx.lock"
-    if lock.exists() and lock.read_text().strip() == key and all((d / f"{x['id']}.wav").exists() for x in sp["sounds"]):
+    if lock.exists() and lock.read_text().strip() == key and all((d / f"{x['id']}.wav").exists() for x in files_):
         return
     d.mkdir(parents=True, exist_ok=True)
-    ok, rep = sfx.render_bank(sp["sounds"], d)
+    keep = {f"{x['id']}.wav" for x in files_}
+    for f in d.glob("*.wav"):                                   # a sound that gained variants no longer has a bare file: drop leftovers
+        if f.name not in keep:
+            f.unlink()
+    ok, rep = sfx.render_bank(files_, d)
     (m.root / "preview").mkdir(exist_ok=True)
     (d / "sfx-report.json").replace(m.root / "preview" / "sfx-report.json")                    # the measurements are a preview, not part of the mod package
     bad = [r for r in rep if not r["pass"]]

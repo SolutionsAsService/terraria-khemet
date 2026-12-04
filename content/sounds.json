@@ -1,419 +1,493 @@
 {
- "sounds": [
-  {
-   "id": "swing_khopesh",
-   "recipe": "swing",
-   "seed": 1,
-   "weight": 0.4,
-   "ring": 0.55
-  },
-  {
-   "id": "swing_anubis",
-   "recipe": "swing",
-   "seed": 1,
-   "weight": 0.6,
-   "ring": 0.7
-  },
-  {
-   "id": "swing_solar",
-   "recipe": "swing",
-   "seed": 1,
-   "weight": 0.55,
-   "ring": 0.3,
-   "heat": 0.9
-  },
-  {
-   "id": "swing_apep",
-   "recipe": "swing",
-   "seed": 1,
-   "weight": 0.85,
-   "ring": 0.2,
-   "heat": 0.3
-  },
-  {
-   "id": "staff_sun",
-   "recipe": "zap",
-   "seed": 1,
-   "boom": 0.2
-  },
-  {
-   "id": "staff_judgement",
-   "recipe": "zap",
-   "seed": 1,
-   "boom": 0.5
-  },
-  {
-   "id": "staff_apep",
-   "recipe": "zap",
-   "seed": 1,
-   "boom": 0.8
-  },
-  {
-   "id": "bow_horus",
-   "recipe": "twang",
-   "seed": 1,
-   "pitch": 150,
-   "decay": 0.998
-  },
-  {
-   "id": "gulp",
-   "recipe": "gulp",
-   "seed": 1
-  },
-  {
-   "id": "gulp_nile",
-   "recipe": "gulp",
-   "seed": 1,
-   "count": 3
-  },
-  {
-   "id": "summon_cartouche",
-   "recipe": "horn",
-   "seed": 1,
-   "notes": [
-    82,
-    110
-   ]
-  },
-  {
-   "id": "summon_scales",
-   "recipe": "boom",
-   "seed": 1,
-   "f0": 80,
-   "length": 1.0
-  },
-  {
-   "id": "summon_relic",
-   "recipe": "chime",
-   "seed": 1,
-   "pitch": 660,
-   "notes": 4
-  },
-  {
-   "id": "summon_apep",
-   "recipe": "hiss",
-   "seed": 1,
-   "wet": 0.8,
-   "rasp": 0.5,
-   "length": 1.2
-  },
-  {
-   "id": "hit_flesh",
-   "recipe": "hit",
-   "seed": 1,
-   "weight": 0.5
-  },
-  {
-   "id": "death_grunt",
-   "recipe": "grunt",
-   "seed": 1,
-   "f0": 130
-  },
-  {
-   "id": "cobra_hit",
-   "recipe": "hiss",
-   "seed": 1,
-   "length": 0.25,
-   "rasp": 0
-  },
-  {
-   "id": "cobra_death",
-   "recipe": "hiss",
-   "seed": 1,
-   "length": 0.55,
-   "wet": 0.6
-  },
-  {
-   "id": "guardian_hit",
-   "recipe": "tink",
-   "seed": 1
-  },
-  {
-   "id": "guardian_death",
-   "recipe": "boom",
-   "seed": 1,
-   "f0": 70,
-   "length": 0.8
-  },
-  {
-   "id": "scarab_hit",
-   "recipe": "screech",
-   "seed": 1,
-   "length": 0.18,
-   "pitch": 2200
-  },
-  {
-   "id": "scarab_death",
-   "recipe": "screech",
-   "seed": 1,
-   "length": 0.35,
-   "pitch": 1800
-  },
-  {
-   "id": "mummy_hit",
-   "recipe": "hit",
-   "seed": 1,
-   "weight": 0.35
-  },
-  {
-   "id": "mummy_death",
-   "recipe": "grunt",
-   "seed": 1,
-   "f0": 110,
-   "size": 1.1,
-   "length": 0.7
-  },
-  {
-   "id": "jackal_hit",
-   "recipe": "grunt",
-   "seed": 1,
-   "f0": 240,
-   "length": 0.2,
-   "size": 0.7
-  },
-  {
-   "id": "jackal_death",
-   "recipe": "howl",
-   "seed": 1,
-   "f0": 260,
-   "voices": 1,
-   "length": 0.7
-  },
-  {
-   "id": "wraith_hit",
-   "recipe": "screech",
-   "seed": 1,
-   "length": 0.3,
-   "pitch": 900
-  },
-  {
-   "id": "wraith_death",
-   "recipe": "screech",
-   "seed": 1,
-   "length": 0.8,
-   "pitch": 700
-  },
-  {
-   "id": "forgotten_hit",
-   "recipe": "grunt",
-   "seed": 1,
-   "f0": 110,
-   "length": 0.25,
-   "size": 1.2
-  },
-  {
-   "id": "forgotten_death",
-   "recipe": "boom",
-   "seed": 1,
-   "f0": 70,
-   "length": 1.1
-  },
-  {
-   "id": "forgotten_roar",
-   "recipe": "roar",
-   "seed": 1,
-   "f0": 85,
-   "size": 1.3,
-   "length": 1.1
-  },
-  {
-   "id": "anubis_hit",
-   "recipe": "grunt",
-   "seed": 1,
-   "f0": 90,
-   "length": 0.25,
-   "size": 1.2
-  },
-  {
-   "id": "anubis_death",
-   "recipe": "boom",
-   "seed": 1,
-   "f0": 60,
-   "length": 1.1
-  },
-  {
-   "id": "anubis_roar",
-   "recipe": "roar",
-   "seed": 1,
-   "f0": 75,
-   "size": 1.3,
-   "length": 1.1
-  },
-  {
-   "id": "sun_hit",
-   "recipe": "grunt",
-   "seed": 1,
-   "f0": 130,
-   "length": 0.25,
-   "size": 1.2
-  },
-  {
-   "id": "sun_death",
-   "recipe": "boom",
-   "seed": 1,
-   "f0": 55,
-   "length": 1.1
-  },
-  {
-   "id": "sun_roar",
-   "recipe": "roar",
-   "seed": 1,
-   "f0": 65,
-   "size": 1.3,
-   "length": 1.1
-  },
-  {
-   "id": "apep_hit",
-   "recipe": "grunt",
-   "seed": 1,
-   "f0": 80,
-   "length": 0.25,
-   "size": 1.2
-  },
-  {
-   "id": "apep_death",
-   "recipe": "boom",
-   "seed": 1,
-   "f0": 50,
-   "length": 1.1
-  },
-  {
-   "id": "apep_roar",
-   "recipe": "roar",
-   "seed": 1,
-   "f0": 60,
-   "size": 1.3,
-   "length": 1.1
-  },
-  {
-   "id": "stomp",
-   "recipe": "hit",
-   "seed": 1,
-   "weight": 1.0
-  },
-  {
-   "id": "fire_burst",
-   "recipe": "burst",
-   "seed": 1,
-   "length": 0.8,
-   "heat": 1.2
-  },
-  {
-   "id": "magic_cast",
-   "recipe": "chime",
-   "seed": 1,
-   "pitch": 440,
-   "notes": 3
-  },
-  {
-   "id": "chisel_tink",
-   "recipe": "tink",
-   "seed": 1
+  "sounds": [
+    {
+      "id": "swing_khopesh",
+      "recipe": "swing",
+      "seed": 1,
+      "weight": 0.4,
+      "ring": 0.55,
+      "variants": 3,
+      "max_instances": 4
+    },
+    {
+      "id": "swing_anubis",
+      "recipe": "swing",
+      "seed": 1,
+      "weight": 0.6,
+      "ring": 0.7,
+      "variants": 3,
+      "max_instances": 4
+    },
+    {
+      "id": "swing_solar",
+      "recipe": "swing",
+      "seed": 1,
+      "weight": 0.55,
+      "ring": 0.3,
+      "heat": 0.9,
+      "variants": 3,
+      "max_instances": 4
+    },
+    {
+      "id": "swing_apep",
+      "recipe": "swing",
+      "seed": 1,
+      "weight": 0.85,
+      "ring": 0.2,
+      "heat": 0.3,
+      "variants": 3,
+      "max_instances": 4
+    },
+    {
+      "id": "staff_sun",
+      "recipe": "zap",
+      "seed": 1,
+      "boom": 0.2,
+      "variants": 2,
+      "max_instances": 3
+    },
+    {
+      "id": "staff_judgement",
+      "recipe": "zap",
+      "seed": 1,
+      "boom": 0.5,
+      "variants": 2,
+      "max_instances": 3
+    },
+    {
+      "id": "staff_apep",
+      "recipe": "zap",
+      "seed": 1,
+      "boom": 0.8,
+      "variants": 2,
+      "max_instances": 3
+    },
+    {
+      "id": "bow_horus",
+      "recipe": "twang",
+      "seed": 1,
+      "pitch": 150,
+      "decay": 0.998,
+      "variants": 3,
+      "max_instances": 4
+    },
+    {
+      "id": "gulp",
+      "recipe": "gulp",
+      "seed": 1,
+      "variants": 2,
+      "max_instances": 3
+    },
+    {
+      "id": "gulp_nile",
+      "recipe": "gulp",
+      "seed": 1,
+      "count": 3,
+      "variants": 2,
+      "max_instances": 3
+    },
+    {
+      "id": "summon_cartouche",
+      "recipe": "horn",
+      "seed": 1,
+      "notes": [
+        82,
+        110
+      ]
+    },
+    {
+      "id": "summon_scales",
+      "recipe": "boom",
+      "seed": 1,
+      "f0": 80,
+      "length": 1.0
+    },
+    {
+      "id": "summon_relic",
+      "recipe": "chime",
+      "seed": 1,
+      "pitch": 660,
+      "notes": 4,
+      "variants": 2,
+      "max_instances": 3
+    },
+    {
+      "id": "summon_apep",
+      "recipe": "hiss",
+      "seed": 1,
+      "wet": 0.8,
+      "rasp": 0.5,
+      "length": 1.2
+    },
+    {
+      "id": "hit_flesh",
+      "recipe": "hit",
+      "seed": 1,
+      "weight": 0.5,
+      "variants": 3,
+      "max_instances": 5,
+      "volume": 0.8
+    },
+    {
+      "id": "death_grunt",
+      "recipe": "grunt",
+      "seed": 1,
+      "f0": 130,
+      "variants": 2,
+      "max_instances": 4,
+      "volume": 0.9
+    },
+    {
+      "id": "cobra_hit",
+      "recipe": "hiss",
+      "seed": 1,
+      "length": 0.25,
+      "rasp": 0
+    },
+    {
+      "id": "cobra_death",
+      "recipe": "hiss",
+      "seed": 1,
+      "length": 0.55,
+      "wet": 0.6
+    },
+    {
+      "id": "guardian_hit",
+      "recipe": "tink",
+      "seed": 1,
+      "variants": 3,
+      "max_instances": 5,
+      "volume": 0.8
+    },
+    {
+      "id": "guardian_death",
+      "recipe": "boom",
+      "seed": 1,
+      "f0": 70,
+      "length": 0.8
+    },
+    {
+      "id": "scarab_hit",
+      "recipe": "screech",
+      "seed": 1,
+      "length": 0.18,
+      "pitch": 2200,
+      "variants": 2,
+      "max_instances": 4,
+      "volume": 0.8
+    },
+    {
+      "id": "scarab_death",
+      "recipe": "screech",
+      "seed": 1,
+      "length": 0.35,
+      "pitch": 1800,
+      "variants": 2,
+      "max_instances": 4,
+      "volume": 0.8
+    },
+    {
+      "id": "mummy_hit",
+      "recipe": "hit",
+      "seed": 1,
+      "weight": 0.35,
+      "variants": 3,
+      "max_instances": 5,
+      "volume": 0.8
+    },
+    {
+      "id": "mummy_death",
+      "recipe": "grunt",
+      "seed": 1,
+      "f0": 110,
+      "size": 1.1,
+      "length": 0.7,
+      "variants": 2,
+      "max_instances": 4,
+      "volume": 0.9
+    },
+    {
+      "id": "jackal_hit",
+      "recipe": "grunt",
+      "seed": 1,
+      "f0": 240,
+      "length": 0.2,
+      "size": 0.7,
+      "variants": 2,
+      "max_instances": 4,
+      "volume": 0.9
+    },
+    {
+      "id": "jackal_death",
+      "recipe": "howl",
+      "seed": 1,
+      "f0": 260,
+      "voices": 1,
+      "length": 0.7
+    },
+    {
+      "id": "wraith_hit",
+      "recipe": "screech",
+      "seed": 1,
+      "length": 0.3,
+      "pitch": 900,
+      "variants": 2,
+      "max_instances": 4,
+      "volume": 0.8
+    },
+    {
+      "id": "wraith_death",
+      "recipe": "screech",
+      "seed": 1,
+      "length": 0.8,
+      "pitch": 700,
+      "variants": 2,
+      "max_instances": 4,
+      "volume": 0.8
+    },
+    {
+      "id": "forgotten_hit",
+      "recipe": "grunt",
+      "seed": 1,
+      "f0": 110,
+      "length": 0.25,
+      "size": 1.2,
+      "variants": 2,
+      "max_instances": 4,
+      "volume": 0.9
+    },
+    {
+      "id": "forgotten_death",
+      "recipe": "boom",
+      "seed": 1,
+      "f0": 70,
+      "length": 1.1
+    },
+    {
+      "id": "forgotten_roar",
+      "recipe": "roar",
+      "seed": 1,
+      "f0": 85,
+      "size": 1.3,
+      "length": 1.1
+    },
+    {
+      "id": "anubis_hit",
+      "recipe": "grunt",
+      "seed": 1,
+      "f0": 90,
+      "length": 0.25,
+      "size": 1.2,
+      "variants": 2,
+      "max_instances": 4,
+      "volume": 0.9
+    },
+    {
+      "id": "anubis_death",
+      "recipe": "boom",
+      "seed": 1,
+      "f0": 60,
+      "length": 1.1
+    },
+    {
+      "id": "anubis_roar",
+      "recipe": "roar",
+      "seed": 1,
+      "f0": 75,
+      "size": 1.3,
+      "length": 1.1
+    },
+    {
+      "id": "sun_hit",
+      "recipe": "grunt",
+      "seed": 1,
+      "f0": 130,
+      "length": 0.25,
+      "size": 1.2,
+      "variants": 2,
+      "max_instances": 4,
+      "volume": 0.9
+    },
+    {
+      "id": "sun_death",
+      "recipe": "boom",
+      "seed": 1,
+      "f0": 55,
+      "length": 1.1
+    },
+    {
+      "id": "sun_roar",
+      "recipe": "roar",
+      "seed": 1,
+      "f0": 65,
+      "size": 1.3,
+      "length": 1.1
+    },
+    {
+      "id": "apep_hit",
+      "recipe": "grunt",
+      "seed": 1,
+      "f0": 80,
+      "length": 0.25,
+      "size": 1.2,
+      "variants": 2,
+      "max_instances": 4,
+      "volume": 0.9
+    },
+    {
+      "id": "apep_death",
+      "recipe": "boom",
+      "seed": 1,
+      "f0": 50,
+      "length": 1.1
+    },
+    {
+      "id": "apep_roar",
+      "recipe": "roar",
+      "seed": 1,
+      "f0": 60,
+      "size": 1.3,
+      "length": 1.1
+    },
+    {
+      "id": "stomp",
+      "recipe": "hit",
+      "seed": 1,
+      "weight": 1.0,
+      "variants": 3,
+      "max_instances": 5,
+      "volume": 0.8
+    },
+    {
+      "id": "fire_burst",
+      "recipe": "burst",
+      "seed": 1,
+      "length": 0.8,
+      "heat": 1.2,
+      "variants": 2,
+      "max_instances": 3
+    },
+    {
+      "id": "magic_cast",
+      "recipe": "chime",
+      "seed": 1,
+      "pitch": 440,
+      "notes": 3,
+      "variants": 2,
+      "max_instances": 3
+    },
+    {
+      "id": "chisel_tink",
+      "recipe": "tink",
+      "seed": 1,
+      "variants": 3,
+      "max_instances": 5,
+      "volume": 0.8
+    }
+  ],
+  "map": {
+    "default": {
+      "SoundID.Tink": "chisel_tink",
+      "SoundID.Item8": "magic_cast",
+      "SoundID.Item20": "fire_burst",
+      "SoundID.NPCHit1": "hit_flesh",
+      "SoundID.NPCDeath1": "death_grunt"
+    },
+    "Khopesh": {
+      "SoundID.Item1": "swing_khopesh"
+    },
+    "KhopeshOfAnubis": {
+      "SoundID.Item1": "swing_anubis"
+    },
+    "SolarKhopesh": {
+      "SoundID.Item1": "swing_solar"
+    },
+    "ApepFang": {
+      "SoundID.Item1": "swing_apep"
+    },
+    "PharaohsStaff": {
+      "SoundID.Item43": "staff_sun"
+    },
+    "SunStaff": {
+      "SoundID.Item43": "staff_sun"
+    },
+    "JudgementStaff": {
+      "SoundID.Item43": "staff_judgement"
+    },
+    "ApepStaff": {
+      "SoundID.Item43": "staff_apep"
+    },
+    "BowOfHorus": {
+      "SoundID.Item5": "bow_horus"
+    },
+    "SunwaterPotion": {
+      "SoundID.Item3": "gulp"
+    },
+    "DuatElixir": {
+      "SoundID.Item3": "gulp"
+    },
+    "NileWater": {
+      "SoundID.Item3": "gulp_nile"
+    },
+    "CursedCartouche": {
+      "SoundID.Roar": "summon_cartouche"
+    },
+    "ScalesOfJudgement": {
+      "SoundID.Roar": "summon_scales"
+    },
+    "RelicOfRa": {
+      "SoundID.Roar": "summon_relic"
+    },
+    "CoilOfApep": {
+      "SoundID.Roar": "summon_apep"
+    },
+    "KhemetCobra": {
+      "SoundID.NPCHit1": "cobra_hit",
+      "SoundID.NPCDeath1": "cobra_death"
+    },
+    "TombGuardian": {
+      "SoundID.NPCHit1": "guardian_hit",
+      "SoundID.NPCDeath1": "guardian_death"
+    },
+    "ScarabSwarm": {
+      "SoundID.NPCHit1": "scarab_hit",
+      "SoundID.NPCDeath1": "scarab_death"
+    },
+    "MummyPriest": {
+      "SoundID.NPCHit1": "mummy_hit",
+      "SoundID.NPCDeath1": "mummy_death"
+    },
+    "SandJackal": {
+      "SoundID.NPCHit1": "jackal_hit",
+      "SoundID.NPCDeath1": "jackal_death"
+    },
+    "TombWraith": {
+      "SoundID.NPCHit1": "wraith_hit",
+      "SoundID.NPCDeath1": "wraith_death"
+    },
+    "ForgottenPharaoh": {
+      "SoundID.NPCHit54": "forgotten_hit",
+      "SoundID.NPCDeath6": "forgotten_death",
+      "SoundID.Roar": "forgotten_roar",
+      "SoundID.Item8": "stomp"
+    },
+    "Anubis": {
+      "SoundID.NPCHit54": "anubis_hit",
+      "SoundID.NPCDeath6": "anubis_death",
+      "SoundID.Roar": "anubis_roar",
+      "SoundID.Item8": "stomp"
+    },
+    "SunPharaoh": {
+      "SoundID.NPCHit54": "sun_hit",
+      "SoundID.NPCDeath6": "sun_death",
+      "SoundID.Roar": "sun_roar",
+      "SoundID.Item8": "stomp"
+    },
+    "Apep": {
+      "SoundID.NPCHit54": "apep_hit",
+      "SoundID.NPCDeath6": "apep_death",
+      "SoundID.Roar": "apep_roar",
+      "SoundID.Item8": "stomp"
+    }
   }
- ],
- "map": {
-  "default": {
-   "SoundID.Tink": "chisel_tink",
-   "SoundID.Item8": "magic_cast",
-   "SoundID.Item20": "fire_burst",
-   "SoundID.NPCHit1": "hit_flesh",
-   "SoundID.NPCDeath1": "death_grunt"
-  },
-  "Khopesh": {
-   "SoundID.Item1": "swing_khopesh"
-  },
-  "KhopeshOfAnubis": {
-   "SoundID.Item1": "swing_anubis"
-  },
-  "SolarKhopesh": {
-   "SoundID.Item1": "swing_solar"
-  },
-  "ApepFang": {
-   "SoundID.Item1": "swing_apep"
-  },
-  "PharaohsStaff": {
-   "SoundID.Item43": "staff_sun"
-  },
-  "SunStaff": {
-   "SoundID.Item43": "staff_sun"
-  },
-  "JudgementStaff": {
-   "SoundID.Item43": "staff_judgement"
-  },
-  "ApepStaff": {
-   "SoundID.Item43": "staff_apep"
-  },
-  "BowOfHorus": {
-   "SoundID.Item5": "bow_horus"
-  },
-  "SunwaterPotion": {
-   "SoundID.Item3": "gulp"
-  },
-  "DuatElixir": {
-   "SoundID.Item3": "gulp"
-  },
-  "NileWater": {
-   "SoundID.Item3": "gulp_nile"
-  },
-  "CursedCartouche": {
-   "SoundID.Roar": "summon_cartouche"
-  },
-  "ScalesOfJudgement": {
-   "SoundID.Roar": "summon_scales"
-  },
-  "RelicOfRa": {
-   "SoundID.Roar": "summon_relic"
-  },
-  "CoilOfApep": {
-   "SoundID.Roar": "summon_apep"
-  },
-  "KhemetCobra": {
-   "SoundID.NPCHit1": "cobra_hit",
-   "SoundID.NPCDeath1": "cobra_death"
-  },
-  "TombGuardian": {
-   "SoundID.NPCHit1": "guardian_hit",
-   "SoundID.NPCDeath1": "guardian_death"
-  },
-  "ScarabSwarm": {
-   "SoundID.NPCHit1": "scarab_hit",
-   "SoundID.NPCDeath1": "scarab_death"
-  },
-  "MummyPriest": {
-   "SoundID.NPCHit1": "mummy_hit",
-   "SoundID.NPCDeath1": "mummy_death"
-  },
-  "SandJackal": {
-   "SoundID.NPCHit1": "jackal_hit",
-   "SoundID.NPCDeath1": "jackal_death"
-  },
-  "TombWraith": {
-   "SoundID.NPCHit1": "wraith_hit",
-   "SoundID.NPCDeath1": "wraith_death"
-  },
-  "ForgottenPharaoh": {
-   "SoundID.NPCHit54": "forgotten_hit",
-   "SoundID.NPCDeath6": "forgotten_death",
-   "SoundID.Roar": "forgotten_roar",
-   "SoundID.Item8": "stomp"
-  },
-  "Anubis": {
-   "SoundID.NPCHit54": "anubis_hit",
-   "SoundID.NPCDeath6": "anubis_death",
-   "SoundID.Roar": "anubis_roar",
-   "SoundID.Item8": "stomp"
-  },
-  "SunPharaoh": {
-   "SoundID.NPCHit54": "sun_hit",
-   "SoundID.NPCDeath6": "sun_death",
-   "SoundID.Roar": "sun_roar",
-   "SoundID.Item8": "stomp"
-  },
-  "Apep": {
-   "SoundID.NPCHit54": "apep_hit",
-   "SoundID.NPCDeath6": "apep_death",
-   "SoundID.Roar": "apep_roar",
-   "SoundID.Item8": "stomp"
-  }
- }
 }

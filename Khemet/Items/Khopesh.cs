@@ -21,7 +21,7 @@ namespace Khemet.Items
             Item.useAnimation = 22;
             Item.useStyle = ItemUseStyleID.Swing;
             Item.knockBack = 5.0f;
-            Item.UseSound = new SoundStyle("Khemet/Sounds/swing_khopesh");
+            Item.UseSound = new SoundStyle("Khemet/Sounds/swing_khopesh", 3) { MaxInstances = 4 };
             Item.autoReuse = true;
         }
 

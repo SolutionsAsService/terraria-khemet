@@ -21,8 +21,8 @@ namespace Khemet.NPCs
             NPC.damage = 18;
             NPC.defense = 2;
             NPC.lifeMax = 24;
-            NPC.HitSound = new SoundStyle("Khemet/Sounds/scarab_hit");
-            NPC.DeathSound = new SoundStyle("Khemet/Sounds/scarab_death");
+            NPC.HitSound = new SoundStyle("Khemet/Sounds/scarab_hit", 2) { Volume = 0.8f, MaxInstances = 4 };
+            NPC.DeathSound = new SoundStyle("Khemet/Sounds/scarab_death", 2) { Volume = 0.8f, MaxInstances = 4 };
             NPC.knockBackResist = 0.8f;
             NPC.value = 40.0f;
             NPC.aiStyle = NPCAIStyleID.Bat;

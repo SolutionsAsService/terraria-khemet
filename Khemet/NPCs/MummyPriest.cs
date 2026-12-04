@@ -21,8 +21,8 @@ namespace Khemet.NPCs
             NPC.damage = 30;
             NPC.defense = 8;
             NPC.lifeMax = 140;
-            NPC.HitSound = new SoundStyle("Khemet/Sounds/mummy_hit");
-            NPC.DeathSound = new SoundStyle("Khemet/Sounds/mummy_death");
+            NPC.HitSound = new SoundStyle("Khemet/Sounds/mummy_hit", 3) { Volume = 0.8f, MaxInstances = 5 };
+            NPC.DeathSound = new SoundStyle("Khemet/Sounds/mummy_death", 2) { Volume = 0.9f, MaxInstances = 4 };
             NPC.knockBackResist = 0.4f;
             NPC.value = 300.0f;
             NPC.aiStyle = NPCAIStyleID.Fighter;

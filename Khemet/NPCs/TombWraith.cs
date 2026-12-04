@@ -21,8 +21,8 @@ namespace Khemet.NPCs
             NPC.damage = 44;
             NPC.defense = 10;
             NPC.lifeMax = 170;
-            NPC.HitSound = new SoundStyle("Khemet/Sounds/wraith_hit");
-            NPC.DeathSound = new SoundStyle("Khemet/Sounds/wraith_death");
+            NPC.HitSound = new SoundStyle("Khemet/Sounds/wraith_hit", 2) { Volume = 0.8f, MaxInstances = 4 };
+            NPC.DeathSound = new SoundStyle("Khemet/Sounds/wraith_death", 2) { Volume = 0.8f, MaxInstances = 4 };
             NPC.knockBackResist = 0.3f;
             NPC.value = 500.0f;
             NPC.aiStyle = NPCAIStyleID.Bat;

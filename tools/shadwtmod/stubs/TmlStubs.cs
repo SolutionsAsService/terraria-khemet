@@ -170,7 +170,7 @@ namespace Terraria.DataStructures { public interface IEntitySource { } }
 namespace Terraria.Localization { public static class Language { public static string GetTextValue(string key) => key; } }
 namespace Terraria.Audio
 {
-    public struct SoundStyle { public SoundStyle(string path) { } }
+    public struct SoundStyle { public SoundStyle(string path) { } public SoundStyle(string path, int variants) { } public float Volume { get; set; } public int MaxInstances { get; set; } public float PitchVariance { get; set; } }
     public static class MusicLoader { public static int GetMusicSlot(Terraria.ModLoader.Mod mod, string path) { return 0; } }
     public static class SoundEngine { public static void PlaySound(SoundStyle style, Microsoft.Xna.Framework.Vector2? position = null) { } }
 }
