@@ -27,7 +27,7 @@ namespace Khemet.Projectiles
             Lighting.AddLight(Projectile.Center, 1.0f, 0.5f, 0.2f);
             if (Main.rand.NextBool(3))
             {
-                Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Fire, 0f, 0f, 100, default(Color), 1.2f);
+                Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Torch, 0f, 0f, 100, default(Color), 1.2f);
             }
         }
     }

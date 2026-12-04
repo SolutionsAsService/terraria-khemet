@@ -22,7 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from tlib import art, cs, guild, psprite as ps, pyramid, sprites2 as s2, structs  # noqa: E402
+from tlib import armor as armor_, art, cs, guild, metrics as metrics_, norse, norse_reg, psprite as ps, pyramid, sfx, sprites2 as s2, sprites3 as s3, structs  # noqa: E402
 
 KNOWN = {  # vanilla names the generator relies on and is confident exist; anything else is reported as unverified
     "ItemID": {"BottledWater", "StoneBlock", "Obsidian", "Leather", "Feather", "Cobweb", "Gel", "Lens", "GoldBar", "IronBar", "Silk", "Cactus", "SandBlock", "Sandstone", "Bone", "LifeCrystal", "HealingPotion", "GreaterHealingPotion", "LesserHealingPotion", "SoulofFlight", "SoulofNight", "SoulofLight",
@@ -72,6 +72,8 @@ class Mod:
         self.buffs = jread(c / "buffs.json") or []
         self.guild = jread(c / "guild.json")
         self.townnpcs = jread(c / "townnpcs.json") or []
+        self.armor = jread(c / "armor.json") or []
+        self.sounds = jread(c / "sounds.json") or {}
         self.out = self.root / self.name
 
     # all the items a tile contributes (the placeable block) join the item list
@@ -241,8 +243,10 @@ def lint(m):
             if a.get("summon"):
                 npc_ref(a["summon"]["npc"], w)
     for t in m.tiles:
-        if t.get("pattern") not in ("brick", "golden", "hieroglyph", "lapis", "marble", "blackmarble", "meander", "bronze", "timber", "shingle", "moss", "weathered"):
+        if not str(t.get("pattern")).startswith("n:") and t.get("pattern") not in ("brick", "golden", "hieroglyph", "lapis", "marble", "blackmarble", "meander", "bronze", "timber", "shingle", "moss", "weathered"):
             errors.append(f"tile {t['id']}: unknown pattern {t.get('pattern')}")
+    errors += armor_.lint(m.armor, items)
+    errors += sound_lint(m.sounds)
     errors += lint_guild(m, items, npcs)
     # structures: every room reachable, chests placed, tiles and spawn areas exist
     sids = {x["id"] for x in m.structs}
@@ -281,11 +285,85 @@ def lint(m):
 
 
 # ---------------------------------------------------------------- sprites
+def sound_lint(sp):
+    """content/sounds.json: {"sounds": [{id, recipe, ...}], "map": {"default" or a class id: {"SoundID.X": "<sound id>"}}}."""
+    errs = []
+    ids = [x.get("id") for x in sp.get("sounds", [])]
+    for x in sp.get("sounds", []):
+        if x.get("recipe") not in sfx.RECIPES:
+            errs.append(f"sound {x.get('id')}: unknown recipe {x.get('recipe')} (known: {', '.join(sorted(sfx.RECIPES))})")
+        if not re.fullmatch(r"[a-z][a-z0-9_]{1,40}", str(x.get("id", ""))):
+            errs.append(f"sound id '{x.get('id')}' must be snake_case")
+    if len(ids) != len(set(ids)):
+        errs.append("sounds.json repeats a sound id")
+    for cls, mp in sp.get("map", {}).items():
+        for vid, sid in mp.items():
+            if not vid.startswith("SoundID."):
+                errs.append(f"sound map {cls}: '{vid}' is not a SoundID.* name")
+            if sid not in ids:
+                errs.append(f"sound map {cls}: '{vid}' -> unknown sound '{sid}'")
+    return errs
+
+
+def apply_sounds(files, sp):
+    """Swap vanilla SoundID.X in the generated C# for the mod's own sounds: the class's map first, then the default map."""
+    mp = sp.get("map", {})
+    for rel in list(files):
+        if not rel.endswith(".cs"):
+            continue
+        cls = rel.rsplit("/", 1)[-1][:-3]
+        table = dict(mp.get("default", {}))
+        table.update(mp.get(cls, {}))
+        if not table:
+            continue
+        text = files[rel]
+        for vid, sid in table.items():
+            text = re.sub(re.escape(vid) + r"\b", f'new SoundStyle("Khemet/Sounds/{sid}")', text)
+        files[rel] = text
+
+
+def write_sounds(m, out):
+    """Render content/sounds.json into <mod>/Sounds/*.wav. Rendering is slow and last-bit float differences between machines would change the files, so a lock file
+    (the hash of the specs and of the synthesiser) decides: same hash and the files exist means keep them."""
+    import hashlib
+    sp = m.sounds
+    if not sp.get("sounds"):
+        return
+    d = out / "Sounds"
+    key = hashlib.sha1((json.dumps(sp["sounds"], sort_keys=True) + Path(sfx.__file__).read_text(encoding="utf-8").replace(chr(13), "")).encode()).hexdigest()
+    lock = d / "sfx.lock"
+    if lock.exists() and lock.read_text().strip() == key and all((d / f"{x['id']}.wav").exists() for x in sp["sounds"]):
+        return
+    d.mkdir(parents=True, exist_ok=True)
+    ok, rep = sfx.render_bank(sp["sounds"], d)
+    (m.root / "preview").mkdir(exist_ok=True)
+    (d / "sfx-report.json").replace(m.root / "preview" / "sfx-report.json")                    # the measurements are a preview, not part of the mod package
+    bad = [r for r in rep if not r["pass"]]
+    if bad:
+        raise SpecError("sound check failed: " + "; ".join(f"{r['id']}: {', '.join(r['failed'])}" for r in bad))
+    lock.write_text(key + chr(10))
+
+
+def snake(name):
+    """MjolnirHammer -> mjolnir_hammer: the registry key a Norse sprite is found under when the content says n:auto."""
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
+
+
 def item_sprite(it):
     """Items are drawn by tlib/sprites2 (lit primitives, one light, five-tone ramps)."""
     p = it.get("palette", "gold")
     a = it.get("accent", "gold")
     sp = it.get("sprite")
+    if sp == "n:auto":
+        sp = "n:" + snake(it["id"])
+    if isinstance(sp, str) and sp.startswith("n:") and sp[2:] not in norse_reg.ITEMS and it.get("sprite_v1"):
+        sp = it["sprite_v1"]                                 # not redrawn yet: the first-pass sprite
+    if isinstance(sp, str) and sp.startswith("n:"):
+        if sp[2:] not in norse_reg.ITEMS:
+            raise SpecError(f"item {it.get('id')}: unknown Norse sprite {sp}")
+        c = norse_reg.ITEMS[sp[2:]](it)
+        art.quantize(c, 16)                       # one tight palette per item (Calamity's median is 11 to 14; gdada L33)
+        return c
     table = {
         "khopesh": lambda: s2.w_khopesh(p), "staff": lambda: s2.w_staff(it.get("palette", "wood"), it.get("accent", "sun")), "ankh": lambda: s2.a_ankh(p),
         "charm": lambda: s2.a_charm(p, a), "shard": lambda: s2.mat_shard(p), "cartouche": lambda: s2.s_cartouche(p, a), "bag": lambda: s2.s_bag(p, a),
@@ -304,6 +382,14 @@ def item_sprite(it):
 def tile_canvas(t):
     pat = t["pattern"]
     base = t.get("palette", "sand")
+    if pat == "n:auto":
+        pat = "n:" + snake(t["id"])
+    if pat.startswith("n:") and pat[2:] not in norse_reg.TILES and t.get("pattern_v1"):
+        pat = t["pattern_v1"]
+    if pat.startswith("n:"):
+        if pat[2:] not in norse_reg.TILES:
+            raise SpecError(f"tile {t.get('id')}: unknown Norse tile {pat}")
+        return norse_reg.TILES[pat[2:]]()
     table = {"brick": lambda: s2.tile_brick(base), "golden": s2.tile_golden, "hieroglyph": s2.tile_hieroglyph, "lapis": s2.tile_lapis,
              "timber": s2.tile_timber, "shingle": s2.tile_shingle, "moss": s2.tile_moss, "weathered": s2.tile_weathered,
              "marble": lambda: s2.tile_marble(False), "blackmarble": lambda: s2.tile_marble(True), "meander": s2.tile_meander, "bronze": s2.tile_bronze}
@@ -312,35 +398,62 @@ def tile_canvas(t):
     return table[pat]()
 
 
-ENEMY_FRAMES = {"cobra": (s2.enemy_cobra, 3), "guardian": (s2.enemy_guardian, 3), "scarab": (s2.enemy_scarab, 4), "fox": (s2.critter_fox, 7), "moonfox": (s2.critter_moonfox, 7), "deer": (s2.critter_deer, 7), "hedgehog": (s2.critter_hedgehog, 7), "frog": (s2.critter_frog, 7), "hoplite": (s2.enemy_hoplite, 3), "satyr": (s2.enemy_satyr, 3),
-                "cyclops": (s2.enemy_cyclops, 3), "bird": (s2.enemy_bird, 4), "snake": (s2.enemy_snake, 3)}
-BOSS_FNS = {"forgotten": s2.boss_forgotten, "anubis": s2.boss_anubis, "sun": s2.boss_sun, "minotaur": s2.boss_minotaur, "medusa": s2.boss_medusa, "zeus": s2.boss_zeus, "cerberus": s2.boss_cerberus, "hydra": s2.boss_hydra}
+ENEMY_FRAMES = {"cobra": (s2.enemy_cobra, 3), "guardian": (s2.enemy_guardian, 3), "scarab": (s2.enemy_scarab, 4), "fox": (s2.critter_fox, 7), "moonfox": (s2.critter_moonfox, 7), "deer": (s2.critter_deer, 7), "hedgehog": (s2.critter_hedgehog, 7), "frog": (s2.critter_frog, 7), "hoplite": (s3.lit(s2.enemy_hoplite, skin="#d09a68"), 3), "satyr": (s3.lit(s2.enemy_satyr, skin="#b87850"), 3),
+                "cyclops": (s3.lit(s2.enemy_cyclops, skin="#8a9aa0"), 3), "bird": (s3.lit(s2.enemy_bird), 4), "snake": (s3.lit(s2.enemy_snake, (130, 255, 170)), 3),
+                "warg": (norse.enemy_warg, 3), "valkyrie": (norse.enemy_valkyrie, 4), "squirrel": (norse.critter_squirrel, 7), "sleipnir": (norse.critter_sleipnir, 7)}
+BOSS_FNS = {"forgotten": s2.boss_forgotten, "anubis": s2.boss_anubis, "sun": s2.boss_sun, "minotaur": s3.boss_minotaur, "medusa": s3.boss_medusa, "zeus": s3.boss_zeus, "cerberus": s3.boss_cerberus, "hydra": s3.boss_hydra, "nidhogg": norse.boss_nidhogg, "surtr": norse.boss_surtr, "hel": norse.boss_hel}
+
+
+def nframes(n):
+    """Frames in an enemy's sheet."""
+    sp = n["sprite"]
+    if sp in norse_reg.ENEMIES:
+        return norse_reg.ENEMIES[sp][1]
+    if n.get("boss"):
+        return 4
+    return 4 if sp in ("scarab", "bird", "valkyrie") else (7 if n.get("ai") == "critter" else 3)
 
 
 def npc_sheet(n):
     sp = n["sprite"]
+    if sp in norse_reg.ENEMIES:
+        fn, k = norse_reg.ENEMIES[sp]
+        sh = ps.sheet([fn(i) for i in range(k)])
+        art.quantize(sh, 20)                      # one palette for the whole sheet, so frames never differ in colour
+        return sh
+    if sp.startswith("boss:") and sp.split(":")[1] in norse_reg.BOSSES:
+        sh = ps.sheet([norse_reg.BOSSES[sp.split(":")[1]](i, *n["size"]) for i in range(4)])
+        art.quantize(sh, 28)
+        return sh
     if sp in ENEMY_FRAMES:
         fn, k = ENEMY_FRAMES[sp]
         return ps.sheet([fn(i) for i in range(k)])
     if sp.startswith("boss:"):
         kind = sp.split(":")[1]
-        if kind not in BOSS_FNS:
+        if kind not in BOSS_FNS and kind not in norse_reg.BOSSES:
             raise SpecError(f"npc {n['id']}: unknown boss sprite {sp}")
         return ps.sheet([BOSS_FNS[kind](i, *n["size"]) for i in range(4)])
     raise SpecError(f"npc {n['id']}: unknown sprite {sp}")
 
 
 def boss_frame(kind, i, w, h):
-    return BOSS_FNS[kind](i, w, h)
+    return (norse_reg.BOSSES.get(kind) or BOSS_FNS[kind])(i, w, h)
 
 
 def boss_head(kind):
-    return s2.boss_head(kind, lambda i: BOSS_FNS[kind](i))
+    fn = norse_reg.BOSSES.get(kind) or BOSS_FNS[kind]
+    return s2.boss_head(kind, lambda i: fn(i))
 
 
 def proj_sprite(p):
     pa = p.get("palette", "sun")
     sp = p.get("sprite")
+    if sp == "n:auto":
+        sp = "n:" + snake(p["id"])
+    if isinstance(sp, str) and sp.startswith("n:") and sp[2:] not in norse_reg.PROJ and p.get("sprite_v1"):
+        sp = p["sprite_v1"]
+    if isinstance(sp, str) and sp.startswith("n:"):
+        return norse_reg.PROJ[sp[2:]](p)
     if sp == "ray":
         return s2.proj_ray(pa)
     if sp == "bolt":
@@ -354,9 +467,27 @@ def buff_sprite(b):
     return s2.buff(b.get("palette", "gold"), b.get("glyph", "heart"))
 
 
+def autosize(m):
+    """A Norse sprite decides its own size: the item or enemy hitbox follows the drawn canvas."""
+    for it in m.all_items():
+        if str(it.get("sprite", "")).startswith("n:") and it["kind"] != "tile" and "n:" + snake(it["id"]) in ["n:" + k for k in norse_reg.ITEMS]:
+            c = item_sprite(it)
+            it["size"] = [c.w, c.h]
+    for pr in m.projs:
+        if pr.get("sprite") == "n:auto" and snake(pr["id"]) in norse_reg.PROJ:
+            c = proj_sprite(pr)
+            pr["size"] = [c.w, c.h]
+    for n in m.npcs:
+        if n["sprite"] in norse_reg.ENEMIES:
+            fn, _ = norse_reg.ENEMIES[n["sprite"]]
+            c = fn(0)
+            n["size"] = [c.w, c.h]
+
+
 def gen(m):
     out = m.out
     ns = m.name
+    autosize(m)
     if out.exists():
         for sub in ("Items", "Tiles", "NPCs", "Projectiles", "Systems", "Localization", "Buffs"):
             shutil.rmtree(out / sub, ignore_errors=True)
@@ -384,8 +515,23 @@ def gen(m):
         files[f"Systems/{st['id']}GenSystem.cs"] = cs.structure_gen_cs(st, bp, before)
     for bf in m.buffs:
         files[f"Buffs/{bf['id']}.cs"] = cs.buff_cs(bf)
+    for st in m.armor:
+        for piece in ("head", "body", "legs"):
+            files[f"Items/{st['pieces'][piece]['id']}.cs"] = armor_.piece_cs(m.name, piece, st["pieces"][piece], st)
     files["KhemetMod.cs"] = cs.mod_cs()
     files["Localization/en-US_Mods.Khemet.hjson"] = cs.hjson(m.all_items(), m.tiles, m.npcs + m.townnpcs, m.projs, m.buffs)
+    if m.armor:
+        hj = files["Localization/en-US_Mods.Khemet.hjson"]
+        ents = "\n".join(armor_.hjson_entries(st) for st in m.armor)
+        hj = hj.replace("\t\tItems: {\n", "\t\tItems: {\n" + ents + "\n", 1)
+        hj = hj.rstrip()
+        assert hj.endswith("}\n\t}\n}") or hj.endswith("}\n}") or True
+        # SetBonus section goes inside the mod block: before its closing braces
+        idx = hj.rfind("\t}\n}")
+        hj = hj[:idx] + armor_.hjson_setbonus(m.armor) + "\n" + hj[idx:] + "\n"
+        files["Localization/en-US_Mods.Khemet.hjson"] = hj
+    if m.sounds:
+        apply_sounds(files, m.sounds)
     meta = m.meta
     files["build.txt"] = f"displayName = {meta.get('display', ns)}\nauthor = {meta.get('author', 'SolutionsAsService')}\nversion = {meta.get('version', '0.1.0')}\nbuildIgnore = *.csproj, *.user, obj\\*, bin\\*, .vs\\*\n"
     files["description.txt"] = meta.get("description", ns) + "\n"
@@ -426,6 +572,9 @@ def gen(m):
             boss_head(n["sprite"].split(":")[1]).save(out / f"NPCs/{n['id']}_Head_Boss.png")
     for bf in m.buffs:
         buff_sprite(bf).save(out / f"Buffs/{bf['id']}.png")
+    for rel, canvas in armor_.generate(m.armor, out).items():
+        canvas.save(out / rel)
+    write_sounds(m, out)
     ps.item_ankh(ps.pal("gold"), 80, 80).save(out / "icon.png")
     return len(files)
 
@@ -459,7 +608,7 @@ def preview(m):
     cells = []
     for n in m.enemies():
         sh = npc_sheet(n)
-        nf = 4 if n["sprite"] in ("scarab", "bird") else (7 if n.get("ai") == "critter" else 3)
+        nf = nframes(n)
         fh = sh.h // nf
         for i in range(nf):
             f = ps.Canvas(sh.w, fh)
@@ -480,7 +629,7 @@ def preview(m):
     first = []
     for n in m.enemies() + m.bosses():
         sh = npc_sheet(n)
-        nf = 4 if n["sprite"] in ("scarab", "bird") or n.get("boss") else (7 if n.get("ai") == "critter" else 3)
+        nf = nframes(n)
         fh = sh.h // nf
         f = ps.Canvas(sh.w, fh)
         for y in range(fh):
@@ -512,6 +661,78 @@ def preview(m):
 
 
 # ---------------------------------------------------------------- the compile check
+def metrics(m):
+    autosize(m)
+    groups = {"items": [(i["id"], item_sprite(i)) for i in m.all_items() if i["kind"] != "tile"], "tiles": [(t["id"], tile_canvas(t)) for t in m.tiles],
+              "enemies": [(n["id"], ps.Canvas(1, 1)) for n in m.enemies()], "bosses": []}
+    en = []
+    for n in m.enemies():
+        sh = npc_sheet(n)
+        nf = nframes(n)
+        fh = sh.h // nf
+        f = ps.Canvas(sh.w, fh)
+        for y in range(fh):
+            for x in range(sh.w):
+                f.px[y * sh.w + x] = sh.px[y * sh.w + x]
+        en.append((n["id"], f))
+    groups["enemies"] = en
+    groups["bosses"] = [(n["id"], boss_frame(n["sprite"].split(":")[1], 0, *n["size"])) for n in m.bosses()]
+    text = metrics_.report(groups)
+    pv = m.root / "preview"
+    pv.mkdir(exist_ok=True)
+    (pv / "metrics.txt").write_text(text + "\n")
+    return text
+
+
+def armor_preview(m):
+    """preview/armor.png: each set's three icons, then the worn figure from the equip sheets (a grey mannequin under them) at frames 0 (stand), 8 (walk) and 5 (jump), 4x."""
+    pv = m.root / "preview"
+    pv.mkdir(exist_ok=True)
+    sheets = armor_.generate(m.armor, None)
+    k = 4
+    rows = []
+    for st in m.armor:
+        h, b, l = (st["pieces"][p]["id"] for p in ("head", "body", "legs"))
+        cells = [sheets[f"Items/{h}.png"], sheets[f"Items/{b}.png"], sheets[f"Items/{l}.png"]]
+        for frame in (0, 8, 5):
+            fig = ps.Canvas(armor_.CW, armor_.CH)
+            man = ps.hexc("#b08a6a")
+            for yy in range(30, 44):                                       # a mannequin torso and legs, for scale only
+                for xx in range(16, 24):
+                    fig.set(xx, yy, man)
+            for yy in range(44, 54):
+                for xx in (17, 18, 21, 22):
+                    fig.set(xx, yy, man)
+            for xx in range(15, 25):
+                for yy in range(16, 28):
+                    fig.set(xx, yy, ps.hexc("#c89a78"))
+            for name, key in ((l, "_Legs"), (b, "_Body"), (h, "_Head")):
+                sh = sheets[f"Items/{name}{key}.png"]
+                for yy in range(armor_.CH):
+                    for xx in range(armor_.CW):
+                        px = sh.px[(frame * armor_.CH + yy) * sh.w + xx]
+                        if px[3]:
+                            fig.set(xx, yy, px)
+            cells.append(fig)
+        rows.append(cells)
+    pad = 8
+    W = max(sum(c.w * k + pad for c in r) for r in rows) + pad
+    H = sum(max(c.h for c in r) * k + pad for r in rows) + pad
+    canvas = ps.Canvas(W, H)
+    for i in range(W * H):
+        canvas.px[i] = (44, 52, 90, 255)
+    y = pad
+    for r in rows:
+        x = pad
+        for c in r:
+            canvas.paste(c.scaled(k), x, y)
+            x += c.w * k + pad
+        y += max(c.h for c in r) * k + pad
+    path = pv / "armor.png"
+    canvas.save(path)
+    return path
+
+
 def scan_ids(out):
     names = {}
     for p in out.rglob("*.cs"):
@@ -598,6 +819,28 @@ def main(argv):
                 print("  -", e)
             print(f"{m.name}: content lint {'FAILED' if errors else 'ok'}")
             return 1 if errors else 0
+        if cmd == "armor":
+            sub = argv[2] if len(argv) > 2 else "list"
+            if sub == "list":
+                for st in m.armor:
+                    print(f"{st['id']}: " + ", ".join(f"{st['pieces'][k]['id']} ({st['pieces'][k]['style']}, def {st['pieces'][k].get('defense', 0)})" for k in ('head', 'body', 'legs')))
+                return 0
+            if sub == "check":
+                errs, notes = armor_.check(m.armor)
+                for n_ in notes:
+                    print("  ok:", n_)
+                for e in errs:
+                    print("  -", e)
+                print(f"{m.name}: armor check {'FAILED' if errs else 'ok'} ({len(m.armor)} sets)")
+                return 1 if errs else 0
+            if sub == "preview":
+                print("wrote", armor_preview(m))
+                return 0
+            print("usage: content <mod> armor list|check|preview")
+            return 1
+        if cmd == "metrics":
+            print(metrics(m))
+            return 0
         if cmd == "preview":
             print("wrote", preview(m))
             return 0

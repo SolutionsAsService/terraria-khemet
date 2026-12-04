@@ -3,6 +3,7 @@
 Every emitter returns the text of one .cs file. The shapes follow tModLoader's own ExampleMod: SetDefaults sets stats, ModifyNPCLoot adds
 ItemDropRules, a boss is a ModNPC with a small state machine in AI(). Nothing here is clever: it is the boilerplate, written the same way every time.
 """
+import json
 from .pyramid import rle
 
 HEAD = "using Microsoft.Xna.Framework;\nusing Terraria;\nusing Terraria.Audio;\nusing Terraria.GameContent.ItemDropRules;\nusing Terraria.ID;\nusing Terraria.ModLoader;\n"
@@ -48,6 +49,12 @@ def recipe_block(spec, cls):
             {count}{chain}.AddTile({tile}).Register();
         }}
 """
+
+
+def _hj(v):
+    """An Hjson string value. tModLoader's Hjson reader crashes on an empty ''' string, and a value that ends in an apostrophe or holds ''' cannot sit in a multiline string, so those are JSON-quoted."""
+    v = str(v)
+    return json.dumps(v, ensure_ascii=False) if v == "" or v.endswith("'") or "'''" in v else "'''" + v + "'''"
 
 
 def item_cs(spec):
@@ -797,7 +804,7 @@ namespace Khemet.Systems
                 }}
                 for (int y = ground; y < ground + 3; y++)
                 {{
-                    WorldGen.PlaceTile(x, y, TileID.Sandstone, true, true);
+                    WorldGen.PlaceTile(x, y, TileID.{spec.get('foundation', 'Sandstone')}, true, true);
                 }}
             }}
             // place the blueprint
@@ -896,7 +903,7 @@ def hjson(spec_items, tiles, npcs, projs):
         for cls, vals in entries:
             out.append(f"\t\t\t{cls}: {{")
             for k, v in vals.items():
-                out.append(f"\t\t\t\t{k}: '''{v}'''")
+                out.append(f"\t\t\t\t{k}: {_hj(v)}")
             out.append("\t\t\t}")
         out.append("\t\t}")
         return "\n".join(out)
@@ -920,6 +927,8 @@ _projectile_cs_v1 = projectile_cs
 
 def _accessory_lines(fx):
     out = []
+    if "defense" in fx:
+        out.append(f"player.statDefense += {fx['defense']};")
     if "life" in fx:
         out.append(f"player.statLifeMax2 += {fx['life']};")
     if "mana" in fx:
@@ -1681,7 +1690,7 @@ def structure_gen_cs(spec, bp, others=()):
                 }}
                 for (int y = groundLine; y < groundLine + 3; y++)
                 {{
-                    WorldGen.PlaceTile(x, y, TileID.Sandstone, true, true);
+                    WorldGen.PlaceTile(x, y, TileID.{spec.get('foundation', 'Sandstone')}, true, true);
                 }}
             }}"""
     if site == "underground":
@@ -1826,22 +1835,25 @@ namespace Khemet.Systems
                     }}
                 }}
             }}
+            int chestsPlaced = 0;
             for (int i = 0; i < ChestCells.Length; i++)
             {{
                 int cx = bestX + ChestCells[i][0];
-                int cy = top + ChestCells[i][1];
+                int cy = top + ChestCells[i][1] + 1;   // ChestCells holds the chest's top-left; WorldGen.PlaceChest wants its bottom-left (the tile object's origin), so every chest was rejected (the PLACED log showed chests=0/N)
                 int index = WorldGen.PlaceChest(cx, cy, (ushort)TileID.Containers, false, 1);
                 if (index < 0)
                 {{
                     continue;
                 }}
+                chestsPlaced++;
                 Chest chest = Main.chest[index];
                 int slot = 0;
                 switch (ChestRoles[i])
                 {{
 {cases}
                 }}
-            }}{shaft}
+            }}
+            ModContent.GetInstance<KhemetMod>().Logger.Info("PLACED {sid} x=" + bestX + " y=" + top + " w=" + W + " h=" + H + " chests=" + chestsPlaced + "/" + ChestCells.Length);{shaft}
             Systems.KhemetWorld.{sid}Area = new Rectangle(bestX, top, W, H);
         }}
     }}
@@ -1857,7 +1869,7 @@ def hjson(spec_items, tiles, npcs, projs, buffs=()):
     if buffs:
         lines_ = ["\t\tBuffs: {"]
         for b in buffs:
-            lines_ += [f"\t\t\t{b['id']}: {{", f"\t\t\t\tDisplayName: '''{b['name']}'''", f"\t\t\t\tDescription: '''{b.get('description', '')}'''", "\t\t\t}"]
+            lines_ += [f"\t\t\t{b['id']}: {{", f"\t\t\t\tDisplayName: {_hj(b['name'])}", f"\t\t\t\tDescription: {_hj(b.get('description', ''))}", "\t\t\t}"]
         lines_.append("\t\t}")
         text = text.replace("\n\t}\n}\n", "\n" + "\n".join(lines_) + "\n\t}\n}\n")
     return text

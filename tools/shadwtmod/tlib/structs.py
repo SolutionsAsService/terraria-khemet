@@ -2,7 +2,7 @@
 
 Kinds: grand_pyramid (a stepped desert pyramid, see pyramid.py), greek_temple (a surface temple with a colonnade, a cella and a crypt),
 labyrinth (an underground maze with a lair at its centre, a rope shaft to the surface and chests in the dead ends),
-guild_hall (a two-storey timber hall: a main hall, a registry, a loft trophy room and storage chests), ruined_shrine (a small broken stone shrine with a sunken relic chamber).
+guild_hall (a two-storey timber hall: a main hall, a registry, a loft trophy room and storage chests), ruined_shrine (a small broken stone shrine with a sunken relic chamber), world_tree (Yggdrasil: a hollow trunk with a rope and platforms, two branches, a root well, and a crown hall).
 
 A blueprint dict has: width, height, ground_row (the row the surface sits on; 0 for an underground structure), rows (one string per row, one character per tile),
 rooms {name: (x0, y0, x1, y1)}, chests [(x, y, role)], entrance (x, y), and kind-specific extras. Characters: ' ' untouched, '.' air with the back wall, 'w' air with the
@@ -24,6 +24,8 @@ def build(spec):
         return guild_hall(spec)
     if kind == "ruined_shrine":
         return ruined_shrine(spec)
+    if kind == "world_tree":
+        return world_tree(spec)
     raise ValueError(f"unknown structure kind {kind}")
 
 
@@ -304,3 +306,66 @@ def ruined_shrine(spec=None):
     _put_chest(g, chests, cx + 3, A + 13, "relic_c")
     rooms = {"court": (2, A - 8, W - 3, floor - 1), "stair": (cx + 4, floor, cx + 6, A + 6), "chamber": (cx - 9, A + 7, cx + 9, A + 12)}
     return {"width": W, "height": R, "ground_row": A, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (0, floor - 1), "platforms": []}
+
+
+def world_tree(spec=None):
+    """Yggdrasil, 75 wide and about 90 tall: a hollow trunk (B bark) climbed by a rope with side platforms, a door at the foot, a root well below the ground,
+    two long branches, and a canopy (G leaves) around a crown hall (L floor) with its own chests. H is a rune inlay on the trunk."""
+    spec = spec or {}
+    W = 75
+    A, D = 80, 12
+    R = A + D
+    cx = W // 2
+    g, fill = _grid(W, R)
+    floor = A - 1                                              # the trunk's floor surface row (the row above the foundation row A)
+    fill(0, W - 1, A, A + 1, "B")                              # the foundation: surface roots
+    for k in range(6):                                         # roots spreading below ground
+        fill(cx - 10 - k * 5, cx + 10 + k * 5, A + 2 + k, A + 2 + k, "B")
+    fill(cx - 12, cx + 12, A + 2, R - 1, "B")
+    fill(cx - 6, cx + 6, A + 4, A + 9, ".")                   # the root well: Mimir's chamber
+    fill(cx - 1, cx + 1, A, A + 3, ".")                       # a shaft from the trunk floor down into the well
+    fill(cx - 9, cx + 9, 18, A - 1, "B")                      # the trunk
+    for y in range(24, A - 1, 9):
+        for dx in (-6, 6):
+            if y % 2 == 0:
+                g[y][cx + dx] = "H"                            # rune inlays up the bark
+    fill(cx - 6, cx + 6, 16, A - 1, ".")                      # the hollow
+    fill(cx - 9, cx - 7, A - 4, A - 1, ".")                   # the door at the foot, four tiles tall
+    for y in range(16, A):
+        g[y][cx] = "R"                                         # the climbing rope up the middle
+    for k, y in enumerate(range(A - 8, 24, -7)):               # side platforms, alternating
+        fill(cx + (1 if k % 2 == 0 else -6), cx + (6 if k % 2 == 0 else -1), y, y, "p")
+    for y in range(A + 4, A + 10):
+        g[y][cx - 4] = "T" if y == A + 5 else g[y][cx - 4]
+    # two long branches that taper
+    for k in range(24):
+        t = k / 23
+        thick = max(2, int(5 - 3 * t))
+        yb = 38 - int(10 * t)
+        fill(cx + 9 + k, cx + 9 + k, yb - thick, yb, "B")
+        fill(cx - 9 - k, cx - 9 - k, yb - thick, yb, "B")
+        g[yb - thick - 1][cx + 9 + k] = "p" if k % 6 == 0 else g[yb - thick - 1][cx + 9 + k]
+    # the canopy: an ellipse of golden leaves, with the crown hall carved inside it
+    for y in range(0, 24):
+        for x in range(W):
+            if ((x - cx) / 36.0) ** 2 + ((y - 11) / 12.5) ** 2 <= 1.0 and g[y][x] == " ":
+                g[y][x] = "G"
+    hall_floor = 21
+    fill(cx - 15, cx + 15, 6, hall_floor - 1, ".")             # the crown hall
+    fill(cx - 15, cx + 15, hall_floor, hall_floor, "L")        # its timber floor
+    fill(cx - 15, cx + 15, hall_floor + 1, 23, "B")            # the underside, joining the trunk
+    fill(cx - 6, cx + 6, 16, hall_floor, ".")                  # the hollow opens into the hall
+    for y in range(6, 24):
+        g[y][cx] = "R"
+    for x in (cx - 12, cx - 6, cx + 6, cx + 12):
+        g[8][x] = "T"
+    chests = []
+    _put_chest(g, chests, cx - 11, hall_floor, "valhalla")
+    _put_chest(g, chests, cx + 9, hall_floor, "valhalla")
+    _put_chest(g, chests, cx - 3, A + 9, "well") if False else None
+    # well chests sit on the well floor, row A+10 (the fill below it is bark)
+    for x in (cx - 5, cx + 4):
+        g[A + 10][x] = "B"
+        _put_chest(g, chests, x, A + 10, "well")
+    rooms = {"hollow": (cx - 6, 30, cx + 6, A - 1), "door": (cx - 9, A - 4, cx - 7, A - 1), "crown_hall": (cx - 15, 6, cx + 15, hall_floor - 1), "well": (cx - 6, A + 4, cx + 6, A + 9)}
+    return {"width": W, "height": R, "ground_row": A, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (cx - 9, A - 1), "platforms": []}

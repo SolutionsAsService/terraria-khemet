@@ -118,6 +118,7 @@ namespace Terraria
     }
     public class Player
     {
+        public string setBonus; public int statDefense;
         public int statLifeMax2, statManaMax2, lifeRegen, maxMinions, whoAmI;
         public float moveSpeed;
         public bool noFallDmg, ZoneDesert, active, dead, noKnockback, ZoneOverworldHeight, ZoneForest, ZoneDirtLayerHeight, ZoneRockLayerHeight;
@@ -166,9 +167,10 @@ namespace Terraria
 }
 
 namespace Terraria.DataStructures { public interface IEntitySource { } }
+namespace Terraria.Localization { public static class Language { public static string GetTextValue(string key) => key; } }
 namespace Terraria.Audio
 {
-    public struct SoundStyle { }
+    public struct SoundStyle { public SoundStyle(string path) { } }
     public static class SoundEngine { public static void PlaySound(SoundStyle style, Microsoft.Xna.Framework.Vector2? position = null) { } }
 }
 namespace Terraria.IO { public class GameConfiguration { } }
@@ -211,14 +213,18 @@ namespace Terraria.ModLoader
     using Terraria.ModLoader.IO;
     using Terraria.GameContent.ItemDropRules;
     using Terraria.WorldBuilding;
+    public enum EquipType { Head, Body, Legs }
+    [System.AttributeUsage(System.AttributeTargets.Class)] public class AutoloadEquipAttribute : System.Attribute { public AutoloadEquipAttribute(params EquipType[] t) { } }
 
     public class DamageClass { public static DamageClass Melee, Magic, Ranged, Generic; }
-    public class Mod { }
+    public class ModLogger { public void Info(object o) { } }
+    public class Mod { public ModLogger Logger = new ModLogger(); }
     public class ItemLoot { public void Add(IItemDropRule r) { } }
     public class NPCLoot { public void Add(IItemDropRule r) { } }
     public static class ModContent
     {
         public static int ItemType<T>() where T : ModItem => 0;
+        public static T GetInstance<T>() where T : class => null;
         public static int NPCType<T>() where T : ModNPC => 0;
         public static int ProjectileType<T>() where T : ModProjectile => 0;
         public static int TileType<T>() where T : ModTile => 0;
@@ -248,6 +254,9 @@ namespace Terraria.ModLoader
         public virtual void AddRecipes() { }
         public virtual void ModifyHitNPC(Player player, NPC target, ref NPC.HitModifiers modifiers) { }
         public virtual void UpdateAccessory(Player player, bool hideVisual) { }
+        public virtual void UpdateEquip(Player player) { }
+        public virtual bool IsArmorSet(Item head, Item body, Item legs) => false;
+        public virtual void UpdateArmorSet(Player player) { }
         public virtual bool CanRightClick() => false;
         public virtual void ModifyItemLoot(ItemLoot itemLoot) { }
         public virtual bool CanUseItem(Player player) => true;
