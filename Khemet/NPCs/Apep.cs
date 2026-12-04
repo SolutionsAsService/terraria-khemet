@@ -20,8 +20,8 @@ namespace Khemet.NPCs
 
         public override void SetDefaults()
         {
-            NPC.width = 140;
-            NPC.height = 110;
+            NPC.width = 250;
+            NPC.height = 280;
             NPC.damage = 84;
             NPC.defense = 26;
             NPC.lifeMax = 26000;

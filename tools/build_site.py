@@ -106,7 +106,7 @@ def make_images():
 
 
 # ---------------------------------------------------------------- page chrome
-NAV = [("index.html", "Home"), ("bosses.html", "Bosses"), ("world.html", "World"), ("gear.html", "Gear"), ("play.html", "Play")]
+NAV = [("index.html", "Home"), ("bosses.html", "Bosses"), ("world.html", "World"), ("gear.html", "Gear"), ("gallery.html", "Gallery"), ("play.html", "Play")]
 FAVICON = '<link rel="icon" href="favicon.svg" type="image/svg+xml">'
 
 
@@ -288,6 +288,18 @@ def gear_page(img, f):
 """
 
 
+def gallery_page(img, f):
+    shots = [("day", "Surface, day"), ("night", "Surface, night"), ("cave", "Cave"), ("desert", "Desert")]
+    figs = "".join(f'''<figure class="shot"><a href="shots/khemet-stage-{k}.png"><img src="shots/khemet-stage-{k}.png" width="1200" alt="Every Khemet sprite on a {t.lower()} backdrop: armour, enemies, bosses, items, tiles, projectiles and buffs, each labelled"></a><figcaption>{t}</figcaption></figure>''' for k, t in shots)
+    return f"""
+<section class="pagehead"><h1>Gallery</h1><p class="lede">Every sprite in the mod, drawn from the generated files on a Terraria-like backdrop: the armour on a mannequin, the enemies and bosses, all the items, the tiles, the projectiles and the buffs. Click a picture for the full-size image.</p></section>
+<section class="shots">
+{figs}
+</section>
+<p class="small">These are rendered by the mod's own sprite stage (<code>preview/stage.html</code>), not captured from the game. How the sprites look in the real client has not been checked.</p>
+"""
+
+
 def play_page(img, f):
     return f"""
 <section class="pagehead"><h1>Play</h1><p class="lede">Version {E(META['version'])} for tModLoader 1.4.4.</p></section>
@@ -323,6 +335,7 @@ PAGES = {
     "bosses": ("The Bosses", "Four bosses for Terraria: the Forgotten Pharaoh, Anubis the Judge, Apep the Devourer and the Sun Pharaoh, with their stats, summons and bags.", bosses_page, "bosses.html"),
     "world": ("The World", "The Grand Pyramid of Khemet: blueprint, size and chests, and the four blocks that build it.", world_page, "world.html"),
     "gear": ("The Gear", "Khopesh blades, staffs, the Bow of Horus, two Egyptian armour sets, accessories, potions, summons and materials in the Khemet Terraria mod.", gear_page, "gear.html"),
+    "gallery": ("Gallery", "Every sprite in the Khemet Terraria mod in context: armour, enemies, bosses, items, tiles, projectiles and buffs.", gallery_page, "gallery.html"),
     "play": ("Play", "Install Khemet in tModLoader and see exactly what has been verified.", play_page, "play.html"),
 }
 

@@ -23,6 +23,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from tlib import armor as armor_, art, cs, guild, metrics as metrics_, norse, norse_reg, psprite as ps, pyramid, sfx, stage as stage_, sprites2 as s2, sprites3 as s3, sprites4 as s4, structs  # noqa: E402
+from tlib import boss2_khemet_forgotten as b2kf, boss2_khemet_anubis as b2ka, boss2_khemet_sun as b2ks, boss2_khemet_apep as b2kp, boss2_asgard_fenrir as b2af, boss2_asgard_nidhogg as b2an, boss2_asgard_surtr as b2as, boss2_asgard_hel as b2ah  # noqa: E402
+from tlib import boss2_minotaur as b2m, boss2_medusa as b2d, boss2_zeus as b2z, boss2_cerberus as b2c, boss2_hydra as b2h  # noqa: E402
 
 KNOWN = {  # vanilla names the generator relies on and is confident exist; anything else is reported as unverified
     "ItemID": {"BottledWater", "StoneBlock", "Obsidian", "Leather", "Feather", "Cobweb", "Gel", "Lens", "GoldBar", "IronBar", "Silk", "Cactus", "SandBlock", "Sandstone", "Bone", "LifeCrystal", "HealingPotion", "GreaterHealingPotion", "LesserHealingPotion", "SoulofFlight", "SoulofNight", "SoulofLight",
@@ -466,7 +468,7 @@ def tile_canvas(t):
 ENEMY_FRAMES = {"cobra": (s2.enemy_cobra, 3), "guardian": (s2.enemy_guardian, 3), "scarab": (s2.enemy_scarab, 4), "fox": (s2.critter_fox, 7), "moonfox": (s2.critter_moonfox, 7), "deer": (s2.critter_deer, 7), "hedgehog": (s2.critter_hedgehog, 7), "frog": (s2.critter_frog, 7), "hoplite": (s3.lit(s2.enemy_hoplite, skin="#d09a68"), 3), "satyr": (s3.lit(s2.enemy_satyr, skin="#b87850"), 3),
                 "cyclops": (s3.lit(s2.enemy_cyclops, skin="#8a9aa0"), 3), "bird": (s3.lit(s2.enemy_bird), 4), "snake": (s3.lit(s2.enemy_snake, (130, 255, 170)), 3),
                 "warg": (norse.enemy_warg, 3), "valkyrie": (norse.enemy_valkyrie, 4), "squirrel": (norse.critter_squirrel, 7), "sleipnir": (norse.critter_sleipnir, 7)}
-BOSS_FNS = {"forgotten": s2.boss_forgotten, "anubis": s2.boss_anubis, "sun": s2.boss_sun, "minotaur": s3.boss_minotaur, "medusa": s3.boss_medusa, "zeus": s3.boss_zeus, "cerberus": s3.boss_cerberus, "hydra": s3.boss_hydra, "nidhogg": norse.boss_nidhogg, "surtr": norse.boss_surtr, "hel": norse.boss_hel}
+BOSS_FNS = {"forgotten": s2.boss_forgotten, "anubis": s2.boss_anubis, "sun": s2.boss_sun, "minotaur": b2m.boss_minotaur, "medusa": b2d.boss_medusa, "zeus": b2z.boss_zeus, "cerberus": b2c.boss_cerberus, "hydra": b2h.boss_hydra, "nidhogg": norse.boss_nidhogg, "surtr": norse.boss_surtr, "hel": norse.boss_hel}
 
 
 def nframes(n):
@@ -487,8 +489,9 @@ def npc_sheet(n):
         art.quantize(sh, 20)                      # one palette for the whole sheet, so frames never differ in colour
         return sh
     if sp.startswith("boss:") and sp.split(":")[1] in norse_reg.BOSSES:
-        sh = ps.sheet([norse_reg.BOSSES[sp.split(":")[1]](i, *n["size"]) for i in range(4)])
-        art.quantize(sh, 28)
+        sh = ps.sheet([boss_frame(sp.split(":")[1], i, *n["size"]) for i in range(4)])
+        if sp.split(":")[1] not in BOSS2:                          # the redrawn bosses keep their own palettes
+            art.quantize(sh, 28)
         return sh
     if sp in ENEMY_FRAMES:
         fn, k = ENEMY_FRAMES[sp]
@@ -497,17 +500,32 @@ def npc_sheet(n):
         kind = sp.split(":")[1]
         if kind not in BOSS_FNS and kind not in norse_reg.BOSSES:
             raise SpecError(f"npc {n['id']}: unknown boss sprite {sp}")
-        return ps.sheet([BOSS_FNS[kind](i, *n["size"]) for i in range(4)])
+        return ps.sheet([boss_frame(kind, i, *n["size"]) for i in range(4)])
     raise SpecError(f"npc {n['id']}: unknown sprite {sp}")
 
 
+_BOSS_CACHE = {}
+BOSS_SIZE = {"minotaur": (190, 216), "medusa": (180, 230), "zeus": (240, 270), "cerberus": (264, 184), "hydra": (250, 284),
+             "khemet_forgotten": (190, 230), "khemet_anubis": (176, 250), "khemet_sun": (270, 260), "khemet_apep": (250, 280),
+             "fenrir": (272, 176), "nidhogg": (270, 220), "surtr": (230, 270), "hel": (210, 270)}     # the native frame size of each redrawn boss (content/npcs.json "size" must match)
+BOSS2 = {"minotaur": b2m.boss_minotaur, "medusa": b2d.boss_medusa, "zeus": b2z.boss_zeus, "cerberus": b2c.boss_cerberus, "hydra": b2h.boss_hydra,
+         "khemet_forgotten": b2kf.boss_forgotten, "khemet_anubis": b2ka.boss_anubis, "khemet_sun": b2ks.boss_sun, "khemet_apep": b2kp.boss_apep,
+         "fenrir": b2af.boss_fenrir, "nidhogg": b2an.boss_nidhogg, "surtr": b2as.boss_surtr, "hel": b2ah.boss_hel}
+
+
 def boss_frame(kind, i, w, h):
-    return (norse_reg.BOSSES.get(kind) or BOSS_FNS[kind])(i, w, h)
+    """One boss frame. The large redraws are slow (a per-pixel shader), and the sheet, the head icon, the preview and the stage each ask for the same frame, so a frame is drawn once per run."""
+    key = (kind, i, w, h)
+    if key not in _BOSS_CACHE:
+        _BOSS_CACHE[key] = (BOSS2.get(kind) or norse_reg.BOSSES.get(kind) or BOSS_FNS[kind])(i, w, h)
+    src = _BOSS_CACHE[key]
+    out = ps.Canvas(src.w, src.h)
+    out.px = list(src.px)
+    return out
 
 
 def boss_head(kind):
-    fn = norse_reg.BOSSES.get(kind) or BOSS_FNS[kind]
-    return s2.boss_head(kind, lambda i: fn(i))
+    return s2.boss_head(kind, lambda i: boss_frame(kind, i, *BOSS_SIZE[kind]) if kind in BOSS_SIZE else (norse_reg.BOSSES.get(kind) or BOSS_FNS[kind])(i))
 
 
 def proj_sprite(p):

@@ -113,3 +113,9 @@ td.ok{color:var(--ok);white-space:nowrap}td.todo{color:var(--todo);white-space:n
 }
 @media (prefers-reduced-motion:no-preference){.tile{transition:border-color .15s}}
 @media (forced-colors:active){.tile,.card{border:1px solid CanvasText}}
+
+/* gallery: the stage screenshots are wide, so they fill the page and scroll sideways inside their own box on a phone */
+.shots{display:grid;gap:28px;margin:24px 0}
+.shot{margin:0;overflow-x:auto;border:1px solid rgba(240,200,120,.25)}
+.shot img{display:block;width:100%;min-width:720px;height:auto;image-rendering:pixelated}
+.shot figcaption{padding:8px 12px;font-size:.9rem;opacity:.85}

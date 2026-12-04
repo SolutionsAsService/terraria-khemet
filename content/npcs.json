@@ -85,8 +85,8 @@
   "boss": true,
   "sprite": "boss:khemet_forgotten",
   "size": [
-   100,
-   120
+   190,
+   230
   ],
   "life": 3400,
   "damage": 30,
@@ -153,8 +153,8 @@
   "boss": true,
   "sprite": "boss:khemet_anubis",
   "size": [
-   90,
-   130
+   176,
+   250
   ],
   "life": 9500,
   "damage": 62,
@@ -221,8 +221,8 @@
   "boss": true,
   "sprite": "boss:khemet_sun",
   "size": [
-   140,
-   150
+   270,
+   260
   ],
   "life": 42000,
   "damage": 112,
@@ -372,8 +372,8 @@
   "boss": true,
   "sprite": "boss:khemet_apep",
   "size": [
-   140,
-   110
+   250,
+   280
   ],
   "life": 26000,
   "damage": 84,
