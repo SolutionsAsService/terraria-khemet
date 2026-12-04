@@ -97,7 +97,7 @@ def build(m, out_dir, nframes, tile_png, armor_sheets, assembled=None):
         f = root / "NPCs" / f"{n['id']}.png"
         if f.exists():
             w, h = n["size"]
-            if n.get("parts") and assembled:
+            if (n.get("parts") or n.get("chain")) and assembled:
                 f, w, h = assembled(n)
             img[f"npc:{n['id']}"] = _b64(f)
             data["npcs"].append({"id": n["id"], "w": w, "h": h, "frames": nframes(n), "boss": bool(n.get("boss"))})

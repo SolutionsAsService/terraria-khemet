@@ -11,8 +11,22 @@ from . import cs as C
 PART_KEYS = {"id", "name", "sprite", "size", "life", "damage", "defense", "anchor", "rest", "sway", "speed", "neck", "neck_step", "wound", "shoot", "phase"}
 
 
+CHAIN_KEYS = {"id", "name", "body", "tail", "size", "count", "spacing", "life", "damage", "defense", "wound"}
+
+
 def lint_parts(boss, projs):
     errs = []
+    ch = boss.get("chain")
+    if ch:
+        where = f"npc {boss['id']} chain"
+        for k in ("id", "name", "body", "tail", "size", "count", "spacing", "life", "damage"):
+            if k not in ch:
+                errs.append(f"{where}: missing '{k}'")
+        for k in ch:
+            if k not in CHAIN_KEYS:
+                errs.append(f"{where}: unknown key '{k}'")
+        if not 2 <= ch.get("count", 0) <= 40:
+            errs.append(f"{where}: count must be 2 to 40")
     ids = {p["id"] for p in projs}
     for p in boss.get("parts", []):
         where = f"npc {boss['id']} part {p.get('id', '?')}"
@@ -145,12 +159,94 @@ namespace Khemet.NPCs
 """
 
 
+def chain_cs(boss, ch, tail):
+    """One segment class of a boss's chain (`tail` picks the end piece). Each segment keeps `spacing` px from the one ahead of it (ai[1]); if that one is gone it follows
+    the next alive one, so a shot-off segment closes up. A killed segment wounds the boss."""
+    cls = ch["id"] + ("Tip" if tail else "")
+    bcls = boss["id"]
+    w, h = ch["size"]
+    wound = ch.get("wound", 0.02)
+    return f"""{C.HEAD}
+namespace Khemet.NPCs
+{{
+    /// <summary>A {"tail tip" if tail else "body segment"} of {bcls}'s chain: trails the piece ahead of it, can be shot, and wounds {bcls} when it dies.</summary>
+    public class {cls} : ModNPC
+    {{
+        public override void SetStaticDefaults()
+        {{
+            Main.npcFrameCount[Type] = 1;
+        }}
+
+        public override void SetDefaults()
+        {{
+            NPC.width = {w};
+            NPC.height = {h};
+            NPC.damage = {ch['damage']};
+            NPC.defense = {ch.get('defense', 10)};
+            NPC.lifeMax = {ch['life']};
+            NPC.HitSound = SoundID.NPCHit1;
+            NPC.DeathSound = SoundID.NPCDeath1;
+            NPC.knockBackResist = 0f;
+            NPC.value = 0f;
+            NPC.noGravity = true;
+            NPC.noTileCollide = true;
+            NPC.aiStyle = -1;
+        }}
+
+        public override void AI()
+        {{
+            int bi = (int)NPC.ai[0];
+            if (bi < 0 || bi >= Main.maxNPCs || !Main.npc[bi].active || Main.npc[bi].type != ModContent.NPCType<{bcls}>())
+            {{
+                NPC.active = false;
+                return;
+            }}
+            NPC boss = Main.npc[bi];
+            int pi = (int)NPC.ai[1];
+            NPC prev = (pi >= 0 && pi < Main.maxNPCs && Main.npc[pi].active) ? Main.npc[pi] : boss;
+            Vector2 d = prev.Center - NPC.Center;
+            float len = d.Length();
+            if (len > {C.f(ch['spacing'])} && len > 0.01f)
+            {{
+                NPC.Center += d * ((len - {C.f(ch['spacing'])}) / len);
+            }}
+            NPC.rotation = d.ToRotation() + MathHelper.PiOver2;
+            NPC.velocity = Vector2.Zero;
+        }}
+
+        public override void OnKill()
+        {{
+            int bi = (int)NPC.ai[0];
+            if (Main.netMode != NetmodeID.MultiplayerClient && bi >= 0 && bi < Main.maxNPCs && Main.npc[bi].active && Main.npc[bi].type == ModContent.NPCType<{bcls}>())
+            {{
+                NPC boss = Main.npc[bi];
+                boss.SimpleStrikeNPC((int)(boss.lifeMax * {C.f(wound)}) + boss.defense, 0);
+            }}
+        }}
+    }}
+}}
+"""
+
+
 def boss_parts_hook(boss, text):
     """Insert part spawning (and regrowth) into a generated boss class: a method, and a call at the top of its AI."""
     parts = boss.get("parts", [])
-    if not parts:
+    ch = boss.get("chain")
+    if not parts and not ch:
         return text
     types = ", ".join(f"ModContent.NPCType<{p['id']}>()" for p in parts)
+    chain_spawn = ""
+    if ch:
+        chain_spawn = f"""            if (partTimer == 2)
+            {{
+                int prev = NPC.whoAmI;
+                for (int i = 0; i < {ch['count']}; i++)
+                {{
+                    int ct = i == {ch['count'] - 1} ? ModContent.NPCType<{ch['id']}Tip>() : ModContent.NPCType<{ch['id']}>();
+                    prev = NPC.NewNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X + (i + 1) * {ch['spacing']}, (int)NPC.Center.Y, ct, 0, NPC.whoAmI, prev);
+                }}
+            }}
+"""
     method = f"""        private int partTimer;
 
         /// <summary>Spawn the boss's parts on the first ticks, and grow back any that were killed, every 15 seconds.</summary>
@@ -165,7 +261,7 @@ def boss_parts_hook(boss, text):
             {{
                 return;
             }}
-            int[] types = new int[] {{ {types} }};
+{chain_spawn}            int[] types = new int[] {{ {types} }};
             foreach (int pt in types)
             {{
                 bool found = false;

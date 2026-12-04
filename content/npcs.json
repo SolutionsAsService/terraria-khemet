@@ -370,10 +370,10 @@
   "id": "Apep",
   "name": "Apep, the Devourer",
   "boss": true,
-  "sprite": "boss:khemet_apep",
+  "sprite": "boss:apep_head",
   "size": [
-   250,
-   280
+   150,
+   140
   ],
   "life": 26000,
   "damage": 84,
@@ -424,6 +424,22 @@
     "max": 16
    }
   ],
-  "music_track": "khemet_apep"
+  "music_track": "khemet_apep",
+  "chain": {
+   "id": "ApepCoil",
+   "name": "Apep's Coil",
+   "body": "part:apep_seg",
+   "tail": "part:apep_tail",
+   "size": [
+    44,
+    44
+   ],
+   "count": 14,
+   "spacing": 30,
+   "life": 600,
+   "damage": 40,
+   "defense": 10,
+   "wound": 0.02
+  }
  }
 ]

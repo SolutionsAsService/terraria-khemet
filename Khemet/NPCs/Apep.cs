@@ -20,8 +20,8 @@ namespace Khemet.NPCs
 
         public override void SetDefaults()
         {
-            NPC.width = 250;
-            NPC.height = 280;
+            NPC.width = 150;
+            NPC.height = 140;
             NPC.damage = 84;
             NPC.defense = 26;
             NPC.lifeMax = 26000;
@@ -52,8 +52,51 @@ namespace Khemet.NPCs
             hoverTimer = 0;
         }
 
+        private int partTimer;
+
+        /// <summary>Spawn the boss's parts on the first ticks, and grow back any that were killed, every 15 seconds.</summary>
+        private void PartsTick()
+        {
+            if (Main.netMode == NetmodeID.MultiplayerClient)
+            {
+                return;
+            }
+            partTimer++;
+            if (partTimer != 2 && partTimer % 900 != 0)
+            {
+                return;
+            }
+            if (partTimer == 2)
+            {
+                int prev = NPC.whoAmI;
+                for (int i = 0; i < 14; i++)
+                {
+                    int ct = i == 13 ? ModContent.NPCType<ApepCoilTip>() : ModContent.NPCType<ApepCoil>();
+                    prev = NPC.NewNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X + (i + 1) * 30, (int)NPC.Center.Y, ct, 0, NPC.whoAmI, prev);
+                }
+            }
+            int[] types = new int[] {  };
+            foreach (int pt in types)
+            {
+                bool found = false;
+                for (int i = 0; i < Main.maxNPCs; i++)
+                {
+                    NPC n = Main.npc[i];
+                    if (n.active && n.type == pt && (int)n.ai[0] == NPC.whoAmI)
+                    {
+                        found = true;
+                    }
+                }
+                if (!found)
+                {
+                    NPC.NewNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, pt, 0, NPC.whoAmI);
+                }
+            }
+        }
+
         public override void AI()
         {
+            PartsTick();
             NPC.TargetClosest(true);
             Player target = Main.player[NPC.target];
             if (!target.active || target.dead)

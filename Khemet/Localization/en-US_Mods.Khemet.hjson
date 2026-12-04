@@ -246,6 +246,8 @@ Mods: {
 			SandJackal.DisplayName: Sand Jackal
 			TombWraith.DisplayName: Tomb Wraith
 			Apep.DisplayName: Apep, the Devourer
+			ApepCoil.DisplayName: Apep's Coil
+			ApepCoilTip.DisplayName: Apep's Coil
 		}
 
 		Projectiles: {
@@ -472,6 +474,8 @@ Items: {
 NPCs: {
 	Anubis.DisplayName: Anubis
 	Apep.DisplayName: Apep
+	ApepCoil.DisplayName: Apep Coil
+	ApepCoilTip.DisplayName: Apep Coil Tip
 	ForgottenPharaoh.DisplayName: Forgotten Pharaoh
 	KhemetCobra.DisplayName: Khemet Cobra
 	MummyPriest.DisplayName: Mummy Priest

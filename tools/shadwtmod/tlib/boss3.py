@@ -111,8 +111,97 @@ def hydra_neck(w=22, h=22):
     return c
 
 
-BODIES = {"hydra_body": hydra_body}
-BODY_SIZE = {"hydra_body": (210, 170)}
-PARTS = {"hydra_head": hydra_head, "hydra_head_c": hydra_head_c, "viper_head": viper_head}
-PART_SIZE = {"hydra_head": (84, 68), "hydra_head_c": (104, 84), "viper_head": (52, 42)}
+# ------------------------------------------------------------------------------------------------ worms: a head (the boss) and a chain of segments
+APEP = ramp("#5a3a8e")
+APEP_GOLD = ramp("#d9a93a")
+APEP_RED = ramp("#c23a46")
+NID = ramp("#6e8f4a")
+NID_BRUISE = ramp("#6a4a8a")
+NID_GLOW = hexc("#4ee4c6")
+
+
+def _worm_head(frame, w, h, skin, gold, eye, hood=None, horns=2):
+    """A serpent head facing left (the game's native facing), a hinged jaw, big fangs, a crest. `hood` draws Apep's flared hood behind."""
+    c = Canvas(w, h)
+    S = w / 120.0
+    q = lambda pts: [(x * S, y * S) for x, y in pts]
+    op = (4, 12, 20, 9)[frame % 4]
+    cy = 58.0
+    if hood:
+        fan = [(112, 84), (118, 40), (104, 12), (88, 6), (74, 14), (60, 4), (46, 16), (32, 10), (26, 34), (40, 70)]       # a flared cobra hood, scalloped on top
+        lit_poly(c, q(fan), hood)
+        for k in range(6):
+            c.line(int((96 - k * 4) * S), int(70 * S), int((112 - k * 16) * S), int((22 + abs(k - 2) * 4) * S), APEP_GOLD[2])      # ribs
+        for ex, ey in ((52, 36), (74, 28), (96, 36)):                                 # eye marks on the hood
+            lit_ellipse(c, ex * S, ey * S, 5 * S, 5 * S, APEP_RED)
+            c.set(int(ex * S), int(ey * S), hexc("#ffe27a"))
+    elif horns:
+        lit_poly(c, q([(104, 80), (112, 60), (84, 30), (70, 52)]), skin)             # a heavy neck mass behind the head
+    lit_poly(c, q([(104, cy - 14), (60, cy - 26), (12, cy - 8), (6, cy + 2), (60, cy + 6), (104, cy + 4)]), skin)        # skull and upper jaw
+    lit_poly(c, q([(104, cy + 6), (60, cy + 8 + op), (14, cy + 6 + op), (20, cy + 16 + op), (60, cy + 20 + op), (100, cy + 18)]), skin)   # lower jaw
+    lit_poly(c, q([(14, cy + 3), (60, cy + 6), (60, cy + 8 + op), (14, cy + 6 + op)]), APEP_RED if hood else FLESH, flat=True)     # mouth
+    lit_poly(c, q([(30, cy - 17), (96, cy - 22), (98, cy - 18), (32, cy - 12)]), gold, flat=True)                     # a gold crest stripe
+    for tx in (16, 28, 40, 52):
+        lit_poly(c, q([(tx, cy + 3), (tx + 5, cy + 4), (tx + 1, cy + 14)]), BONE, flat=True)                                # upper fangs
+        lit_poly(c, q([(tx + 4, cy + 7 + op), (tx + 8, cy + 7 + op), (tx + 6, cy - 1 + op)]), BONE, flat=True)               # lower teeth
+    if horns:
+        lit_poly(c, q([(80, cy - 24), (96, cy - 54), (92, cy - 20)]), gold)
+        lit_poly(c, q([(64, cy - 26), (70, cy - 50), (76, cy - 24)]), gold)
+    ex, ey = int(30 * S), int((cy - 14) * S)
+    for dx in range(int(4 * S)):
+        for dy in range(int(3 * S)):
+            c.set(ex + dx, ey + dy, eye)
+    c.set(ex + int(2 * S), ey + int(S), BLACK)
+    c.line(int(24 * S), int((cy - 20) * S), int(42 * S), int((cy - 16) * S), BLACK)                                         # a heavy brow
+    outline_sel(c, 0.3)
+    art.quantize(c, 44)
+    return c
+
+
+def apep_head(frame, w=150, h=140):
+    return _worm_head(frame, w, h, APEP, APEP_GOLD, hexc("#ffd23a"), hood=ramp("#9a5bd8"))
+
+
+def nidhogg_head(frame, w=150, h=120):
+    return _worm_head(frame, w, h, NID, BONE, NID_GLOW, hood=None, horns=2)
+
+
+def _seg(w, h, skin, stripe):
+    c = Canvas(w, h)
+    lit_ellipse(c, w / 2, h / 2, w / 2 - 1, h / 2 - 1, skin)
+    lit_ellipse(c, w / 2 - 2, h * 0.7, w / 2 - 7, h * 0.2, stripe)                 # a belly plate
+    for k in (-1, 1):
+        c.line(int(w / 2 + k * (w / 2 - 6)), 4, int(w / 2 + k * (w / 2 - 4)), h - 5, skin[1])
+    outline_sel(c, 0.3)
+    return c
+
+
+def _tip(w, h, skin, tipc):
+    c = Canvas(w, h)
+    lit_poly(c, [(2, 2), (w - 2, 2), (w - 5, h * 0.5), (w / 2, h - 1), (5, h * 0.5)], skin)
+    lit_poly(c, [(w / 2 - 4, h * 0.55), (w / 2 + 4, h * 0.55), (w / 2, h - 1)], tipc, flat=True)
+    outline_sel(c, 0.3)
+    return c
+
+
+def apep_seg(frame=0, w=44, h=44):
+    return _seg(w, h, APEP, APEP_GOLD)
+
+
+def apep_tail(frame=0, w=44, h=44):
+    return _tip(w, h, APEP, APEP_GOLD)
+
+
+def nidhogg_seg(frame=0, w=44, h=44):
+    return _seg(w, h, NID, NID_BRUISE)
+
+
+def nidhogg_tail(frame=0, w=44, h=44):
+    return _tip(w, h, NID, BONE)
+
+
+BODIES = {"hydra_body": hydra_body, "apep_head": apep_head, "nidhogg_head": nidhogg_head}
+BODY_SIZE = {"hydra_body": (210, 170), "apep_head": (150, 140), "nidhogg_head": (150, 120)}
+PARTS = {"hydra_head": hydra_head, "hydra_head_c": hydra_head_c, "viper_head": viper_head, "apep_seg": apep_seg, "apep_tail": apep_tail, "nidhogg_seg": nidhogg_seg, "nidhogg_tail": nidhogg_tail}
+PART_SIZE = {"hydra_head": (84, 68), "hydra_head_c": (104, 84), "viper_head": (52, 42), "apep_seg": (44, 44), "apep_tail": (44, 44), "nidhogg_seg": (44, 44), "nidhogg_tail": (44, 44)}
 NECKS = {"hydra_neck": hydra_neck, "viper_neck": viper_neck}

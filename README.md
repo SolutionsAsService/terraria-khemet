@@ -54,3 +54,5 @@ Edit the JSON, not `Khemet/`. (With the SHADW CLI: `shadw-mod content . gen`.)
 * Sprites: redrawn 2026-12-03 in Terraria's three-band style (see `GDADA-LOG.md`); the owner has not graded them.
 
 See [DESIGN.md](DESIGN.md) for where this goes next.
+
+**Multi-part bosses.** Apep is a worm: a hooded head leading a chain of 14 shootable coil segments (each wounds Apep 2% when destroyed).

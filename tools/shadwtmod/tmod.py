@@ -89,7 +89,13 @@ class Mod:
         return self.items + extra
 
     def all_parts(self):
-        return [p for n in self.npcs for p in n.get("parts", [])]
+        out = []
+        for n in self.npcs:
+            out += n.get("parts", [])
+            ch = n.get("chain")
+            if ch:
+                out += [{"id": ch["id"], "name": ch["name"]}, {"id": ch["id"] + "Tip", "name": ch["name"]}]
+        return out
 
     def bosses(self):
         return [n for n in self.npcs if n.get("boss")]
@@ -510,6 +516,7 @@ def npc_sheet(n):
 
 
 _BOSS_CACHE = {}
+BOSS_SOFT = 56                                              # colours a frame for the pass-2 bosses (0 keeps their own palettes)
 BOSS_SIZE = {"minotaur": (190, 216), "medusa": (180, 230), "zeus": (240, 270), "cerberus": (264, 184), "hydra": (250, 284),
              "khemet_forgotten": (190, 230), "khemet_anubis": (176, 250), "khemet_sun": (270, 260), "khemet_apep": (250, 280),
              "fenrir": (272, 176), "nidhogg": (270, 220), "surtr": (230, 270), "hel": (210, 270)}     # the native frame size of each redrawn boss (content/npcs.json "size" must match)
@@ -525,6 +532,8 @@ def boss_frame(kind, i, w, h):
     key = (kind, i, w, h)
     if key not in _BOSS_CACHE:
         _BOSS_CACHE[key] = (BOSS2.get(kind) or norse_reg.BOSSES.get(kind) or BOSS_FNS[kind])(i, w, h)
+        if kind in BOSS2 and kind not in boss3.BODIES and BOSS_SOFT:
+            b2h.quant(_BOSS_CACHE[key], BOSS_SOFT)               # a tighter palette: the pass-2 redraws carry ~110 colours a frame, more than Terraria's own art
     src = _BOSS_CACHE[key]
     out = ps.Canvas(src.w, src.h)
     out.px = list(src.px)
@@ -552,10 +561,16 @@ def boss_assembled(n, fr):
     w, h = n["size"]
     body = boss_frame(n["sprite"].split(":")[1], fr, w, h)
     parts = n.get("parts", [])
-    if not parts:
+    ch = n.get("chain")
+    if not parts and not ch:
         return body, (0, 0)
     cx, cy = w / 2.0, h / 2.0
     x0, y0, x1, y1 = 0.0, 0.0, float(w), float(h)
+    if ch:
+        reach = ch["count"] * ch["spacing"] * 0.85
+        x1 = max(x1, cx + reach + ch["size"][0])
+        y1 = max(y1, cy + ch["size"][1] + 40)
+        y0 = min(y0, cy - ch["size"][1] - 40)
     for p in parts:
         pw, ph = p["size"]
         sx, sy = p.get("sway", [10, 8])
@@ -586,6 +601,14 @@ def boss_assembled(n, fr):
                     if c[3]:
                         out.set(int(qx - sw / 2) + xx, int(qy - sh / 2) + yy, c)
     out.paste(body, ox, oy)
+    if ch:
+        import math as _m
+        segs = [(part_sheet({"id": ch["id"], "sprite": ch["body"], "size": ch["size"]}), part_sheet({"id": ch["id"], "sprite": ch["tail"], "size": ch["size"]}))]
+        for i in range(ch["count"]):
+            sp = segs[0][1] if i == ch["count"] - 1 else segs[0][0]
+            px = ox + cx + (i + 1) * ch["spacing"] * 0.85
+            py = oy + cy + _m.sin((i + fr * 0.8) * 0.55) * 28 + 20
+            out.paste(sp, int(px - sp.w / 2), int(py - sp.h / 2))
     for p in parts:
         sp = part_sheet(p)
         out.paste(sp, int(ox + cx + p["rest"][0] - sp.w / 2), int(oy + cy + p["rest"][1] - sp.h / 2))
@@ -656,6 +679,9 @@ def gen(m):
     for n in m.npcs:
         for p in n.get("parts", []):
             files[f"NPCs/{p['id']}.cs"] = parts_.part_cs(n, p)
+        if n.get("chain"):
+            files[f"NPCs/{n['chain']['id']}.cs"] = parts_.chain_cs(n, n["chain"], False)
+            files[f"NPCs/{n['chain']['id']}Tip.cs"] = parts_.chain_cs(n, n["chain"], True)
     for n in m.townnpcs:
         files[f"NPCs/{n['id']}.cs"] = guild.town_npc_cs(n)
     if m.guild:
@@ -726,6 +752,10 @@ def gen(m):
         npc_sheet(n).save(out / f"NPCs/{n['id']}.png")
         if n.get("boss"):
             boss_head(n["sprite"].split(":")[1]).save(out / f"NPCs/{n['id']}_Head_Boss.png")
+        ch = n.get("chain")
+        if ch:
+            for cid, key in ((ch["id"], "body"), (ch["id"] + "Tip", "tail")):
+                part_sheet({"id": cid, "sprite": ch[key], "size": ch["size"]}).save(out / f"NPCs/{cid}.png")
         for p in n.get("parts", []):
             part_sheet(p).save(out / f"NPCs/{p['id']}.png")
             if p.get("neck"):
@@ -813,7 +843,7 @@ def preview(m):
     for n in m.bosses():
         w, h = n["size"]
         for fr in (0, 2):
-            bcells.append(boss_assembled(n, fr)[0] if n.get("parts") else boss_frame(n["sprite"].split(":")[1], fr, w, h))
+            bcells.append(boss_assembled(n, fr)[0] if (n.get("parts") or n.get("chain")) else boss_frame(n["sprite"].split(":")[1], fr, w, h))
     board(bcells, 2, (70, 90, 140, 255), pv / "bosses.png", wrap=1100)
     if m.buffs:
         board([buff_sprite(b) for b in m.buffs], 4, (40, 36, 48, 255), pv / "buffs.png", wrap=1100)
