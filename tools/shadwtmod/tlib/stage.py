@@ -1,7 +1,7 @@
 """stage: a self-contained HTML scene (preview/stage.html) that puts a mod's sprites where they are used.
 
 Not a game: a canvas that draws the generated PNGs on a Terraria-like surface, cave, night and desert backdrop at 1x to 6x (nearest-neighbour, so pixels stay crisp), so a sprite is judged in context
-and at actual size instead of on a dark sheet. It shows: a mannequin wearing each armour set (head, body and legs sheets animated through the walk cycle; the arm sheet is not drawn),
+and at actual size instead of on a dark sheet. It shows: a mannequin wearing each armour set (head and legs sheets animated through the walk cycle; the body sheet's standing torso cell, held still: its arm cells are not drawn),
 every enemy and boss (animated through its frames, patrolling), the dropped items on the ground, the placeable tiles as a tiled floor, projectiles in flight, and the buff icons in a bar.
 The PNGs are embedded as base64, so the one file works offline. Controls: backdrop, zoom, pause, and click a sprite's name to centre it.
 """
@@ -52,7 +52,7 @@ function draw(){sky();cx.font='9px sans-serif';
  const walk=Math.floor(t/6)%14+6;let x=24;
  for(const s of sets){
   cx.fillStyle='#8a8a98';cx.fillRect(x+14,GROUND-34,12,22);cx.fillRect(x+14,GROUND-12,5,12);cx.fillRect(x+21,GROUND-12,5,12);cx.beginPath();cx.arc(x+20,GROUND-42,7,0,6.3);cx.fill();
-  for(const p of ['legs','body','head']){const im=imgs['eq:'+s.id+':'+p];if(im)frame(im,40,56,walk,x,GROUND-56,false);}
+  const bob=[7,8,9,14,15,16].includes(walk)?-2:0;for(const p of ['legs','body','head']){const im=imgs['eq:'+s.id+':'+p];if(!im)continue;if(p=='body')cx.drawImage(im,0,0,40,56,x,GROUND-56+bob,40,56);else frame(im,40,56,walk,x,GROUND-56,false);}
   label(s.name,x-4,GROUND+16);x+=80;}
  x+=10;
  for(const n of enemies){const im=imgs['npc:'+n.id];const sp=n.boss?0.4:0.8,span=n.boss?90:120,ph=(t*sp)%(span*2),px=x+(ph<span?ph:span*2-ph),fl=ph>=span;

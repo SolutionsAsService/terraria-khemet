@@ -1,7 +1,7 @@
 """armor: Terraria armour sets as data (content/armor.json), the tool behind `shadw-mod content <mod> armor ...`.
 
 A set is a helmet, a chestplate and leggings. From one spec the tool generates, for each piece: the inventory icon, the equip sheet tModLoader draws on the
-player (Head 40x1120, Body 40x1120, Arms 360x224, Legs 40x1120: cells of 40x56, the layout measured from the vanilla sheets in armor_layout.json), the C# ModItem
+player (Head 40x1120, Body 360x224 (torso and arm cells in one sheet, as Calamity ships it; there is no _Arms file), Legs 40x1120: cells of 40x56, the layout measured from the vanilla sheets in armor_layout.json), the C# ModItem
 ([AutoloadEquip], defense, UpdateEquip, IsArmorSet, UpdateArmorSet), the recipe, and the language entries.
 
 Designs are procedural: a head style (spangen, horned, winged, hood, wolf), a body style (mail, plate, fur, robe), a legs style (greaves, wraps, kilt), and five colours.
@@ -575,7 +575,7 @@ def lint(sets, items_ids):
 
 
 def generate(sets, out):
-    """Write textures into out/Items/<Id>.png (icons) and <Id>_Head/_Body/_Arms/_Legs.png (equip sheets). Returns {path: Canvas}."""
+    """Write textures into out/Items/<Id>.png (icons) and <Id>_Head/_Body/_Legs.png (equip sheets; _Body is the 360x224 torso-and-arms sheet). Returns {path: Canvas}."""
     files = {}
     for s in sets:
         p = palette(s.get("colors"))
@@ -583,8 +583,7 @@ def generate(sets, out):
         files[f"Items/{h['id']}.png"] = icon("head", h["style"], p, h.get("open_face", True))
         files[f"Items/{h['id']}_Head.png"] = head_sheet(h["style"], p, h.get("open_face", True))
         files[f"Items/{b['id']}.png"] = icon("body", b["style"], p)
-        files[f"Items/{b['id']}_Body.png"] = body_sheet(b["style"], p)
-        files[f"Items/{b['id']}_Arms.png"] = arms_sheet(b["style"], p)
+        files[f"Items/{b['id']}_Body.png"] = arms_sheet(b["style"], p)                # the 360x224 sheet IS the body texture (torso and arm cells); a shipping mod (Calamity) has no _Arms file
         files[f"Items/{l['id']}.png"] = icon("legs", l["style"], p)
         files[f"Items/{l['id']}_Legs.png"] = legs_sheet(l["style"], p)
     return files
@@ -604,8 +603,6 @@ def check(sets, vanilla_dir=None):
         elif name.endswith("_Legs"):
             boxes = LAYOUT["legs_box"]; slack = 1; cells = [(0, f * CH, f) for f in range(20)]; wc = CW
         elif name.endswith("_Body"):
-            boxes = [LAYOUT["torso_box"]] * 20; slack = 1; cells = [(0, f * CH, f) for f in range(20)]; wc = CW
-        elif name.endswith("_Arms"):
             boxes, cells, slack, wc = [], [], 1, CW
             for r in range(4):
                 for col in range(9):
@@ -619,7 +616,7 @@ def check(sets, vanilla_dir=None):
             if idx < len(boxes) and box is None:
                 continue
             x0, y0, x1, y1 = box
-            if (name.endswith("_Head") or name.endswith("_Body")) and idx in BOB:
+            if name.endswith("_Head") and idx in BOB:
                 y0 += LAYOUT["bob_dy"]; y1 += LAYOUT["bob_dy"]
             for y in range(CH):
                 for x in range(CW):
