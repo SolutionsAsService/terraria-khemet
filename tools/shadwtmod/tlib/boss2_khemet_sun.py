@@ -347,8 +347,8 @@ def boss_sun(frame, w=270, h=260):
             c.set(x, y, FIRE[int(clamp(0.9 - 0.7 * t - 0.12 * abs(u), 0, 0.999) * 8)])
     for s, amp_, pal in ((-1, 7.0, CRIM), (1, 4.5, LINEN)):          # sashes: a long crimson streamer left, linen right
         cells = set()
-        for y in range(170, 249):
-            tt = (y - 170) / 79.0
+        for y in range(170, 238):
+            tt = (y - 170) / 68.0
             xc = CX + s * (16 + tt * 26) + amp_ * tt * math.sin(ph + y * 0.07 + (1 if s > 0 else 2.2))
             hw = 6.5 - tt * 2.2
             if tt > 0.9:
@@ -492,7 +492,7 @@ def boss_sun(frame, w=270, h=260):
     neck = _mask([(HX - 9, HY + 12), (HX + 9, HY + 12), (HX + 12, 104 + dy), (HX - 12, 104 + dy)])
     paint(c, neck, GOLD, lambda x, y: 0.3, 0.0)
     for sd in (-1, 1):                                               # nemes lappets
-        lap = _mask([(HX + sd * 14, HY), (HX + sd * 21, HY - 2), (HX + sd * 27, HY + 24), (HX + sd * 34, HY + 38), (HX + sd * 21, HY + 40), (HX + sd * 16, HY + 24)])
+        lap = _mask([(HX + sd * 14 + (4 if sd > 0 else 0), HY), (HX + sd * 21 + (4 if sd > 0 else 0), HY - 2), (HX + sd * 27 + (4 if sd > 0 else 0), HY + 24), (HX + sd * 34 + (4 if sd > 0 else 0), HY + 38), (HX + sd * 21 + (4 if sd > 0 else 0), HY + 40), (HX + sd * 16 + (4 if sd > 0 else 0), HY + 24)])
         ev = {p for p in lap if (p[1] // 3) % 2 == 0}
         paint(c, ev, LAPIS, cyl((HX + sd * 21, HY), (HX + sd * 27, HY + 38), 8, 0.4, 0.56), 0.0, lap)
         paint(c, lap - ev, GOLD, cyl((HX + sd * 21, HY), (HX + sd * 27, HY + 38), 8, 0.4, 0.58), 0.0, lap)
@@ -535,49 +535,71 @@ def boss_sun(frame, w=270, h=260):
         c.set(x, y, GOLD[6]); c.set(x + 1, y + 1, GOLD[2])
     c.set(int(cxs), int(cys), FIRE[7])
     glow.add((int(cxs), int(cys)))
-    face = ell(HX, HY, 14, 17)
+    # the face in the Egyptian way: the head in profile (facing right), the eye drawn full-on, the shoulders and chest frontal. Soft, unisex features:
+    # a straight nose, full lips, a rounded chin, a calm brow, no beard.
+    FX = HX - 3
+    prof = [(-12, -17), (-2, -19), (8, -17), (10, -12), (9, -8), (12, -4), (18, 0), (17, 2), (11, 3), (12, 5), (11, 7), (12, 9), (11, 12), (10, 16), (6, 19), (-2, 19), (-9, 15), (-12, 7)]
+    face = _mask([(FX + px_, HY + py_) for px_, py_ in prof])
 
     def ff(x, y):
-        nx, ny = (x + .5 - HX) / 14.0, (y + .5 - HY) / 17.0
-        v = 0.6 + 0.36 * (nx * LX + ny * LY) + 0.12 * math.sqrt(max(0, 1 - nx * nx - ny * ny)) - 0.05
-        if 0.15 < ny < 0.5 and abs(nx) < 0.13:
-            v += 0.12
-        if ny > 0.55 and abs(nx) < 0.5:
-            v -= 0.05
-        if abs(nx) > 0.78 and ny > -0.1:
-            v -= 0.1
+        nx, ny = (x + .5 - FX - 1) / 13.0, (y + .5 - HY) / 18.0
+        v = 0.62 + 0.30 * (nx * LX + ny * LY) + 0.10 * math.sqrt(max(0, 1 - nx * nx * 0.8 - ny * ny * 0.7)) - 0.04
+        if ny > 0.72:
+            v -= 0.12
+        if nx < -0.7:
+            v -= 0.08
+        if -0.1 < ny < 0.45 and nx > 0.1:
+            v += 0.05
         return v
-    paint(c, face, GOLD, ff, 0.07)
-    for e in (-1, 1):                                                # glowing almond eyes under a severe brow
-        ex = HX + e * 7
-        for xx in range(-4, 5):
-            top = HY - 6 + (1 if abs(xx) > 2 else 0)
-            c.set(ex + xx, top, GOLD[0])
-            c.set(ex + xx, top - 1 if abs(xx) < 3 else top, GOLD[0])
-            c.set(ex + xx, HY - 5 + (1 if abs(xx) > 3 else 0), FIRE[6] if abs(xx) == 3 else FIRE[7] if abs(xx) < 3 else FIRE[5])
-            c.set(ex + xx, HY - 4 + (1 if abs(xx) > 3 else 0), FIRE[7] if abs(xx) < 2 else FIRE[5] if abs(xx) < 4 else FIRE[3])
-            c.set(ex + xx, HY - 3 + (1 if abs(xx) > 2 else 0), FIRE[6] if abs(xx) < 3 else FIRE[4]); c.set(ex + xx, HY - 2 + (1 if abs(xx) > 2 else 0), GOLD[0])
-            c.set(ex + xx, HY, FIRE[3] if (xx + e) % 2 == 0 else GOLD[3])    # eye glow cast on the cheek
-            by = HY - 9 + (2 if (xx * e) > 0 else 0) - (1 if abs(xx) > 2 else 0)
-            c.set(ex + xx, by, GOLD[0]); c.set(ex + xx, by - 1, GOLD[1])         # angled brow, inner ends lowered
-        c.set(ex + e * 5, HY - 5, GOLD[0]); c.set(ex + e * 6, HY - 5, GOLD[0]); c.set(ex + e * 7, HY - 6, GOLD[1])
-        glow.add((ex, HY - 4))
-    for yy in range(HY - 3, HY + 7):                                 # nose: lit bridge, shadowed side, nostrils
-        c.set(HX, yy, GOLD[6]); c.set(HX + 1, yy, GOLD[3]); c.set(HX + 2, yy, GOLD[2])
-    c.set(HX - 2, HY + 7, GOLD[1]); c.set(HX + 3, HY + 7, GOLD[1]); c.set(HX - 1, HY + 7, GOLD[0]); c.set(HX + 2, HY + 7, GOLD[0]); c.set(HX, HY + 7, GOLD[2]); c.set(HX + 1, HY + 7, GOLD[2])
-    for xx in range(-5, 6):                                          # stern mouth: upper shadow, lit lower lip, down-turned corners
-        cy_ = HY + 11 + (1 if abs(xx) > 3 else 0)
-        c.set(HX + xx, cy_, GOLD[0] if abs(xx) < 5 else GOLD[1])
-        c.set(HX + xx, cy_ + 1, GOLD[6] if abs(xx) < 3 else GOLD[4])
-        c.set(HX + xx, cy_ + 2, GOLD[2])
-    for yy in range(HY - 2, HY + 9):                                 # cheek planes
-        c.set(HX - 11, yy, GOLD[6]); c.set(HX + 11, yy, GOLD[2])
-    bd = _mask([(HX - 3, HY + 15), (HX + 3, HY + 15), (HX + 4, HY + 34), (HX + 3, HY + 38), (HX - 3, HY + 38), (HX - 4, HY + 34)])
-    paint(c, bd, LAPIS, lambda x, y: 0.56 + 0.2 * ((x - HX) * LX) / 4.0 + (0.16 if (y // 3) % 2 else -0.12), 0.0)
-    ur = _mask([(HX - 3, HY - 21), (HX + 3, HY - 21), (HX + 5, HY - 28), (HX + 4, HY - 33), (HX + 1, HY - 36), (HX - 1, HY - 36), (HX - 4, HY - 33), (HX - 5, HY - 28)])
-    paint(c, ur, GOLD, lambda x, y: 0.62 + 0.3 * ((x - HX) * LX) / 5.0, 0.0)
-    c.set(HX - 1, HY - 32, FIRE[7]); c.set(HX + 1, HY - 32, FIRE[7])
-    glow.add((HX, HY - 32))
+    paint(c, face, GOLD, ff, 0.06)
+    for (x_, y_) in face:                                            # a firm front contour so the profile reads at once
+        if (x_ + 1, y_) not in face and y_ > HY - 14:
+            c.set(x_, y_, GOLD[1])
+    ear = ell(FX - 8, HY - 1, 2.6, 4.2)
+    paint(c, ear, GOLD, lambda x, y: 0.66 + 0.2 * ((x - FX + 8) * LX) / 3.0, 0.05)
+    c.set(FX - 8, HY - 1, GOLD[1]); c.set(FX - 8, HY, GOLD[2])
+    c.set(FX - 8, HY + 4, FIRE[7]); c.set(FX - 8, HY + 5, FIRE[5]); glow.add((FX - 8, HY + 4))          # an earring of sun-gold
+    ex = FX + 3                                                      # the full-face almond eye with its long painted tail toward the ear
+    for xx in range(-4, 5):
+        top = HY - 9 + (1 if abs(xx) > 2 else 0)
+        c.set(ex + xx, top, GOLD[0])
+        c.set(ex + xx, top + 1, FIRE[6] if abs(xx) < 3 else FIRE[4])
+        c.set(ex + xx, top + 2, FIRE[7] if abs(xx) < 2 else FIRE[5])
+        c.set(ex + xx, top + 3 - (1 if abs(xx) > 3 else 0), GOLD[1])
+    for xx in range(-11, -4):
+        c.set(ex + xx, HY - 8 + (xx + 11) // 4, GOLD[0])               # the kohl tail
+    for xx in range(-4, 6):
+        c.set(ex + xx, HY - 12 - (1 if abs(xx - 1) < 3 else 0), GOLD[1])  # one calm arched brow
+    glow.add((ex, HY - 7))
+    for yy in range(HY - 9, HY - 2):                                 # the straight nose: a lit ridge, a shaded side, the nostril
+        c.set(FX + 9 + (yy - HY + 9) * 8 // 7, yy, GOLD[6])
+    c.set(FX + 15, HY, GOLD[2]); c.set(FX + 13, HY + 1, GOLD[0]); c.set(FX + 15, HY + 2, GOLD[1])
+    for xx in range(FX + 6, FX + 12):                                # full lips: warm upper and lower with a soft mouth line
+        c.set(xx, HY + 6, FIRE[4]); c.set(xx, HY + 8, FIRE[5])
+    for xx in range(FX + 5, FX + 12):
+        c.set(xx, HY + 7, GOLD[0] if xx < FX + 11 else GOLD[2])
+    c.set(FX + 5, HY + 6, GOLD[1])
+    c.set(FX + 11, HY + 9, GOLD[5]); c.set(FX + 10, HY + 12, GOLD[6])    # the chin catches the light
+    for yy in range(HY + 12, HY + 18):                               # the jaw line
+        c.set(FX - 9 + (yy - HY - 12) * 2 // 1, yy, GOLD[1])
+    # the uraeus now rises from the brow at the front of the red crown, as it does in profile
+    ur = _mask([(FX + 6, HY - 21), (FX + 12, HY - 21), (FX + 14, HY - 28), (FX + 13, HY - 33), (FX + 10, HY - 36), (FX + 8, HY - 36), (FX + 5, HY - 33), (FX + 4, HY - 28)])
+    paint(c, ur, GOLD, lambda x, y: 0.62 + 0.3 * ((x - FX - 9) * LX) / 5.0, 0.0)
+    c.set(FX + 8, HY - 32, FIRE[7]); c.set(FX + 10, HY - 32, FIRE[7])
+    glow.add((FX + 9, HY - 32))
+    # feet: two bare feet in profile beneath the kilt, gold anklets and sandal straps, so he stands on his own flame
+    for fx in (CX - 17, CX + 3):
+        foot = _mask([(fx, 233), (fx + 10, 233), (fx + 11, 238), (fx + 20, 241), (fx + 21, 246), (fx + 17, 248), (fx, 248), (fx - 1, 242)])
+        paint(c, foot, GOLD, lambda x, y: 0.62 + 0.3 * (((x - fx - 10) * LX) / 11.0 + ((y - 240) * LY) / 8.0), 0.05)
+        for xx in range(fx, fx + 11):
+            c.set(xx, 234, GOLD[6] if (xx // 2) % 2 else GOLD[3])
+        for k in range(3):
+            c.set(fx + 12 + k * 3, 244 + k // 2, GOLD[1])
+        for yy in range(238, 246):
+            c.set(fx + 6 + (yy - 238) // 2, yy, LAPIS[5])
+        c.set(fx + 21, 246, GOLD[1])
+        for xx in range(fx - 1, fx + 18):
+            c.set(xx, 248, GOLD[0])
 
     # ================================================================ drifting solar sparks (loops every 4 frames)
     for k in range(10):

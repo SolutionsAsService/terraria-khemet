@@ -2,7 +2,7 @@
 
 Kinds: grand_pyramid (a stepped desert pyramid, see pyramid.py), greek_temple (a surface temple with a colonnade, a cella and a crypt),
 labyrinth (an underground maze with a lair at its centre, a rope shaft to the surface and chests in the dead ends),
-guild_hall (a two-storey timber hall: a main hall, a registry, a loft trophy room and storage chests), ruined_shrine (a small broken stone shrine with a sunken relic chamber), world_tree (Yggdrasil: a hollow trunk with a rope and platforms, two branches, a root well, and a crown hall).
+guild_hall (a two-storey timber hall: a main hall, a registry, a loft trophy room and storage chests), ruined_shrine (a small broken stone shrine with a sunken relic chamber), sphinx (a great seated-lion statue, 70 wide, hollow, with a rear vault), obelisk_court (a tall obelisk with four small ones round a stepped court and a cache beneath), world_tree (Yggdrasil: a hollow trunk with a rope and platforms, two branches, a root well, and a crown hall).
 
 A blueprint dict has: width, height, ground_row (the row the surface sits on; 0 for an underground structure), rows (one string per row, one character per tile),
 rooms {name: (x0, y0, x1, y1)}, chests [(x, y, role)], entrance (x, y), and kind-specific extras. Characters: ' ' untouched, '.' air with the back wall, 'w' air with the
@@ -26,6 +26,10 @@ def build(spec):
         return ruined_shrine(spec)
     if kind == "world_tree":
         return world_tree(spec)
+    if kind == "sphinx":
+        return sphinx(spec)
+    if kind == "obelisk_court":
+        return obelisk_court(spec)
     raise ValueError(f"unknown structure kind {kind}")
 
 
@@ -369,3 +373,100 @@ def world_tree(spec=None):
         _put_chest(g, chests, x, A + 10, "well")
     rooms = {"hollow": (cx - 6, 30, cx + 6, A - 1), "door": (cx - 9, A - 4, cx - 7, A - 1), "crown_hall": (cx - 15, 6, cx + 15, hall_floor - 1), "well": (cx - 6, A + 4, cx + 6, A + 9)}
     return {"width": W, "height": R, "ground_row": A, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (cx - 9, A - 1), "platforms": []}
+
+
+def sphinx(spec=None):
+    """The Great Sphinx, 70 wide and about 34 tall, lying and facing east (right): a haunch and a back, two forepaws, a neck, a head with a lapis nemes (L), a gold
+    brow band (G) and a hieroglyph eye and collar (H). Hollow: a tunnel between the paws leads to a chamber under the back and a vault below it. B stone."""
+    spec = spec or {}
+    W, A, D = spec.get("width", 70), 34, 11
+    R = A + D
+    g, fill = _grid(W, R)
+    fill(0, W - 1, A, A + 2, "B")                                   # the plinth
+    fill(12, 40, A + 3, A + 9, "B")                                 # solid rock round the vault
+    fill(4, 8, A - 5, A - 1, "B")                                   # the tail end
+    fill(6, 44, A - 9, A - 1, "B")                                  # the long body
+    fill(10, 40, A - 12, A - 10, "B")                               # the hump of the back
+    fill(14, 36, A - 13, A - 13, "B")
+    fill(44, 64, A - 6, A - 1, "B")                                 # the two forepaws
+    for x in (50, 56, 62):
+        fill(x, x, A - 5, A - 2, "H")                               # the toe lines
+    fill(40, 52, A - 22, A - 10, "B")                               # the chest and neck
+    fill(46, 60, A - 31, A - 16, "B")                               # the head
+    fill(42, 46, A - 29, A - 12, "L")                               # the nemes: the back flap
+    fill(47, 59, A - 33, A - 32, "L")
+    fill(46, 60, A - 32, A - 32, "G")                               # the gold brow band
+    fill(60, 61, A - 27, A - 20, "B")                               # the face thrusts forward
+    fill(60, 60, A - 24, A - 23, "H")                               # the nostrils
+    fill(55, 57, A - 26, A - 26, "H")                               # the eye
+    fill(58, 61, A - 19, A - 19, "H")                               # the mouth line
+    fill(61, 62, A - 15, A - 10, "G")                               # the false beard
+    fill(46, 56, A - 15, A - 15, "H")                               # the collar
+    fill(12, 41, A - 8, A - 1, ".")                                 # the chamber under the back
+    fill(12, 64, A - 3, A - 1, ".")                                 # the tunnel to the front, open at the east end
+    fill(24, 26, A, A + 3, ".")                                     # a shaft down to the vault
+    fill(14, 38, A + 4, A + 7, ".")                                 # the vault
+    fill(24, 26, A + 3, A + 3, "p")
+    for x in range(14, 39, 6):
+        g[A - 7][x] = "T"
+    for x in range(16, 22):
+        g[A - 5][x] = "p"
+    fill(33, 36, A - 1, A - 1, "K")                                 # a bed of spikes before the chest
+    chests = []
+    _put_chest(g, chests, 14, A, "sphinx")
+    _put_chest(g, chests, 28, A + 8, "vault")
+    _put_chest(g, chests, 34, A + 8, "vault")
+    for x in (16, 20):
+        g[A + 5][x] = "T"
+    rooms = {"chamber": (12, A - 8, 41, A - 1), "tunnel": (42, A - 3, 64, A - 1), "vault": (14, A + 4, 38, A + 7)}
+    return {"width": W, "height": R, "ground_row": A, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (64, A - 1), "platforms": []}
+
+
+def obelisk_court(spec=None):
+    """A stepped court, 47 wide, with a great obelisk (B stone, H hieroglyph bands, G gold pyramidion) in the middle, four small obelisks at the corners, and a cache
+    chamber under the court reached by a stair shaft beside the great one. L lapis in the court's inlay."""
+    spec = spec or {}
+    W, A, D = spec.get("width", 47), 36, 15
+    R = A + D
+    cx = W // 2
+    g, fill = _grid(W, R)
+    fill(0, W - 1, A, A + 2, "B")
+    fill(2, W - 3, A - 1, A - 1, "B")                               # the first step
+    fill(5, W - 6, A - 2, A - 2, "B")                               # the second step
+    fill(8, W - 9, A - 3, A - 3, "L")                               # the court's inlay
+    floor = A - 3
+    top = A - 33
+    for y in range(top + 4, floor + 1):                             # the shaft tapers as it climbs
+        hw = 2 + (y - top) // 9
+        fill(cx - hw, cx + hw, y, y, "B")
+    fill(cx, cx, top, top, "G")                                         # the pyramidion
+    fill(cx - 1, cx + 1, top + 1, top + 3, "G")
+    for y in range(top + 8, floor, 5):
+        hw = 2 + (y - top) // 9
+        fill(cx - hw, cx + hw, y, y, "H")                           # the hieroglyph bands
+    for ox in (cx - 17, cx + 17):                                   # four small obelisks
+        for hh, dx in ((12, 0), (12, 4)):
+            x = ox + dx - 2
+            fill(x, x + 1, floor - hh, floor - 1, "B")
+            fill(x, x + 1, floor - hh - 1, floor - hh - 1, "G")
+            fill(x, x + 1, floor - 6, floor - 6, "H")
+    for x in (cx - 7, cx + 7):
+        g[floor - 1][x] = "T"
+    # the cache below: a stair shaft at the foot of the great obelisk's east side and a chamber
+    fill(cx + 4, cx + 6, floor, A + 6, ".")
+    fill(cx + 4, cx + 6, floor, floor, "p")
+    for y in (A + 3,):
+        fill(cx + 4, cx + 6, y, y, "p")
+    for y in range(A + 3, A + 15):
+        for x in range(cx - 14, cx + 15):
+            if g[y][x] == " ":
+                g[y][x] = "B"
+    fill(cx - 12, cx + 12, A + 7, A + 12, ".")
+    fill(cx - 13, cx + 13, A + 13, A + 13, "B")
+    for x in (cx - 10, cx, cx + 10):
+        g[A + 9][x] = "T"
+    chests = []
+    for x, role in ((cx - 10, "cache"), (cx - 2, "cache"), (cx + 7, "cache_deep")):
+        _put_chest(g, chests, x, A + 13, role)
+    rooms = {"court": (8, A - 3 - 12, W - 9, floor - 1), "stair": (cx + 4, floor, cx + 6, A + 6), "cache": (cx - 12, A + 7, cx + 12, A + 12)}
+    return {"width": W, "height": R, "ground_row": A, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (0, floor - 1), "platforms": []}

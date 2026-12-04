@@ -16,12 +16,12 @@
   },
   {
     "label": "structures",
-    "value": 1,
+    "value": 4,
     "how": "count of content/structures.json"
   },
   {
     "label": "chests",
-    "value": 9,
+    "value": 19,
     "how": "sum of len(structs.build(st)['chests'])"
   },
   {
