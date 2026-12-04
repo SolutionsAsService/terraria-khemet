@@ -374,6 +374,9 @@ def tail(b, base, frame, bob):
 
 
 # ------------------------------------------------------------------ scene
+NO_PARTS = False
+
+
 def boss_fenrir(frame, w=W_, h=H_):
     b = Buf(W_, H_)
     p = frame * math.pi / 2
@@ -425,11 +428,14 @@ def boss_fenrir(frame, w=W_, h=H_):
     ax, ay = -0.33, 0.94
     cuff(b, (c[0], c[1] + 1), ax, ay, 15, 3.4)
     sw = math.sin(p)
-    gleipnir(b, (c[0] + 5, c[1] + 16), (c[0] - 4 + sw * 10, c[1] + 28), (c[0] - 18 + sw * 12, GY - 9 + abs(sw) * 3))
-    gleipnir(b, (c[0] - 5, c[1] - 14), (c[0] - 20 + sw * 6, c[1] - 24), (c[0] - 34 + sw * 9, c[1] - 10 + math.cos(p) * 5))
+    if not NO_PARTS:
+        gleipnir(b, (c[0] + 5, c[1] + 16), (c[0] - 4 + sw * 10, c[1] + 28), (c[0] - 18 + sw * 12, GY - 9 + abs(sw) * 3))
+    if not NO_PARTS:
+        gleipnir(b, (c[0] - 5, c[1] - 14), (c[0] - 20 + sw * 6, c[1] - 24), (c[0] - 34 + sw * 9, c[1] - 10 + math.cos(p) * 5))
     fm = (wri[0] * 0.55 + fNF[0] * 0.45 - 1, wri[1] * 0.55 + (fNF[1] - 5) * 0.45)
     cuff(b, fm, 1.0, 0.0, 6.5, 2.6)
-    gleipnir(b, (fm[0] - 6, fm[1] + 2), (fm[0] - 40 + math.cos(p) * 8, GY - 20), (fm[0] - 76 + math.sin(p) * 10, GY - 3))
+    if not NO_PARTS:
+        gleipnir(b, (fm[0] - 6, fm[1] + 2), (fm[0] - 40 + math.cos(p) * 8, GY - 20), (fm[0] - 76 + math.sin(p) * 10, GY - 3))
 
     # ---- runes: shoulder, flank, haunch and foreleg, glowing
     G = [[[(0, 0), (0, 9), (4, 4), (0, 4)], [(10, 0), (10, 9), (14, 9)], [(22, 1), (28, 8), (22, 8), (28, 1)]],

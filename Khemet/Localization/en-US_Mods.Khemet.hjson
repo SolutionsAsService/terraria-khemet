@@ -246,6 +246,10 @@ Mods: {
 			SandJackal.DisplayName: Sand Jackal
 			TombWraith.DisplayName: Tomb Wraith
 			Apep.DisplayName: Apep, the Devourer
+			PharaohHandLeft.DisplayName: Soul Hand
+			PharaohHandRight.DisplayName: Soul Hand
+			PharaohHandLow.DisplayName: Soul Hand
+			PharaohHandLowRight.DisplayName: Soul Hand
 			ApepCoil.DisplayName: Apep's Coil
 			ApepCoilTip.DisplayName: Apep's Coil
 		}
@@ -479,6 +483,10 @@ NPCs: {
 	ForgottenPharaoh.DisplayName: Forgotten Pharaoh
 	KhemetCobra.DisplayName: Khemet Cobra
 	MummyPriest.DisplayName: Mummy Priest
+	PharaohHandLeft.DisplayName: Pharaoh Hand Left
+	PharaohHandLow.DisplayName: Pharaoh Hand Low
+	PharaohHandLowRight.DisplayName: Pharaoh Hand Low Right
+	PharaohHandRight.DisplayName: Pharaoh Hand Right
 	SandJackal.DisplayName: Sand Jackal
 	ScarabSwarm.DisplayName: Scarab Swarm
 	SunPharaoh.DisplayName: Sun Pharaoh

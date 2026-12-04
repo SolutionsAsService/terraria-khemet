@@ -83,7 +83,7 @@
   "id": "ForgottenPharaoh",
   "name": "The Forgotten Pharaoh",
   "boss": true,
-  "sprite": "boss:khemet_forgotten",
+  "sprite": "boss:forgotten_body",
   "size": [
    190,
    230
@@ -145,7 +145,153 @@
     "max": 12
    }
   ],
-  "music_track": "khemet_tomb"
+  "music_track": "khemet_tomb",
+  "parts": [
+   {
+    "id": "PharaohHandLeft",
+    "name": "Soul Hand",
+    "sprite": "part:soul_hand",
+    "size": [
+     44,
+     44
+    ],
+    "life": 500,
+    "damage": 30,
+    "defense": 8,
+    "anchor": [
+     -42,
+     -45
+    ],
+    "rest": [
+     -125,
+     -40
+    ],
+    "sway": [
+     14,
+     12
+    ],
+    "speed": 0.05,
+    "phase": 0.0,
+    "neck": "neck:bandage",
+    "neck_step": 9,
+    "wound": 0.05,
+    "shoot": {
+     "projectile": "ForgottenBolt",
+     "speed": 8,
+     "damage": 22,
+     "interval": 150,
+     "offset": 0
+    }
+   },
+   {
+    "id": "PharaohHandRight",
+    "name": "Soul Hand",
+    "sprite": "part:soul_hand",
+    "size": [
+     44,
+     44
+    ],
+    "life": 500,
+    "damage": 30,
+    "defense": 8,
+    "anchor": [
+     42,
+     -45
+    ],
+    "rest": [
+     125,
+     -40
+    ],
+    "sway": [
+     14,
+     12
+    ],
+    "speed": 0.05,
+    "phase": 2.0,
+    "neck": "neck:bandage",
+    "neck_step": 9,
+    "wound": 0.05,
+    "shoot": {
+     "projectile": "ForgottenBolt",
+     "speed": 8,
+     "damage": 22,
+     "interval": 150,
+     "offset": 50
+    }
+   },
+   {
+    "id": "PharaohHandLow",
+    "name": "Soul Hand",
+    "sprite": "part:soul_hand",
+    "size": [
+     44,
+     44
+    ],
+    "life": 500,
+    "damage": 30,
+    "defense": 8,
+    "anchor": [
+     -20,
+     55
+    ],
+    "rest": [
+     -90,
+     100
+    ],
+    "sway": [
+     14,
+     12
+    ],
+    "speed": 0.05,
+    "phase": 4.0,
+    "neck": "neck:bandage",
+    "neck_step": 9,
+    "wound": 0.05,
+    "shoot": {
+     "projectile": "ForgottenBolt",
+     "speed": 8,
+     "damage": 22,
+     "interval": 170,
+     "offset": 100
+    }
+   },
+   {
+    "id": "PharaohHandLowRight",
+    "name": "Soul Hand",
+    "sprite": "part:soul_hand",
+    "size": [
+     44,
+     44
+    ],
+    "life": 500,
+    "damage": 30,
+    "defense": 8,
+    "anchor": [
+     20,
+     55
+    ],
+    "rest": [
+     90,
+     100
+    ],
+    "sway": [
+     14,
+     12
+    ],
+    "speed": 0.05,
+    "phase": 1.0,
+    "neck": "neck:bandage",
+    "neck_step": 9,
+    "wound": 0.05,
+    "shoot": {
+     "projectile": "ForgottenBolt",
+     "speed": 8,
+     "damage": 22,
+     "interval": 170,
+     "offset": 25
+    }
+   }
+  ]
  },
  {
   "id": "Anubis",

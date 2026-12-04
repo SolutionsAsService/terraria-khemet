@@ -310,6 +310,9 @@ def _leg(L, cx, sgn, p, seed):
     fill(L, cells, 0.2, mat, 7)
 
 
+NO_PARTS = False
+
+
 def _build(frame, w, h):
     cx = w // 2
     p = frame * math.pi / 2.0
@@ -341,12 +344,13 @@ def _build(frame, w, h):
     fill(L, cape, -4.0, m_cape, 10)
 
     # --- torn bandage streamers on the wind, behind the body, out of phase
-    strip(L, cx - 20, 58, -2.95, 78, 3.8, p, -3.0, 1, 0.30, 0.10, 0.2, 0.31, -1.3)
-    strip(L, cx + 20, 56, -0.2, 84, 3.6, p + 1.6, -3.0, 2, 0.28, 0.12, 0.2, 0.27, 1.4)
-    strip(L, cx - 34, 128, 2.7, 72, 3.8, p + 0.8, -3.1, 3, 0.4, 0.09, 0.2, 0.33, -0.5)
-    strip(L, cx + 36, 128, 0.5, 72, 3.8, p + 2.4, -3.1, 4, 0.34, 0.1, 0.2, 0.26, 0.9)
-    strip(L, cx - 12, 154, 2.0, 56, 2.6, p + 3.1, -3.2, 5, 0.3, 0.12, 0.2, 0.3, 0.7)
-    strip(L, cx + 14, 152, 1.1, 58, 2.6, p + 1.2, -3.2, 6, 0.3, 0.1, 0.2, 0.28, 0.6)
+    if not NO_PARTS:                                           # the multi-part version draws these as separate sprites
+        strip(L, cx - 20, 58, -2.95, 78, 3.8, p, -3.0, 1, 0.30, 0.10, 0.2, 0.31, -1.3)
+        strip(L, cx + 20, 56, -0.2, 84, 3.6, p + 1.6, -3.0, 2, 0.28, 0.12, 0.2, 0.27, 1.4)
+        strip(L, cx - 34, 128, 2.7, 72, 3.8, p + 0.8, -3.1, 3, 0.4, 0.09, 0.2, 0.33, -0.5)
+        strip(L, cx + 36, 128, 0.5, 72, 3.8, p + 2.4, -3.1, 4, 0.34, 0.1, 0.2, 0.26, 0.9)
+        strip(L, cx - 12, 154, 2.0, 56, 2.6, p + 3.1, -3.2, 5, 0.3, 0.12, 0.2, 0.3, 0.7)
+        strip(L, cx + 14, 152, 1.1, 58, 2.6, p + 1.2, -3.2, 6, 0.3, 0.1, 0.2, 0.28, 0.6)
 
     # --- ghostly lower body: two bandaged legs crumbling into sand, trailing wrapping strips
     _leg(L, cx, -1, p, 1)

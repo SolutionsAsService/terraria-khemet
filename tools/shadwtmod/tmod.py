@@ -532,7 +532,7 @@ def boss_frame(kind, i, w, h):
     key = (kind, i, w, h)
     if key not in _BOSS_CACHE:
         _BOSS_CACHE[key] = (BOSS2.get(kind) or norse_reg.BOSSES.get(kind) or BOSS_FNS[kind])(i, w, h)
-        if kind in BOSS2 and kind not in boss3.BODIES and BOSS_SOFT:
+        if kind in BOSS2 and (kind not in boss3.BODIES or kind in boss3.SOFT_BODIES) and BOSS_SOFT:
             b2h.quant(_BOSS_CACHE[key], BOSS_SOFT)               # a tighter palette: the pass-2 redraws carry ~110 colours a frame, more than Terraria's own art
     src = _BOSS_CACHE[key]
     out = ps.Canvas(src.w, src.h)

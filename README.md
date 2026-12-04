@@ -55,4 +55,4 @@ Edit the JSON, not `Khemet/`. (With the SHADW CLI: `shadw-mod content . gen`.)
 
 See [DESIGN.md](DESIGN.md) for where this goes next.
 
-**Multi-part bosses.** Apep is a worm: a hooded head leading a chain of 14 shootable coil segments (each wounds Apep 2% when destroyed).
+**Multi-part bosses.** Apep is a worm: a hooded head leading a chain of 14 shootable coil segments (each wounds Apep 2% when destroyed). The Forgotten Pharaoh's bandage streamers are four shootable soul-hands on bandage necks.

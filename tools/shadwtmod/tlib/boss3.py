@@ -200,8 +200,77 @@ def nidhogg_tail(frame=0, w=44, h=44):
     return _tip(w, h, NID, BONE)
 
 
-BODIES = {"hydra_body": hydra_body, "apep_head": apep_head, "nidhogg_head": nidhogg_head}
-BODY_SIZE = {"hydra_body": (210, 170), "apep_head": (150, 140), "nidhogg_head": (150, 120)}
-PARTS = {"hydra_head": hydra_head, "hydra_head_c": hydra_head_c, "viper_head": viper_head, "apep_seg": apep_seg, "apep_tail": apep_tail, "nidhogg_seg": nidhogg_seg, "nidhogg_tail": nidhogg_tail}
-PART_SIZE = {"hydra_head": (84, 68), "hydra_head_c": (104, 84), "viper_head": (52, 42), "apep_seg": (44, 44), "apep_tail": (44, 44), "nidhogg_seg": (44, 44), "nidhogg_tail": (44, 44)}
-NECKS = {"hydra_neck": hydra_neck, "viper_neck": viper_neck}
+# ------------------------------------------------------------------------------------------------ the Forgotten Pharaoh's soul-hands and Fenrir's chains
+WRAP = ramp("#d9cfa8")
+WRAP_STAIN = ramp("#9a7a4a")
+IRON = ramp("#8a929c")
+TEAL = hexc("#5fe8d8")
+
+
+def forgotten_body(frame, w=190, h=230):
+    """The pass-2 Forgotten Pharaoh without his streamers (they are separate shootable parts now)."""
+    from . import boss2_khemet_forgotten as m
+    m.NO_PARTS = True
+    try:
+        return m.boss_forgotten(frame, w, h)
+    finally:
+        m.NO_PARTS = False
+
+
+def fenrir_body(frame, w=272, h=176):
+    """The pass-2 Fenrir with his collar and cuffs but without the snapped chains (separate parts now)."""
+    from . import boss2_asgard_fenrir as m
+    m.NO_PARTS = True
+    try:
+        return m.boss_fenrir(frame, w, h)
+    finally:
+        m.NO_PARTS = False
+
+
+def soul_hand(frame=0, w=44, h=44):
+    """A spectral bandaged hand reaching left: a wrapped palm, four bony fingers, a teal soul-ember in the palm."""
+    c = Canvas(w, h)
+    lit_ellipse(c, 28, 22, 12, 11, WRAP)
+    for i, y in enumerate((9, 16, 23, 30)):
+        lit_line(c, (22, y), (4 + (i % 2) * 3, y + (i - 1.5) * 2), 3.0, 1.6, BONE)
+    lit_poly(c, [(36, 14), (44, 18), (44, 28), (36, 32)], WRAP_STAIN)
+    for k in range(3):
+        c.line(20 + k * 5, 14, 22 + k * 5, 32, WRAP[1])
+    c.set(26, 22, TEAL); c.set(27, 22, TEAL); c.set(26, 23, TEAL); c.set(27, 21, hexc("#d6fff8"))
+    outline_sel(c, 0.3)
+    return c
+
+
+def bandage_link(w=16, h=12):
+    c = Canvas(w, h)
+    lit_ellipse(c, w / 2, h / 2, w / 2 - 1, h / 2 - 1, WRAP)
+    c.line(2, h // 2, w - 3, h // 2 + 1, WRAP_STAIN[2])
+    outline_sel(c, 0.3)
+    return c
+
+
+def shackle(frame=0, w=30, h=30):
+    """Gleipnir's snapped end: an iron cuff with a half-open link and a frost-blue glint."""
+    c = Canvas(w, h)
+    lit_ellipse(c, w / 2, h / 2, 12, 12, IRON)
+    lit_ellipse(c, w / 2, h / 2, 6, 6, [(0, 0, 0, 0)] * 5)
+    lit_poly(c, [(w / 2 - 4, 1), (w / 2 + 4, 1), (w / 2 + 3, 7), (w / 2 - 3, 7)], IRON)
+    c.set(8, 8, hexc("#bfe8ff")); c.set(9, 8, hexc("#bfe8ff"))
+    outline_sel(c, 0.3)
+    return c
+
+
+def chain_link(w=16, h=10):
+    c = Canvas(w, h)
+    lit_ellipse(c, w / 2, h / 2, w / 2 - 1, h / 2 - 1, IRON)
+    lit_ellipse(c, w / 2, h / 2, w / 2 - 5, h / 2 - 3, [(0, 0, 0, 0)] * 5)
+    outline_sel(c, 0.3)
+    return c
+
+
+BODIES = {"hydra_body": hydra_body, "apep_head": apep_head, "nidhogg_head": nidhogg_head, "forgotten_body": forgotten_body, "fenrir_body": fenrir_body}
+SOFT_BODIES = {"forgotten_body", "fenrir_body"}     # pass-2 art in a body-only form: they take the same palette softening as the pass-2 bosses
+BODY_SIZE = {"hydra_body": (210, 170), "apep_head": (150, 140), "nidhogg_head": (150, 120), "forgotten_body": (190, 230), "fenrir_body": (272, 176)}
+PARTS = {"hydra_head": hydra_head, "hydra_head_c": hydra_head_c, "viper_head": viper_head, "apep_seg": apep_seg, "apep_tail": apep_tail, "nidhogg_seg": nidhogg_seg, "nidhogg_tail": nidhogg_tail, "soul_hand": soul_hand, "shackle": shackle}
+PART_SIZE = {"hydra_head": (84, 68), "hydra_head_c": (104, 84), "viper_head": (52, 42), "apep_seg": (44, 44), "apep_tail": (44, 44), "nidhogg_seg": (44, 44), "nidhogg_tail": (44, 44), "soul_hand": (44, 44), "shackle": (30, 30)}
+NECKS = {"hydra_neck": hydra_neck, "viper_neck": viper_neck, "bandage": bandage_link, "chain": chain_link}
