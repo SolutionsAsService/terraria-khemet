@@ -3,5 +3,12 @@
   "display": "Khemet",
   "author": "SolutionsAsService",
   "version": "0.2.0",
-  "description": "Ancient Egypt for Terraria: the Grand Pyramid of Khemet in the desert, four bosses (the Forgotten Pharaoh, Anubis the Judge, Apep, the Sun Pharaoh), two armour sets, a tomb bestiary, relics and golden stone."
+  "description": "Ancient Egypt for Terraria: the Grand Pyramid of Khemet in the desert, four bosses (the Forgotten Pharaoh, Anubis the Judge, Apep, the Sun Pharaoh), two armour sets, a tomb bestiary, relics and golden stone.",
+  "desert": {
+    "extra": 170,
+    "depth": 100,
+    "mesas": 5,
+    "oases": 3,
+    "fossils": 60
+  }
 }

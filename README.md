@@ -56,3 +56,7 @@ Edit the JSON, not `Khemet/`. (With the SHADW CLI: `shadw-mod content . gen`.)
 See [DESIGN.md](DESIGN.md) for where this goes next.
 
 **Multi-part bosses.** Apep is a worm: a hooded head leading a chain of 14 shootable coil segments (each wounds Apep 2% when destroyed). The Forgotten Pharaoh's bandage streamers are four shootable soul-hands on bandage necks.
+
+## World generation
+
+Khemet widens the desert (`content/mod.json` `desert`): the sandy stretch grows by up to 170 tiles on each side where forest ground allows, the whole desert is filled with sand, hardened sand and sandstone to 100 tiles deep, with dunes, mesas, oases and fossil veins. Built and generated in a real tModLoader server (one seed: 525 to 782 tiles wide on a small world); not walked in a client, and oases and dune shapes are unjudged.

@@ -57,6 +57,7 @@ namespace Terraria
     {
         public bool HasTile;
         public int LiquidAmount;
+        public int LiquidType;
         public ushort TileType;
         public ushort WallType;
         public void ClearEverything() { }
@@ -162,6 +163,8 @@ namespace Terraria
     public static class WorldGen
     {
         public static UnifiedRandom genRand = new UnifiedRandom();
+        public static void SquareTileFrame(int i, int j, bool resetFrame = true) { }
+        public static void TileRunner(double x, double y, double strength, int steps, int type, bool addTile = false, double speedX = 0, double speedY = 0, bool noYChange = false, bool overRide = true, int ignoreTileType = -1) { }
         public static bool PlaceTile(int i, int j, int type, bool mute = false, bool forced = false, int plr = -1, int style = 0) => true;
         public static int PlaceChest(int x, int y, ushort type = 21, bool notNearOtherChests = false, int style = 0) => 0;
     }
