@@ -2,7 +2,7 @@
 
 Kinds: grand_pyramid (a stepped desert pyramid, see pyramid.py), greek_temple (a surface temple with a colonnade, a cella and a crypt),
 labyrinth (an underground maze with a lair at its centre, a rope shaft to the surface and chests in the dead ends),
-guild_hall (a two-storey timber hall: a main hall, a registry, a loft trophy room and storage chests), ruined_shrine (a small broken stone shrine with a sunken relic chamber), colossus (a 60-tall standing statue, hollow, climbed by rope to a crown chamber), longship (a stranded Viking ship with a mast, sail and a hold), sphinx (a great seated-lion statue, 70 wide, hollow, with a rear vault), obelisk_court (a tall obelisk with four small ones round a stepped court and a cache beneath), world_tree (Yggdrasil: a hollow trunk with a rope and platforms, two branches, a root well, and a crown hall).
+guild_hall (a two-storey timber hall: a main hall, a registry, a loft trophy room and storage chests), ruined_shrine (a small broken stone shrine with a sunken relic chamber), watchtower (a 21-wide, 48-tall tower with floors, a rope and a roofed lookout), gate (a monumental gateway of two tapering towers joined by a lintel, with a vault chamber in each), ziggurat (a five-tier stepped mound with a sanctum inside and a temple on top), colossus (a 60-tall standing statue, hollow, climbed by rope to a crown chamber), longship (a stranded Viking ship with a mast, sail and a hold), sphinx (a great seated-lion statue, 70 wide, hollow, with a rear vault), obelisk_court (a tall obelisk with four small ones round a stepped court and a cache beneath), world_tree (Yggdrasil: a hollow trunk with a rope and platforms, two branches, a root well, and a crown hall).
 
 A blueprint dict has: width, height, ground_row (the row the surface sits on; 0 for an underground structure), rows (one string per row, one character per tile),
 rooms {name: (x0, y0, x1, y1)}, chests [(x, y, role)], entrance (x, y), and kind-specific extras. Characters: ' ' untouched, '.' air with the back wall, 'w' air with the
@@ -26,6 +26,12 @@ def build(spec):
         return ruined_shrine(spec)
     if kind == "world_tree":
         return world_tree(spec)
+    if kind == "watchtower":
+        return watchtower(spec)
+    if kind == "gate":
+        return gate(spec)
+    if kind == "ziggurat":
+        return ziggurat(spec)
     if kind == "colossus":
         return colossus(spec)
     if kind == "longship":
@@ -568,3 +574,109 @@ def longship(spec=None):
     _put_chest(g, chests, 33, A - 1, "hold")
     rooms = {"hold": (12, A - 6, 48, A - 2), "deck": (3, A - 8, 57, A - 7)}
     return {"width": W, "height": R, "ground_row": A, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (8, A - 8), "platforms": []}
+
+
+def watchtower(spec=None):
+    """A watchtower, 21 wide and 48 tall: a plinth, a door, a hollow shaft with a rope and a platform every eight rows, bands of H on the walls, a parapet with merlons,
+    a roofed lookout (pillars B, roof L) and a chest on the lookout floor (role top) and one at the foot (role base)."""
+    spec = spec or {}
+    W, A, D = spec.get("width", 21), 48, 4
+    R = A + D
+    cx = W // 2
+    g, fill = _grid(W, R)
+    fill(0, W - 1, A, A + 1, "B")
+    fill(4, 16, A - 34, A - 1, "B")                                  # the shaft's walls
+    fill(6, 14, A - 33, A - 1, ".")                                  # the hollow
+    fill(4, 5, A - 3, A - 1, ".")                                    # the door in the west wall
+    for y in (A - 12, A - 24):
+        for x in (4, 5, 15, 16):
+            g[y][x] = "H"
+    for y in range(A - 8, A - 33, -8):
+        fill(9, 14, y, y, "p")                                       # a platform every eight rows, open beside the rope
+    fill(2, 18, A - 35, A - 35, "B")                                 # the gallery floor
+    for x0 in (2, 17):
+        fill(x0, x0 + 1, A - 37, A - 36, "B")                        # merlons at each end of the gallery
+    fill(4, 16, A - 40, A - 36, ".")                                 # the lookout room
+    for x in (4, 16):
+        fill(x, x, A - 41, A - 36, "B")                              # its two pillars
+    fill(3, 17, A - 41, A - 41, "L")                                 # the roof, stepping in
+    fill(5, 15, A - 42, A - 42, "L"); fill(7, 13, A - 43, A - 43, "L"); fill(9, 11, A - 44, A - 44, "L"); fill(10, 10, A - 45, A - 45, "L")
+    for y in range(A - 40, A):
+        g[y][7] = "R"                                                # the rope from the door hall up through the hatch to the lookout
+    for x in (6, 14):
+        g[A - 39][x] = "T"
+    for y in (A - 4, A - 16, A - 28):
+        g[y][9] = "T"
+    chests = []
+    _put_chest(g, chests, 11, A, "base")
+    _put_chest(g, chests, 10, A - 35, "top")
+    rooms = {"ground": (6, A - 8, 14, A - 1), "shaft": (6, A - 33, 14, A - 9), "lookout": (5, A - 41, 15, A - 37)}
+    return {"width": W, "height": R, "ground_row": A, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (4, A - 1), "platforms": []}
+
+
+def gate(spec=None):
+    """A monumental gate, 45 wide and 26 tall: two battered towers (B) joined by a lintel carrying a frieze (H) and a sun disc (G), a clear passage between them and a
+    vault chamber in each tower reached by a low door from the passage (role gate), with a rope to a landing."""
+    spec = spec or {}
+    W, A, D = spec.get("width", 45), 26, 4
+    R = A + D
+    g, fill = _grid(W, R)
+    fill(0, W - 1, A, A + 1, "B")
+    for k in range(22):
+        inset = k // 8
+        fill(2 + inset, 14 - inset, A - 1 - k, A - 1 - k, "B")
+        fill(30 + inset, 42 - inset, A - 1 - k, A - 1 - k, "B")
+    fill(14, 30, A - 22, A - 19, "B")                                # the lintel
+    fill(15, 29, A - 21, A - 21, "H")                                # the frieze
+    fill(21, 23, A - 24, A - 23, "G"); fill(22, 22, A - 25, A - 25, "G")   # the sun disc over the door
+    fill(15, 29, A - 18, A - 1, ".")                                 # the passage, walled behind
+    fill(5, 11, A - 17, A - 2, ".")                                  # the west chamber
+    fill(33, 39, A - 17, A - 2, ".")                                 # the east chamber
+    fill(12, 14, A - 4, A - 2, ".")                                  # the doors from the passage
+    fill(30, 32, A - 4, A - 2, ".")
+    for x in (9, 35):
+        for y in range(A - 16, A - 1):
+            g[y][x] = "R"
+    for x in (6, 10, 34, 38):
+        g[A - 12][x] = "T"
+    for x in (17, 27):
+        g[A - 12][x] = "T"
+    chests = []
+    _put_chest(g, chests, 6, A - 1, "gate")
+    _put_chest(g, chests, 37, A - 1, "gate")
+    g[A - 1][5] = "B"
+    rooms = {"passage": (15, A - 18, 29, A - 1), "west": (5, A - 17, 11, A - 2), "east": (33, A - 17, 39, A - 2)}
+    return {"width": W, "height": R, "ground_row": A, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (0, A - 1), "platforms": []}
+
+
+def ziggurat(spec=None):
+    """A stepped mound, 61 wide and about 42 tall: five terraces (B) with a band of H on each, a temple on the top (roof G), a sanctum inside the base reached by a door in
+    the west face, and a rope shaft up the middle to the temple. Chests in the sanctum (role sanctum) and in the temple (role apex)."""
+    spec = spec or {}
+    W, A, D = spec.get("width", 61), 42, 4
+    R = A + D
+    cx = W // 2
+    g, fill = _grid(W, R)
+    fill(0, W - 1, A, A + 1, "B")
+    for k in range(5):
+        hw = cx - 6 * k
+        fill(cx - hw, cx + hw, A - 6 * (k + 1), A - 6 * k - 1, "B")
+        fill(cx - hw, cx + hw, A - 6 * (k + 1), A - 6 * (k + 1), "H")
+    fill(cx - 5, cx + 5, A - 37, A - 31, "B")                        # the temple
+    for k, hw in enumerate((6, 4, 2)):
+        fill(cx - hw, cx + hw, A - 38 - k, A - 38 - k, "G")          # its stepped roof
+    fill(cx - 3, cx + 3, A - 36, A - 32, ".")                        # the temple room
+    fill(cx - 15, cx + 15, A - 8, A - 1, ".")                        # the sanctum
+    fill(0, cx - 15, A - 4, A - 1, ".")                              # the door hall from the west face
+    fill(cx - 1, cx + 1, A - 31, A - 9, ".")                         # the shaft up to the temple
+    for y in range(A - 36, A - 8):
+        g[y][cx] = "R"
+    for x in (cx - 12, cx - 6, cx + 6, cx + 12):
+        g[A - 6][x] = "T"
+    g[A - 34][cx - 2] = "T"; g[A - 34][cx + 2] = "T"
+    chests = []
+    _put_chest(g, chests, cx - 13, A, "sanctum")
+    _put_chest(g, chests, cx + 11, A, "sanctum")
+    _put_chest(g, chests, cx - 3, A - 31, "apex")
+    rooms = {"door_hall": (0, A - 4, cx - 15, A - 1), "sanctum": (cx - 15, A - 8, cx + 15, A - 1), "temple": (cx - 3, A - 36, cx + 3, A - 32)}
+    return {"width": W, "height": R, "ground_row": A, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (0, A - 1), "platforms": []}

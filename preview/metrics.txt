@@ -26,14 +26,15 @@
   ApepBag                30x32  area   544  fill  70%  gaps    0  colours  11  nearest ForgottenPharaohBag      0 NEAR-TWIN
   NileWater              22x30  area   356  fill  68%  gaps    0  colours  11  nearest SunwaterPotion           0 NEAR-TWIN
   near twins: 21 of 26
-== tiles (6 sprites)
+== tiles (7 sprites)
   PharaohBrick           16x16  area   256  fill 100%  gaps    0  colours   4  nearest GoldenSandstone          0 NEAR-TWIN
   GoldenSandstone        16x16  area   256  fill 100%  gaps    0  colours   4  nearest PharaohBrick             0 NEAR-TWIN
   HieroglyphBrick        16x16  area   256  fill 100%  gaps    0  colours   5  nearest PharaohBrick             0 NEAR-TWIN
   LapisInlay             16x16  area   256  fill 100%  gaps    0  colours   6  nearest PharaohBrick             0 NEAR-TWIN
-  SphinxLimestone        16x16  area   256  fill 100%  gaps    0  colours   5  nearest PharaohBrick             0 NEAR-TWIN
-  RoseGranite            16x16  area   256  fill 100%  gaps    0  colours   5  nearest PharaohBrick             0 NEAR-TWIN
-  near twins: 6 of 6
+  SphinxLimestone        16x16  area   256  fill 100%  gaps    0  colours   8  nearest PharaohBrick             0 NEAR-TWIN
+  RoseGranite            16x16  area   256  fill 100%  gaps    0  colours   9  nearest PharaohBrick             0 NEAR-TWIN
+  MudBrick               16x16  area   256  fill 100%  gaps    0  colours   6  nearest PharaohBrick             0 NEAR-TWIN
+  near twins: 7 of 7
 == enemies (6 sprites)
   KhemetCobra            34x48  area   905  fill  64%  gaps    0  colours   8  nearest TombWraith             368 
   TombGuardian           40x56  area  1613  fill  72%  gaps   19  colours  14  nearest MummyPriest            440 

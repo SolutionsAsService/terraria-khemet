@@ -93,7 +93,7 @@
   "id": "SphinxLimestone",
   "name": "Sphinx Limestone",
   "tooltip": "Pale limestone, cut for great statues.",
-  "pattern": "brick",
+  "pattern": "n:auto",
   "palette": "linen",
   "map_color": "#e2d6b0",
   "dust": "Sand",
@@ -117,7 +117,7 @@
   "id": "RoseGranite",
   "name": "Rose Granite",
   "tooltip": "Red granite from the quarries of Aswan, for obelisks.",
-  "pattern": "brick",
+  "pattern": "n:auto",
   "palette": "blood",
   "map_color": "#b4565a",
   "dust": "Stone",
@@ -131,6 +131,30 @@
     [
      "vanilla:ClayBlock",
      1
+    ]
+   ],
+   "station": "vanilla:WorkBenches",
+   "count": 4
+  }
+ },
+ {
+  "id": "MudBrick",
+  "name": "Mud Brick",
+  "tooltip": "Sun-dried Nile brick, for towers and houses.",
+  "pattern": "n:auto",
+  "palette": "wood",
+  "map_color": "#8a6a46",
+  "dust": "Dirt",
+  "resist": 1,
+  "recipe": {
+   "ingredients": [
+    [
+     "vanilla:DirtBlock",
+     2
+    ],
+    [
+     "vanilla:SandBlock",
+     2
     ]
    ],
    "station": "vanilla:WorkBenches",

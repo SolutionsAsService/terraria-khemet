@@ -243,6 +243,11 @@ Mods: {
 				DisplayName: Rose Granite
 				Tooltip: ""
 			}
+
+			MudBrick: {
+				DisplayName: Mud Brick
+				Tooltip: ""
+			}
 		}
 
 		NPCs: {
@@ -406,6 +411,11 @@ Items: {
 
 	LapisInlay: {
 		DisplayName: Lapis Inlay
+		Tooltip: ""
+	}
+
+	MudBrick: {
+		DisplayName: Mud Brick
 		Tooltip: ""
 	}
 

@@ -17,6 +17,10 @@ namespace Khemet.Systems
         public static Rectangle GreatSphinxArea;
         public static Rectangle ObeliskCourtArea;
         public static Rectangle SandMazeArea;
+        public static Rectangle ScarabWatchtowerArea;
+        public static Rectangle PylonGateArea;
+        public static Rectangle OasisShrineArea;
+        public static Rectangle StepPyramidArea;
 
         public static bool InArea(Player player, Rectangle area)
         {
@@ -33,6 +37,10 @@ namespace Khemet.Systems
             GreatSphinxArea = Rectangle.Empty;
             ObeliskCourtArea = Rectangle.Empty;
             SandMazeArea = Rectangle.Empty;
+            ScarabWatchtowerArea = Rectangle.Empty;
+            PylonGateArea = Rectangle.Empty;
+            OasisShrineArea = Rectangle.Empty;
+            StepPyramidArea = Rectangle.Empty;
         }
 
         public override void SaveWorldData(TagCompound tag)
@@ -57,6 +65,22 @@ namespace Khemet.Systems
             tag["SandMazeY"] = SandMazeArea.Y;
             tag["SandMazeW"] = SandMazeArea.Width;
             tag["SandMazeH"] = SandMazeArea.Height;
+            tag["ScarabWatchtowerX"] = ScarabWatchtowerArea.X;
+            tag["ScarabWatchtowerY"] = ScarabWatchtowerArea.Y;
+            tag["ScarabWatchtowerW"] = ScarabWatchtowerArea.Width;
+            tag["ScarabWatchtowerH"] = ScarabWatchtowerArea.Height;
+            tag["PylonGateX"] = PylonGateArea.X;
+            tag["PylonGateY"] = PylonGateArea.Y;
+            tag["PylonGateW"] = PylonGateArea.Width;
+            tag["PylonGateH"] = PylonGateArea.Height;
+            tag["OasisShrineX"] = OasisShrineArea.X;
+            tag["OasisShrineY"] = OasisShrineArea.Y;
+            tag["OasisShrineW"] = OasisShrineArea.Width;
+            tag["OasisShrineH"] = OasisShrineArea.Height;
+            tag["StepPyramidX"] = StepPyramidArea.X;
+            tag["StepPyramidY"] = StepPyramidArea.Y;
+            tag["StepPyramidW"] = StepPyramidArea.Width;
+            tag["StepPyramidH"] = StepPyramidArea.Height;
         }
 
         public override void LoadWorldData(TagCompound tag)
@@ -69,6 +93,10 @@ namespace Khemet.Systems
             GreatSphinxArea = new Rectangle(tag.GetInt("GreatSphinxX"), tag.GetInt("GreatSphinxY"), tag.GetInt("GreatSphinxW"), tag.GetInt("GreatSphinxH"));
             ObeliskCourtArea = new Rectangle(tag.GetInt("ObeliskCourtX"), tag.GetInt("ObeliskCourtY"), tag.GetInt("ObeliskCourtW"), tag.GetInt("ObeliskCourtH"));
             SandMazeArea = new Rectangle(tag.GetInt("SandMazeX"), tag.GetInt("SandMazeY"), tag.GetInt("SandMazeW"), tag.GetInt("SandMazeH"));
+            ScarabWatchtowerArea = new Rectangle(tag.GetInt("ScarabWatchtowerX"), tag.GetInt("ScarabWatchtowerY"), tag.GetInt("ScarabWatchtowerW"), tag.GetInt("ScarabWatchtowerH"));
+            PylonGateArea = new Rectangle(tag.GetInt("PylonGateX"), tag.GetInt("PylonGateY"), tag.GetInt("PylonGateW"), tag.GetInt("PylonGateH"));
+            OasisShrineArea = new Rectangle(tag.GetInt("OasisShrineX"), tag.GetInt("OasisShrineY"), tag.GetInt("OasisShrineW"), tag.GetInt("OasisShrineH"));
+            StepPyramidArea = new Rectangle(tag.GetInt("StepPyramidX"), tag.GetInt("StepPyramidY"), tag.GetInt("StepPyramidW"), tag.GetInt("StepPyramidH"));
         }
 
         public override void NetSend(BinaryWriter writer)
@@ -93,6 +121,22 @@ namespace Khemet.Systems
             writer.Write(SandMazeArea.Y);
             writer.Write(SandMazeArea.Width);
             writer.Write(SandMazeArea.Height);
+            writer.Write(ScarabWatchtowerArea.X);
+            writer.Write(ScarabWatchtowerArea.Y);
+            writer.Write(ScarabWatchtowerArea.Width);
+            writer.Write(ScarabWatchtowerArea.Height);
+            writer.Write(PylonGateArea.X);
+            writer.Write(PylonGateArea.Y);
+            writer.Write(PylonGateArea.Width);
+            writer.Write(PylonGateArea.Height);
+            writer.Write(OasisShrineArea.X);
+            writer.Write(OasisShrineArea.Y);
+            writer.Write(OasisShrineArea.Width);
+            writer.Write(OasisShrineArea.Height);
+            writer.Write(StepPyramidArea.X);
+            writer.Write(StepPyramidArea.Y);
+            writer.Write(StepPyramidArea.Width);
+            writer.Write(StepPyramidArea.Height);
         }
 
         public override void NetReceive(BinaryReader reader)
@@ -105,6 +149,10 @@ namespace Khemet.Systems
             GreatSphinxArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
             ObeliskCourtArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
             SandMazeArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+            ScarabWatchtowerArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+            PylonGateArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+            OasisShrineArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+            StepPyramidArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
         }
     }
 }
