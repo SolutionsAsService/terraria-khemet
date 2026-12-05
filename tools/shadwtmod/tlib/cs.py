@@ -1625,6 +1625,24 @@ def structure_gen_cs(spec, bp, others=()):
         prep = ""
     else:
         score = ("sand / (double)count * 100.0 - (maxY - minY) * 1.5" if site == "desert" else "ground / (double)count * 100.0 - (maxY - minY) * 3.0 - sand * 4.0")
+        coast_pre = ""
+        if site == "coast":
+            # a coastal site: the flattest stretch whose edge is within a short walk of ocean or lake water (water over the ground surface); never on the water itself
+            score = "(waterDist == 0 ? -500.0 : 100.0 - waterDist) - (maxY - minY) * 3.0"
+            coast_pre = """                int waterDist = 200;
+                for (int wx = x0 - 90; wx < x0 + W + 90; wx += 3)
+                {
+                    if (wx < 10 || wx >= Main.maxTilesX - 10)
+                    {
+                        continue;
+                    }
+                    int sy = SurfaceY(wx);
+                    if (sy > 1 && Main.tile[wx, sy - 1].LiquidAmount > 0)
+                    {
+                        waterDist = Math.Min(waterDist, wx < x0 ? x0 - wx : (wx >= x0 + W ? wx - (x0 + W) : 0));
+                    }
+                }
+"""
         locate = f"""            int bestX = -1;
             double bestScore = -1000.0;
             for (int attempt = 0; attempt < 400; attempt++)
@@ -1659,7 +1677,7 @@ def structure_gen_cs(spec, bp, others=()):
                 {{
                     continue;
                 }}
-                double score = {score};
+{coast_pre}                double score = {score};
                 if (score > bestScore)
                 {{
                     bestScore = score;

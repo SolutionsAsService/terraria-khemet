@@ -142,6 +142,12 @@
      "chance": 0.25
     }
    ]
+  },
+  "tile_map": {
+   "B": "SphinxLimestone",
+   "G": "GoldenSandstone",
+   "H": "HieroglyphBrick",
+   "L": "LapisInlay"
   }
  },
  {
@@ -186,6 +192,12 @@
      "max": 6
     }
    ]
+  },
+  "tile_map": {
+   "B": "RoseGranite",
+   "G": "GoldenSandstone",
+   "H": "HieroglyphBrick",
+   "L": "LapisInlay"
   }
  },
  {

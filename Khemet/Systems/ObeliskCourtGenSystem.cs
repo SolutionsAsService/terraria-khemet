@@ -143,7 +143,7 @@ namespace Khemet.Systems
                 }
             }
             Dictionary<char, int> tiles = new Dictionary<char, int>();
-            tiles['B'] = ModContent.TileType<Tiles.PharaohBrickTile>();
+            tiles['B'] = ModContent.TileType<Tiles.RoseGraniteTile>();
             tiles['G'] = ModContent.TileType<Tiles.GoldenSandstoneTile>();
             tiles['H'] = ModContent.TileType<Tiles.HieroglyphBrickTile>();
             tiles['L'] = ModContent.TileType<Tiles.LapisInlayTile>();

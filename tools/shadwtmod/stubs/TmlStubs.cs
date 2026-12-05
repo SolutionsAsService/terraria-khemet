@@ -56,6 +56,7 @@ namespace Terraria
     public class Tile
     {
         public bool HasTile;
+        public int LiquidAmount;
         public ushort TileType;
         public ushort WallType;
         public void ClearEverything() { }

@@ -233,6 +233,16 @@ Mods: {
 				DisplayName: Lapis Inlay
 				Tooltip: ""
 			}
+
+			SphinxLimestone: {
+				DisplayName: Sphinx Limestone
+				Tooltip: ""
+			}
+
+			RoseGranite: {
+				DisplayName: Rose Granite
+				Tooltip: ""
+			}
 		}
 
 		NPCs: {
@@ -434,6 +444,11 @@ Items: {
 		Tooltip: ""
 	}
 
+	RoseGranite: {
+		DisplayName: Rose Granite
+		Tooltip: ""
+	}
+
 	ScalesOfJudgement: {
 		DisplayName: Scales Of Judgement
 		Tooltip: ""
@@ -446,6 +461,11 @@ Items: {
 
 	SolarKhopesh: {
 		DisplayName: Solar Khopesh
+		Tooltip: ""
+	}
+
+	SphinxLimestone: {
+		DisplayName: Sphinx Limestone
 		Tooltip: ""
 	}
 

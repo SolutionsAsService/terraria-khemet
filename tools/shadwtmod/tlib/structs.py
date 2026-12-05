@@ -2,7 +2,7 @@
 
 Kinds: grand_pyramid (a stepped desert pyramid, see pyramid.py), greek_temple (a surface temple with a colonnade, a cella and a crypt),
 labyrinth (an underground maze with a lair at its centre, a rope shaft to the surface and chests in the dead ends),
-guild_hall (a two-storey timber hall: a main hall, a registry, a loft trophy room and storage chests), ruined_shrine (a small broken stone shrine with a sunken relic chamber), sphinx (a great seated-lion statue, 70 wide, hollow, with a rear vault), obelisk_court (a tall obelisk with four small ones round a stepped court and a cache beneath), world_tree (Yggdrasil: a hollow trunk with a rope and platforms, two branches, a root well, and a crown hall).
+guild_hall (a two-storey timber hall: a main hall, a registry, a loft trophy room and storage chests), ruined_shrine (a small broken stone shrine with a sunken relic chamber), colossus (a 60-tall standing statue, hollow, climbed by rope to a crown chamber), longship (a stranded Viking ship with a mast, sail and a hold), sphinx (a great seated-lion statue, 70 wide, hollow, with a rear vault), obelisk_court (a tall obelisk with four small ones round a stepped court and a cache beneath), world_tree (Yggdrasil: a hollow trunk with a rope and platforms, two branches, a root well, and a crown hall).
 
 A blueprint dict has: width, height, ground_row (the row the surface sits on; 0 for an underground structure), rows (one string per row, one character per tile),
 rooms {name: (x0, y0, x1, y1)}, chests [(x, y, role)], entrance (x, y), and kind-specific extras. Characters: ' ' untouched, '.' air with the back wall, 'w' air with the
@@ -26,6 +26,10 @@ def build(spec):
         return ruined_shrine(spec)
     if kind == "world_tree":
         return world_tree(spec)
+    if kind == "colossus":
+        return colossus(spec)
+    if kind == "longship":
+        return longship(spec)
     if kind == "sphinx":
         return sphinx(spec)
     if kind == "obelisk_court":
@@ -470,3 +474,97 @@ def obelisk_court(spec=None):
         _put_chest(g, chests, x, A + 13, role)
     rooms = {"court": (8, A - 3 - 12, W - 9, floor - 1), "stair": (cx + 4, floor, cx + 6, A + 6), "cache": (cx - 12, A + 7, cx + 12, A + 12)}
     return {"width": W, "height": R, "ground_row": A, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (0, floor - 1), "platforms": []}
+
+
+def colossus(spec=None):
+    """A standing colossus, 41 wide and 62 tall: a plinth with a hall in it, two hollow legs, a hip chamber, a hollow torso, a raised right arm holding a bronze brazier,
+    a head with a crown of rays and a chamber in it. A rope climbs the left leg and then the spine. B stone, G bronze (belt, breastplate bands, crown, brazier),
+    H meander frieze, L (unused). Chests: two in the base chamber (feet) and one in the head (crown)."""
+    spec = spec or {}
+    W, A, D = spec.get("width", 41), 62, 11
+    R = A + D
+    cx = W // 2
+    g, fill = _grid(W, R)
+    fill(0, W - 1, A, A + 2, "B")
+    fill(cx - 14, cx + 14, A + 3, A + 9, "B")                          # the rock round the base chamber
+    fill(cx - 13, cx + 13, A - 6, A - 1, "B")                          # the plinth
+    fill(cx - 13, cx + 13, A - 4, A - 4, "H")                          # its meander frieze
+    for x0, x1 in ((cx - 9, cx - 2), (cx + 2, cx + 9)):                # the two legs
+        fill(x0, x1, A - 27, A - 7, "B")
+    fill(cx - 10, cx + 10, A - 34, A - 27, "B")                        # the hips and kilt
+    fill(cx - 10, cx + 10, A - 29, A - 29, "G")                        # the belt
+    fill(cx - 11, cx + 11, A - 47, A - 35, "B")                        # the torso
+    for y in (A - 44, A - 40):
+        fill(cx - 11, cx + 11, y, y, "G")                              # breastplate bands
+    fill(cx - 16, cx - 12, A - 45, A - 30, "B")                        # the left arm hangs
+    fill(cx + 12, cx + 15, A - 53, A - 37, "B")                        # the right arm is raised
+    fill(cx + 11, cx + 17, A - 55, A - 54, "G")                        # the brazier bowl
+    fill(cx + 12, cx + 16, A - 57, A - 56, "H")
+    fill(cx - 3, cx + 3, A - 50, A - 48, "B")                          # the neck
+    fill(cx - 6, cx + 6, A - 59, A - 49, "B")                          # the head
+    for k in range(-5, 6, 2):                                          # the crown of rays
+        fill(cx + k, cx + k, A - 63 + abs(k) // 3, A - 60, "G")
+    fill(cx - 6, cx + 6, A - 60, A - 60, "G")
+    fill(cx - 3, cx + 3, A - 55, A - 55, "H")                          # the brow
+    # hollows
+    fill(cx - 13, cx - 4, A - 4, A - 1, ".")                           # the door hall in the plinth, west side, open to the outside
+    fill(cx - 7, cx - 4, A - 26, A - 7, ".")                           # the left leg
+    fill(cx + 4, cx + 7, A - 26, A - 7, ".")                           # the right leg
+    fill(cx - 7, cx - 4, A - 6, A + 3, ".")                            # down to the base chamber through the plinth
+    fill(cx - 12, cx + 12, A + 4, A + 7, ".")                          # the base chamber
+    fill(cx - 8, cx + 8, A - 33, A - 28, ".")                          # the hip chamber
+    fill(cx - 1, cx + 1, A - 36, A - 34, ".")
+    fill(cx - 9, cx + 9, A - 46, A - 37, ".")                          # the torso
+    fill(cx - 1, cx + 1, A - 50, A - 47, ".")                          # the neck shaft
+    fill(cx - 4, cx + 4, A - 58, A - 51, ".")                          # the head chamber
+    for y in range(A - 28, A + 4):
+        g[y][cx - 6] = "R"                                             # the rope up the left leg
+    for y in range(A - 51, A - 28):
+        g[y][cx] = "R"                                                 # the rope up the spine
+    for y in (A - 30, A - 42):
+        g[y][cx - 7] = "T"; g[y][cx + 7] = "T"
+    g[A - 56][cx - 4] = "T"; g[A - 56][cx + 4] = "T"; g[A + 5][cx - 10] = "T"; g[A + 5][cx + 10] = "T"
+    chests = []
+    _put_chest(g, chests, cx - 4, A - 50, "crown")
+    _put_chest(g, chests, cx - 11, A + 8, "feet")
+    _put_chest(g, chests, cx + 9, A + 8, "feet")
+    rooms = {"door_hall": (cx - 13, A - 4, cx - 4, A - 1), "base": (cx - 12, A + 4, cx + 12, A + 7), "hips": (cx - 8, A - 33, cx + 8, A - 28), "head": (cx - 4, A - 58, cx + 4, A - 51)}
+    return {"width": W, "height": R, "ground_row": A, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (cx - 13, A - 1), "platforms": []}
+
+
+def longship(spec=None):
+    """A stranded longship, 60 wide and 24 tall: a clinker hull (B timber) with a curled prow and stern, a row of round shields (G) along the gunwale, a mast with a
+    striped sail (L cloth, H rune stripes) and a hold you drop into from the deck. Chests in the hold. H is the carved planking line and the sail stripe, L the sail cloth."""
+    spec = spec or {}
+    W, A, D = spec.get("width", 60), 24, 3
+    R = A + D
+    g, fill = _grid(W, R)
+    fill(8, 52, A, A + 1, "B")                                         # a turf bed under the keel
+    rows = [(14, 46), (10, 50), (7, 53), (5, 55), (4, 56), (3, 57)]
+    for k, (x0, x1) in enumerate(rows):
+        fill(x0, x1, A - 1 - k, A - 1 - k, "B")
+    for k in (1, 3):
+        fill(rows[k][0] + 1, rows[k][1] - 1, A - 1 - k, A - 1 - k, "H")   # the carved planking lines
+    fill(54, 58, A - 12, A - 7, "B")                                   # the prow curls up
+    fill(56, 59, A - 15, A - 13, "B"); fill(57, 59, A - 16, A - 16, "G")
+    fill(1, 4, A - 11, A - 7, "B")                                     # the stern post
+    fill(0, 2, A - 13, A - 12, "G")
+    for x in range(8, 52, 4):
+        fill(x, x + 1, A - 8, A - 7, "G")                              # the shields on the gunwale
+    fill(12, 48, A - 6, A - 2, ".")                                    # the hold, open at the top
+    fill(12, 48, A - 1, A - 1, "B")
+    fill(29, 30, A - 22, A - 7, "B")                                   # the mast
+    fill(20, 39, A - 21, A - 21, "B")                                  # the yard
+    fill(22, 37, A - 20, A - 10, "L")                                  # the sail (cloth)
+    for x in range(23, 37, 4):
+        fill(x, x + 1, A - 20, A - 10, "H")
+    for x in (16, 44):
+        g[A - 5][x] = "T"
+    for x in (20, 38):
+        g[A - 4][x] = "p" if False else g[A - 4][x]
+    chests = []
+    _put_chest(g, chests, 17, A - 1, "hold")
+    _put_chest(g, chests, 41, A - 1, "hold")
+    _put_chest(g, chests, 33, A - 1, "hold")
+    rooms = {"hold": (12, A - 6, 48, A - 2), "deck": (3, A - 8, 57, A - 7)}
+    return {"width": W, "height": R, "ground_row": A, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (8, A - 8), "platforms": []}

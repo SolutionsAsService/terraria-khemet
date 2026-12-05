@@ -88,5 +88,53 @@
    "station": "vanilla:Anvils",
    "count": 4
   }
+ },
+ {
+  "id": "SphinxLimestone",
+  "name": "Sphinx Limestone",
+  "tooltip": "Pale limestone, cut for great statues.",
+  "pattern": "brick",
+  "palette": "linen",
+  "map_color": "#e2d6b0",
+  "dust": "Sand",
+  "resist": 2,
+  "recipe": {
+   "ingredients": [
+    [
+     "vanilla:SandBlock",
+     3
+    ],
+    [
+     "vanilla:StoneBlock",
+     1
+    ]
+   ],
+   "station": "vanilla:WorkBenches",
+   "count": 4
+  }
+ },
+ {
+  "id": "RoseGranite",
+  "name": "Rose Granite",
+  "tooltip": "Red granite from the quarries of Aswan, for obelisks.",
+  "pattern": "brick",
+  "palette": "blood",
+  "map_color": "#b4565a",
+  "dust": "Stone",
+  "resist": 3,
+  "recipe": {
+   "ingredients": [
+    [
+     "vanilla:StoneBlock",
+     3
+    ],
+    [
+     "vanilla:ClayBlock",
+     1
+    ]
+   ],
+   "station": "vanilla:WorkBenches",
+   "count": 4
+  }
  }
 ]
