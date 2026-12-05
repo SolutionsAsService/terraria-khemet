@@ -27,6 +27,7 @@ namespace Microsoft.Xna.Framework
         public Rectangle(int x, int y, int w, int h) { X = x; Y = y; Width = w; Height = h; }
         public static Rectangle Empty => new Rectangle(0, 0, 0, 0);
         public bool Contains(Point p) => true;
+        public bool Intersects(Rectangle r) => true;
     }
     public struct Color { public Color(int r, int g, int b) { } public static Color White => new Color(255, 255, 255); }
     public static class MathHelper { public const float PiOver2 = 1.5707964f; public const float Pi = 3.1415927f; public static float Lerp(float a, float b, float t) => a; }
@@ -163,6 +164,7 @@ namespace Terraria
     public static class WorldGen
     {
         public static UnifiedRandom genRand = new UnifiedRandom();
+        public static bool GrowPalmTree(int i, int y) => true;
         public static void SquareTileFrame(int i, int j, bool resetFrame = true) { }
         public static void TileRunner(double x, double y, double strength, int steps, int type, bool addTile = false, double speedX = 0, double speedY = 0, bool noYChange = false, bool overRide = true, int ignoreTileType = -1) { }
         public static bool PlaceTile(int i, int j, int type, bool mute = false, bool forced = false, int plr = -1, int style = 0) => true;

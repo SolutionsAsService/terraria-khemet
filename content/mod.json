@@ -9,6 +9,8 @@
     "depth": 100,
     "mesas": 5,
     "oases": 3,
-    "fossils": 60
+    "fossils": 60,
+    "caves": 14,
+    "palms": 16
   }
 }

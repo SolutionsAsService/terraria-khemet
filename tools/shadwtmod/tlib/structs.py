@@ -2,7 +2,7 @@
 
 Kinds: grand_pyramid (a stepped desert pyramid, see pyramid.py), greek_temple (a surface temple with a colonnade, a cella and a crypt),
 labyrinth (an underground maze with a lair at its centre, a rope shaft to the surface and chests in the dead ends),
-guild_hall (a two-storey timber hall: a main hall, a registry, a loft trophy room and storage chests), ruined_shrine (a small broken stone shrine with a sunken relic chamber), watchtower (a 21-wide, 48-tall tower with floors, a rope and a roofed lookout), gate (a monumental gateway of two tapering towers joined by a lintel, with a vault chamber in each), ziggurat (a five-tier stepped mound with a sanctum inside and a temple on top), colossus (a 60-tall standing statue, hollow, climbed by rope to a crown chamber), longship (a stranded Viking ship with a mast, sail and a hold), sphinx (a great seated-lion statue, 70 wide, hollow, with a rear vault), obelisk_court (a tall obelisk with four small ones round a stepped court and a cache beneath), world_tree (Yggdrasil: a hollow trunk with a rope and platforms, two branches, a root well, and a crown hall).
+guild_hall (a two-storey timber hall: a main hall, a registry, a loft trophy room and storage chests), ruined_shrine (a small broken stone shrine with a sunken relic chamber), buried_vault (a sealed masonry vault with pillars, gaps and spikes, for buried sites), watchtower (a 21-wide, 48-tall tower with floors, a rope and a roofed lookout), gate (a monumental gateway of two tapering towers joined by a lintel, with a vault chamber in each), ziggurat (a five-tier stepped mound with a sanctum inside and a temple on top), colossus (a 60-tall standing statue, hollow, climbed by rope to a crown chamber), longship (a stranded Viking ship with a mast, sail and a hold), sphinx (a great seated-lion statue, 70 wide, hollow, with a rear vault), obelisk_court (a tall obelisk with four small ones round a stepped court and a cache beneath), world_tree (Yggdrasil: a hollow trunk with a rope and platforms, two branches, a root well, and a crown hall).
 
 A blueprint dict has: width, height, ground_row (the row the surface sits on; 0 for an underground structure), rows (one string per row, one character per tile),
 rooms {name: (x0, y0, x1, y1)}, chests [(x, y, role)], entrance (x, y), and kind-specific extras. Characters: ' ' untouched, '.' air with the back wall, 'w' air with the
@@ -26,6 +26,8 @@ def build(spec):
         return ruined_shrine(spec)
     if kind == "world_tree":
         return world_tree(spec)
+    if kind == "buried_vault":
+        return buried_vault(spec)
     if kind == "watchtower":
         return watchtower(spec)
     if kind == "gate":
@@ -680,3 +682,31 @@ def ziggurat(spec=None):
     _put_chest(g, chests, cx - 3, A - 31, "apex")
     rooms = {"door_hall": (0, A - 4, cx - 15, A - 1), "sanctum": (cx - 15, A - 8, cx + 15, A - 1), "temple": (cx - 3, A - 36, cx + 3, A - 32)}
     return {"width": W, "height": R, "ground_row": A, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (0, A - 1), "platforms": []}
+
+
+def buried_vault(spec=None):
+    """A sealed vault for a buried site (placed under the surface of a desert or ice region): a solid masonry block (B), a hall with ruined pillars (H) and fallen
+    blocks chosen by spec["seed"], a gold lintel course (G), torches, a spike bed and two vault chests. 27 wide, 15 tall. The mod digs down to it."""
+    import random
+    spec = spec or {}
+    W, H = spec.get("width", 27), 15
+    rnd = random.Random(spec.get("seed", 1))
+    g, fill = _grid(W, H)
+    fill(0, W - 1, 0, H - 1, "B")
+    fill(2, W - 3, 3, H - 3, ".")
+    fill(2, W - 3, 2, 2, "G")
+    for x in range(4, W - 4, 5):
+        top = 3 + rnd.choice((0, 0, 2, 4, 6))
+        fill(x, x, top, H - 3, "H")
+    for _ in range(3):
+        x = rnd.randrange(10, W - 10)
+        g[H - 3][x] = "B"
+    for x in (3, W - 4):
+        g[5][x] = "T"
+    chests = []
+    _put_chest(g, chests, W - 6, H - 2, "vault")
+    _put_chest(g, chests, 7, H - 2, "vault")
+    xk = W // 2 - 1
+    fill(xk, xk + 2, H - 3, H - 3, "K")
+    rooms = {"hall": (2, 3, W - 3, H - 3)}
+    return {"width": W, "height": H, "ground_row": 0, "rows": ["".join(r) for r in g], "rooms": rooms, "chests": chests, "entrance": (2, H - 3), "platforms": []}

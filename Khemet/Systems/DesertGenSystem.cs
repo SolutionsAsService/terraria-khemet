@@ -19,6 +19,10 @@ namespace Khemet.Systems
         private const int Mesas = 5;
         private const int Oases = 3;
         private const int Fossils = 60;
+        private const int Caves = 14;
+        private const int Palms = 16;
+        public static int NewL;
+        public static int NewR;
         private const int Margin = 380;
 
         public override void ModifyWorldGenTasks(List<GenPass> tasks, ref double totalWeight)
@@ -164,6 +168,17 @@ namespace Khemet.Systems
                     WorldGen.TileRunner(fx, fsy + WorldGen.genRand.Next(22, Depth - 10), WorldGen.genRand.Next(3, 6), WorldGen.genRand.Next(8, 15), TileID.DesertFossil);
                 }
             }
+            for (int i = 0; i < Caves; i++)
+            {
+                int cx = WorldGen.genRand.Next(newL, newR);
+                int csy = SurfaceY(cx);
+                if (csy > 0)
+                {
+                    WorldGen.TileRunner(cx, csy + WorldGen.genRand.Next(28, Depth - 12), WorldGen.genRand.Next(7, 13), WorldGen.genRand.Next(40, 90), -1, false, WorldGen.genRand.Next(-3, 4), WorldGen.genRand.Next(-1, 2));
+                }
+            }
+            NewL = newL;
+            NewR = newR;
             ModContent.GetInstance<KhemetMod>().Logger.Info("DESERT old=" + bestL + ".." + bestR + " new=" + newL + ".." + newR + " columns=" + converted);
         }
 
@@ -268,6 +283,15 @@ namespace Khemet.Systems
                 if (d >= 0 && !Main.tile[x, baseY + d + 1].HasTile)
                 {
                     WorldGen.PlaceTile(x, baseY + d + 1, TileID.Sand, true, true);
+                }
+            }
+            for (int k = 0; k < Palms; k++)
+            {
+                int px = cx + (k % 2 == 0 ? -1 : 1) * (w / 2 + 2 + (k / 2) * 3);
+                int psy = SurfaceY(px);
+                if (psy > 0)
+                {
+                    WorldGen.GrowPalmTree(px, psy - 1);
                 }
             }
         }

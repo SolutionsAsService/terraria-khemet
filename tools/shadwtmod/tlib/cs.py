@@ -1613,7 +1613,37 @@ def structure_gen_cs(spec, bp, others=()):
     tiles = "\n            ".join(f"tiles['{ch}'] = ModContent.TileType<Tiles.{tid}Tile>();" for ch, tid in tmap.items())
     overlap = "".join(f"                if (Systems.KhemetWorld.{o}Area.Width > 0 && x0 < Systems.KhemetWorld.{o}Area.X + Systems.KhemetWorld.{o}Area.Width + 12 && x0 + W + 12 > Systems.KhemetWorld.{o}Area.X)\n                {{\n                    continue;\n                }}\n" for o in others)
     ex, ey = bp["entrance"]
-    if site == "underground":
+    ovl = "".join("                if (Systems.KhemetWorld." + o + "Area.Width > 0 && mine.Intersects(Systems.KhemetWorld." + o + "Area))\n                {\n                    clash = true;\n                }\n" for o in others)
+    if site == "buried":
+        cls = {"desert": "DesertGenSystem", "ice": "IceGenSystem"}[spec.get("region", "desert")]
+        locate = f"""            int rl = {cls}.NewL;
+            int rr = {cls}.NewR;
+            if (rr - rl < W + 20)
+            {{
+                rl = Main.maxTilesX / 6;
+                rr = Main.maxTilesX * 5 / 6;
+            }}
+            int x0 = WorldGen.genRand.Next(rl, rr - W);
+            for (int tries = 0; tries < 40; tries++)
+            {{
+                bool clash = false;
+                Rectangle mine = new Rectangle(x0 - 14, 0, W + 28, Main.maxTilesY);
+{ovl}                if (!clash)
+                {{
+                    break;
+                }}
+                x0 = WorldGen.genRand.Next(rl, rr - W);
+            }}
+            int sy0 = SurfaceY(x0 + W / 2);
+            if (sy0 < 0)
+            {{
+                sy0 = (int)Main.worldSurface;
+            }}
+            int y0 = sy0 + 26 + WorldGen.genRand.Next(0, 44);
+            int bestX = x0;
+            int top = y0;"""
+        prep = ""
+    elif site == "underground":
         locate = f"""            int x0 = WorldGen.genRand.Next(Main.maxTilesX / 6, Main.maxTilesX * 5 / 6 - W);
             int y0 = (int)Main.rockLayer + 40 + WorldGen.genRand.Next(0, 120);
             if (y0 + H > Main.maxTilesY - 260)
@@ -1624,7 +1654,7 @@ def structure_gen_cs(spec, bp, others=()):
             int top = y0;"""
         prep = ""
     else:
-        score = ("sand / (double)count * 100.0 - (maxY - minY) * 1.5" if site == "desert" else "ground / (double)count * 100.0 - (maxY - minY) * 3.0 - sand * 4.0")
+        score = ("sand / (double)count * 100.0 - (maxY - minY) * 1.5" if site == "desert" else ("snow / (double)count * 100.0 - (maxY - minY) * 2.0" if site == "snow" else "ground / (double)count * 100.0 - (maxY - minY) * 3.0 - sand * 4.0"))
         coast_pre = ""
         if site == "coast":
             # a coastal site: the flattest stretch whose edge is within a short walk of ocean or lake water (water over the ground surface); never on the water itself
@@ -1649,6 +1679,7 @@ def structure_gen_cs(spec, bp, others=()):
             {{
                 int x0 = WorldGen.genRand.Next(Main.maxTilesX / 8, Main.maxTilesX * 7 / 8 - W);
 {overlap}                int sand = 0;
+                int snow = 0;
                 int ground = 0;
                 int count = 0;
                 int minY = int.MaxValue;
@@ -1667,6 +1698,10 @@ def structure_gen_cs(spec, bp, others=()):
                     if (IsSand(t))
                     {{
                         sand++;
+                    }}
+                    else if (IsSnow(t))
+                    {{
+                        snow++;
                     }}
                     else if (t == TileID.Grass || t == TileID.Dirt || t == TileID.Stone)
                     {{
@@ -1711,7 +1746,7 @@ def structure_gen_cs(spec, bp, others=()):
                     WorldGen.PlaceTile(x, y, TileID.{spec.get('foundation', 'Sandstone')}, true, true);
                 }}
             }}"""
-    if site == "underground":
+    if site in ("underground", "buried"):
         prep = """            for (int y = top - 1; y < top + H + 1; y++)
             {
                 for (int x = bestX - 1; x < bestX + W + 1; x++)
@@ -1781,6 +1816,11 @@ namespace Khemet.Systems
         private static bool IsSand(int type)
         {{
             return type == TileID.Sand || type == TileID.HardenedSand || type == TileID.Sandstone;
+        }}
+
+        private static bool IsSnow(int type)
+        {{
+            return type == TileID.SnowBlock || type == TileID.IceBlock || type == TileID.Slush;
         }}
 
         private static void Put(Chest chest, ref int slot, int type, int stack)
@@ -1914,6 +1954,10 @@ namespace Khemet.Systems
         private const int Mesas = @MESAS@;
         private const int Oases = @OASES@;
         private const int Fossils = @FOSSILS@;
+        private const int Caves = @CAVES@;
+        private const int Palms = @PALMS@;
+        public static int NewL;
+        public static int NewR;
         private const int Margin = 380;
 
         public override void ModifyWorldGenTasks(List<GenPass> tasks, ref double totalWeight)
@@ -2059,6 +2103,17 @@ namespace Khemet.Systems
                     WorldGen.TileRunner(fx, fsy + WorldGen.genRand.Next(22, Depth - 10), WorldGen.genRand.Next(3, 6), WorldGen.genRand.Next(8, 15), TileID.DesertFossil);
                 }
             }
+            for (int i = 0; i < Caves; i++)
+            {
+                int cx = WorldGen.genRand.Next(newL, newR);
+                int csy = SurfaceY(cx);
+                if (csy > 0)
+                {
+                    WorldGen.TileRunner(cx, csy + WorldGen.genRand.Next(28, Depth - 12), WorldGen.genRand.Next(7, 13), WorldGen.genRand.Next(40, 90), -1, false, WorldGen.genRand.Next(-3, 4), WorldGen.genRand.Next(-1, 2));
+                }
+            }
+            NewL = newL;
+            NewR = newR;
             ModContent.GetInstance<KhemetMod>().Logger.Info("DESERT old=" + bestL + ".." + bestR + " new=" + newL + ".." + newR + " columns=" + converted);
         }
 
@@ -2165,6 +2220,15 @@ namespace Khemet.Systems
                     WorldGen.PlaceTile(x, baseY + d + 1, TileID.Sand, true, true);
                 }
             }
+            for (int k = 0; k < Palms; k++)
+            {
+                int px = cx + (k % 2 == 0 ? -1 : 1) * (w / 2 + 2 + (k / 2) * 3);
+                int psy = SurfaceY(px);
+                if (psy > 0)
+                {
+                    WorldGen.GrowPalmTree(px, psy - 1);
+                }
+            }
         }
     }
 }
@@ -2173,6 +2237,309 @@ namespace Khemet.Systems
 
 def desert_gen_cs(spec):
     out = DESERT_GEN
-    for k, v in (("@EXTRA@", spec.get("extra", 170)), ("@DEPTH@", spec.get("depth", 100)), ("@MESAS@", spec.get("mesas", 5)), ("@OASES@", spec.get("oases", 3)), ("@FOSSILS@", spec.get("fossils", 60))):
+    for k, v in (("@EXTRA@", spec.get("extra", 170)), ("@DEPTH@", spec.get("depth", 100)), ("@MESAS@", spec.get("mesas", 5)), ("@OASES@", spec.get("oases", 3)), ("@FOSSILS@", spec.get("fossils", 60)), ("@CAVES@", spec.get("caves", 0)), ("@PALMS@", spec.get("palms", 0))):
+        out = out.replace(k, str(v))
+    return out
+
+
+ICE_GEN = r"""using System;
+using System.Collections.Generic;
+using Terraria;
+using Terraria.GameContent.Generation;
+using Terraria.ID;
+using Terraria.IO;
+using Terraria.ModLoader;
+using Terraria.WorldBuilding;
+
+namespace Khemet.Systems
+{
+    /// <summary>Remakes the snow biome after the vanilla "Generate Ice Biome" pass: finds the widest snowy stretch (or picks a spot), pushes it outwards over forest ground
+    /// only, turns the ground of the whole biome into snow over ice down to a deep floor, drifts the surface, raises ice spires, freezes lakes (a thin ice sheet over water),
+    /// threads ice veins and cuts frost caves. The structures with "site": "snow" and "region": "ice" are placed on the result.</summary>
+    public class IceGenSystem : ModSystem
+    {
+        private const int Extra = @EXTRA@;
+        private const int Depth = @DEPTH@;
+        private const int Spires = @SPIRES@;
+        private const int Lakes = @LAKES@;
+        private const int Veins = @VEINS@;
+        private const int Caves = @CAVES@;
+        public static int NewL;
+        public static int NewR;
+
+        public override void ModifyWorldGenTasks(List<GenPass> tasks, ref double totalWeight)
+        {
+            int index = tasks.FindIndex(pass => pass.Name.Equals("Generate Ice Biome"));
+            if (index == -1)
+            {
+                index = tasks.FindIndex(pass => pass.Name.Equals("Pyramids")) - 1;
+            }
+            if (index < 0)
+            {
+                index = tasks.Count - 2;
+            }
+            tasks.Insert(index + 1, new PassLegacy("AsgardFrost", GenerateIce));
+        }
+
+        private static int SurfaceY(int x)
+        {
+            for (int y = 60; y < (int)Main.worldSurface; y++)
+            {
+                Tile tile = Main.tile[x, y];
+                if (tile.HasTile && Main.tileSolid[tile.TileType])
+                {
+                    return y;
+                }
+            }
+            return -1;
+        }
+
+        private static bool IsSnowy(int t)
+        {
+            return t == TileID.SnowBlock || t == TileID.IceBlock || t == TileID.Slush;
+        }
+
+        private static bool Native(int t)
+        {
+            return t == TileID.Grass || t == TileID.Dirt || t == TileID.Stone || t == TileID.ClayBlock || IsSnowy(t);
+        }
+
+        private static bool Convertible(int t)
+        {
+            return t == TileID.Grass || t == TileID.Dirt || t == TileID.Stone || t == TileID.ClayBlock;
+        }
+
+        private static void GenerateIce(GenerationProgress progress, GameConfiguration configuration)
+        {
+            progress.Message = "Freezing the realm of Jotunheim";
+            int lo = 300;
+            int hi = Main.maxTilesX - 300;
+            int bestL = -1;
+            int bestR = -1;
+            int runL = -1;
+            int runR = -1;
+            int gap = 0;
+            for (int x = lo; x <= hi; x++)
+            {
+                int sy = SurfaceY(x);
+                bool snowy = sy > 0 && IsSnowy(Main.tile[x, sy].TileType);
+                if (snowy)
+                {
+                    if (runL < 0)
+                    {
+                        runL = x;
+                    }
+                    runR = x;
+                    gap = 0;
+                }
+                else if (runL >= 0)
+                {
+                    gap++;
+                    if (gap > 12)
+                    {
+                        if (runR - runL > bestR - bestL)
+                        {
+                            bestL = runL;
+                            bestR = runR;
+                        }
+                        runL = -1;
+                    }
+                }
+            }
+            if (runL >= 0 && runR - runL > bestR - bestL)
+            {
+                bestL = runL;
+                bestR = runR;
+            }
+            if (bestR - bestL < 60)
+            {
+                int c = WorldGen.genRand.Next(Main.maxTilesX / 5, Main.maxTilesX * 4 / 5);
+                bestL = c;
+                bestR = c;
+            }
+            int newL = bestL;
+            for (int x = bestL - 1; x >= bestL - Extra && x > lo; x--)
+            {
+                int sy = SurfaceY(x);
+                if (sy < 0 || !Native(Main.tile[x, sy].TileType))
+                {
+                    break;
+                }
+                newL = x;
+            }
+            int newR = bestR;
+            for (int x = bestR + 1; x <= bestR + Extra && x < hi; x++)
+            {
+                int sy = SurfaceY(x);
+                if (sy < 0 || !Native(Main.tile[x, sy].TileType))
+                {
+                    break;
+                }
+                newR = x;
+            }
+            int converted = 0;
+            for (int x = newL; x <= newR; x++)
+            {
+                int sy = SurfaceY(x);
+                if (sy < 0)
+                {
+                    continue;
+                }
+                double amp = Math.Min(1.0, Math.Min(x - newL, newR - x) / 28.0);
+                if (x >= bestL && x <= bestR)
+                {
+                    amp *= 0.6;
+                }
+                ConvertColumn(x, sy, amp);
+                converted++;
+            }
+            for (int i = 0; i < Spires; i++)
+            {
+                RaiseSpire(WorldGen.genRand.Next(newL + 10, newR - 10));
+            }
+            for (int i = 0; i < Lakes; i++)
+            {
+                FreezeLake(WorldGen.genRand.Next(newL + 24, newR - 24));
+            }
+            for (int i = 0; i < Veins; i++)
+            {
+                int vx = WorldGen.genRand.Next(newL, newR);
+                int vsy = SurfaceY(vx);
+                if (vsy > 0)
+                {
+                    WorldGen.TileRunner(vx, vsy + WorldGen.genRand.Next(20, Depth - 8), WorldGen.genRand.Next(3, 7), WorldGen.genRand.Next(10, 22), i % 3 == 0 ? TileID.BreakableIce : TileID.IceBlock);
+                }
+            }
+            for (int i = 0; i < Caves; i++)
+            {
+                int cx = WorldGen.genRand.Next(newL, newR);
+                int csy = SurfaceY(cx);
+                if (csy > 0)
+                {
+                    WorldGen.TileRunner(cx, csy + WorldGen.genRand.Next(26, Depth - 12), WorldGen.genRand.Next(6, 12), WorldGen.genRand.Next(40, 90), -1, false, WorldGen.genRand.Next(-3, 4), WorldGen.genRand.Next(-1, 2));
+                }
+            }
+            NewL = newL;
+            NewR = newR;
+            ModContent.GetInstance<KhemetMod>().Logger.Info("ICE old=" + bestL + ".." + bestR + " new=" + newL + ".." + newR + " columns=" + converted);
+        }
+
+        private static void ConvertColumn(int x, int sy, double amp)
+        {
+            for (int y = Math.Max(10, sy - 45); y < sy; y++)
+            {
+                Tile above = Main.tile[x, y];
+                if (above.HasTile && !Main.tileSolid[above.TileType])
+                {
+                    above.ClearEverything();
+                }
+            }
+            int depth = Depth + (int)(8.0 * Math.Sin(x * 0.07));
+            for (int y = sy; y < sy + depth && y < Main.maxTilesY - 250; y++)
+            {
+                Tile t = Main.tile[x, y];
+                if (!t.HasTile || !Convertible(t.TileType))
+                {
+                    continue;
+                }
+                int k = y - sy;
+                int h = ((x * 7) + (y * 13)) % 5;
+                t.TileType = (ushort)(k < 10 ? TileID.SnowBlock : (k < 34 ? (h == 0 ? TileID.IceBlock : TileID.SnowBlock) : TileID.IceBlock));
+                if (k >= 8 && t.WallType == WallID.Dirt)
+                {
+                    t.WallType = (ushort)(k < 34 ? WallID.SnowWallUnsafe : WallID.IceUnsafe);
+                }
+            }
+            int drift = (int)(amp * (2.5 + 3.0 * Math.Sin(x * 0.06) + 2.0 * Math.Sin(x * 0.17 + 0.7)));
+            for (int y = sy - drift; y < sy; y++)
+            {
+                if (!Main.tile[x, y].HasTile)
+                {
+                    WorldGen.PlaceTile(x, y, TileID.SnowBlock, true, true);
+                }
+            }
+            for (int y = sy - drift - 1; y < sy + 40; y++)
+            {
+                WorldGen.SquareTileFrame(x, y, true);
+            }
+        }
+
+        private static void RaiseSpire(int cx)
+        {
+            int h = WorldGen.genRand.Next(14, 32);
+            int w = WorldGen.genRand.Next(3, 6);
+            for (int k = 0; k < h; k++)
+            {
+                int half = Math.Max(0, (int)(w * (1.0 - (double)k / h)));
+                for (int dx = -half; dx <= half; dx++)
+                {
+                    int x = cx + dx;
+                    int sy = SurfaceY(x);
+                    if (sy < 0)
+                    {
+                        continue;
+                    }
+                    int y = sy - 1 - k;
+                    if (k == 0)
+                    {
+                        y = sy - 1;
+                    }
+                    if (!Main.tile[x, y].HasTile)
+                    {
+                        WorldGen.PlaceTile(x, y, k < 3 ? TileID.SnowBlock : TileID.IceBlock, true, true);
+                    }
+                }
+            }
+        }
+
+        private static void FreezeLake(int cx)
+        {
+            int w = 26;
+            int baseY = SurfaceY(cx);
+            if (baseY < 0)
+            {
+                return;
+            }
+            for (int dx = -w / 2; dx <= w / 2; dx++)
+            {
+                int x = cx + dx;
+                double u = (double)dx / (w / 2.0);
+                int d = (int)(5.0 * (1.0 - u * u));
+                for (int y = baseY - 6; y <= baseY + d; y++)
+                {
+                    Tile t = Main.tile[x, y];
+                    if (y >= baseY && y <= baseY + d)
+                    {
+                        if (t.HasTile)
+                        {
+                            t.ClearEverything();
+                        }
+                        if (y > baseY)
+                        {
+                            t.LiquidAmount = 255;
+                            t.LiquidType = LiquidID.Water;
+                        }
+                    }
+                    else if (t.HasTile && !Main.tileSolid[t.TileType])
+                    {
+                        t.ClearEverything();
+                    }
+                }
+                WorldGen.PlaceTile(x, baseY, TileID.IceBlock, true, true);
+                if (!Main.tile[x, baseY + d + 1].HasTile)
+                {
+                    WorldGen.PlaceTile(x, baseY + d + 1, TileID.IceBlock, true, true);
+                }
+            }
+        }
+    }
+}
+"""
+
+
+def ice_gen_cs(spec):
+    out = ICE_GEN
+    for k, v in (("@EXTRA@", spec.get("extra", 150)), ("@DEPTH@", spec.get("depth", 100)), ("@SPIRES@", spec.get("spires", 9)), ("@LAKES@", spec.get("lakes", 3)),
+                 ("@VEINS@", spec.get("veins", 50)), ("@CAVES@", spec.get("caves", 10))):
         out = out.replace(k, str(v))
     return out

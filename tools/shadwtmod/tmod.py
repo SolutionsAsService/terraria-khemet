@@ -692,10 +692,12 @@ def gen(m):
     files["Systems/KhemetWorld.cs"] = cs.world_cs(m.flags(), areas)
     if m.meta.get("desert"):
         files["Systems/DesertGenSystem.cs"] = cs.desert_gen_cs(m.meta["desert"])
+    if m.meta.get("ice"):
+        files["Systems/IceGenSystem.cs"] = cs.ice_gen_cs(m.meta["ice"])
     for si, st in enumerate(m.structs):
         bp = structs.build(st)
         files[f"Systems/{st['id']}Blueprint.cs"] = cs.blueprint_cs(bp, st["id"])
-        before = [o["id"] for o in m.structs[:si] if st.get("site", "desert") != "underground" and o.get("site", "desert") != "underground" and ({o.get("site", "desert"), st.get("site", "desert")} <= {"surface", "coast"} or o.get("site", "desert") == st.get("site", "desert"))]
+        before = [o["id"] for oi, o in enumerate(m.structs) if oi != si and st.get("site", "desert") != "underground" and o.get("site", "desert") != "underground" and ({o.get("site", "desert"), st.get("site", "desert")} <= {"surface", "coast"} or o.get("site", "desert") == st.get("site", "desert"))]
         files[f"Systems/{st['id']}GenSystem.cs"] = cs.structure_gen_cs(st, bp, before)
     for bf in m.buffs:
         files[f"Buffs/{bf['id']}.cs"] = cs.buff_cs(bf)

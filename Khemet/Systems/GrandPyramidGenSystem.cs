@@ -56,6 +56,11 @@ namespace Khemet.Systems
             return type == TileID.Sand || type == TileID.HardenedSand || type == TileID.Sandstone;
         }
 
+        private static bool IsSnow(int type)
+        {
+            return type == TileID.SnowBlock || type == TileID.IceBlock || type == TileID.Slush;
+        }
+
         private static void Put(Chest chest, ref int slot, int type, int stack)
         {
             if (slot < 40)
@@ -77,7 +82,32 @@ namespace Khemet.Systems
             for (int attempt = 0; attempt < 400; attempt++)
             {
                 int x0 = WorldGen.genRand.Next(Main.maxTilesX / 8, Main.maxTilesX * 7 / 8 - W);
+                if (Systems.KhemetWorld.GreatSphinxArea.Width > 0 && x0 < Systems.KhemetWorld.GreatSphinxArea.X + Systems.KhemetWorld.GreatSphinxArea.Width + 12 && x0 + W + 12 > Systems.KhemetWorld.GreatSphinxArea.X)
+                {
+                    continue;
+                }
+                if (Systems.KhemetWorld.ObeliskCourtArea.Width > 0 && x0 < Systems.KhemetWorld.ObeliskCourtArea.X + Systems.KhemetWorld.ObeliskCourtArea.Width + 12 && x0 + W + 12 > Systems.KhemetWorld.ObeliskCourtArea.X)
+                {
+                    continue;
+                }
+                if (Systems.KhemetWorld.ScarabWatchtowerArea.Width > 0 && x0 < Systems.KhemetWorld.ScarabWatchtowerArea.X + Systems.KhemetWorld.ScarabWatchtowerArea.Width + 12 && x0 + W + 12 > Systems.KhemetWorld.ScarabWatchtowerArea.X)
+                {
+                    continue;
+                }
+                if (Systems.KhemetWorld.PylonGateArea.Width > 0 && x0 < Systems.KhemetWorld.PylonGateArea.X + Systems.KhemetWorld.PylonGateArea.Width + 12 && x0 + W + 12 > Systems.KhemetWorld.PylonGateArea.X)
+                {
+                    continue;
+                }
+                if (Systems.KhemetWorld.OasisShrineArea.Width > 0 && x0 < Systems.KhemetWorld.OasisShrineArea.X + Systems.KhemetWorld.OasisShrineArea.Width + 12 && x0 + W + 12 > Systems.KhemetWorld.OasisShrineArea.X)
+                {
+                    continue;
+                }
+                if (Systems.KhemetWorld.StepPyramidArea.Width > 0 && x0 < Systems.KhemetWorld.StepPyramidArea.X + Systems.KhemetWorld.StepPyramidArea.Width + 12 && x0 + W + 12 > Systems.KhemetWorld.StepPyramidArea.X)
+                {
+                    continue;
+                }
                 int sand = 0;
+                int snow = 0;
                 int ground = 0;
                 int count = 0;
                 int minY = int.MaxValue;
@@ -96,6 +126,10 @@ namespace Khemet.Systems
                     if (IsSand(t))
                     {
                         sand++;
+                    }
+                    else if (IsSnow(t))
+                    {
+                        snow++;
                     }
                     else if (t == TileID.Grass || t == TileID.Dirt || t == TileID.Stone)
                     {

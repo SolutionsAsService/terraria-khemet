@@ -50,6 +50,11 @@ namespace Khemet.Systems
             return type == TileID.Sand || type == TileID.HardenedSand || type == TileID.Sandstone;
         }
 
+        private static bool IsSnow(int type)
+        {
+            return type == TileID.SnowBlock || type == TileID.IceBlock || type == TileID.Slush;
+        }
+
         private static void Put(Chest chest, ref int slot, int type, int stack)
         {
             if (slot < 40)
@@ -96,6 +101,7 @@ namespace Khemet.Systems
                     continue;
                 }
                 int sand = 0;
+                int snow = 0;
                 int ground = 0;
                 int count = 0;
                 int minY = int.MaxValue;
@@ -114,6 +120,10 @@ namespace Khemet.Systems
                     if (IsSand(t))
                     {
                         sand++;
+                    }
+                    else if (IsSnow(t))
+                    {
+                        snow++;
                     }
                     else if (t == TileID.Grass || t == TileID.Dirt || t == TileID.Stone)
                     {

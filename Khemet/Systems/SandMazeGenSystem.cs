@@ -51,6 +51,11 @@ namespace Khemet.Systems
             return type == TileID.Sand || type == TileID.HardenedSand || type == TileID.Sandstone;
         }
 
+        private static bool IsSnow(int type)
+        {
+            return type == TileID.SnowBlock || type == TileID.IceBlock || type == TileID.Slush;
+        }
+
         private static void Put(Chest chest, ref int slot, int type, int stack)
         {
             if (slot < 40)

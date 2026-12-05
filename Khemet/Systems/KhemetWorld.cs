@@ -21,6 +21,9 @@ namespace Khemet.Systems
         public static Rectangle PylonGateArea;
         public static Rectangle OasisShrineArea;
         public static Rectangle StepPyramidArea;
+        public static Rectangle BuriedVaultOneArea;
+        public static Rectangle BuriedVaultTwoArea;
+        public static Rectangle BuriedVaultThreeArea;
 
         public static bool InArea(Player player, Rectangle area)
         {
@@ -41,6 +44,9 @@ namespace Khemet.Systems
             PylonGateArea = Rectangle.Empty;
             OasisShrineArea = Rectangle.Empty;
             StepPyramidArea = Rectangle.Empty;
+            BuriedVaultOneArea = Rectangle.Empty;
+            BuriedVaultTwoArea = Rectangle.Empty;
+            BuriedVaultThreeArea = Rectangle.Empty;
         }
 
         public override void SaveWorldData(TagCompound tag)
@@ -81,6 +87,18 @@ namespace Khemet.Systems
             tag["StepPyramidY"] = StepPyramidArea.Y;
             tag["StepPyramidW"] = StepPyramidArea.Width;
             tag["StepPyramidH"] = StepPyramidArea.Height;
+            tag["BuriedVaultOneX"] = BuriedVaultOneArea.X;
+            tag["BuriedVaultOneY"] = BuriedVaultOneArea.Y;
+            tag["BuriedVaultOneW"] = BuriedVaultOneArea.Width;
+            tag["BuriedVaultOneH"] = BuriedVaultOneArea.Height;
+            tag["BuriedVaultTwoX"] = BuriedVaultTwoArea.X;
+            tag["BuriedVaultTwoY"] = BuriedVaultTwoArea.Y;
+            tag["BuriedVaultTwoW"] = BuriedVaultTwoArea.Width;
+            tag["BuriedVaultTwoH"] = BuriedVaultTwoArea.Height;
+            tag["BuriedVaultThreeX"] = BuriedVaultThreeArea.X;
+            tag["BuriedVaultThreeY"] = BuriedVaultThreeArea.Y;
+            tag["BuriedVaultThreeW"] = BuriedVaultThreeArea.Width;
+            tag["BuriedVaultThreeH"] = BuriedVaultThreeArea.Height;
         }
 
         public override void LoadWorldData(TagCompound tag)
@@ -97,6 +115,9 @@ namespace Khemet.Systems
             PylonGateArea = new Rectangle(tag.GetInt("PylonGateX"), tag.GetInt("PylonGateY"), tag.GetInt("PylonGateW"), tag.GetInt("PylonGateH"));
             OasisShrineArea = new Rectangle(tag.GetInt("OasisShrineX"), tag.GetInt("OasisShrineY"), tag.GetInt("OasisShrineW"), tag.GetInt("OasisShrineH"));
             StepPyramidArea = new Rectangle(tag.GetInt("StepPyramidX"), tag.GetInt("StepPyramidY"), tag.GetInt("StepPyramidW"), tag.GetInt("StepPyramidH"));
+            BuriedVaultOneArea = new Rectangle(tag.GetInt("BuriedVaultOneX"), tag.GetInt("BuriedVaultOneY"), tag.GetInt("BuriedVaultOneW"), tag.GetInt("BuriedVaultOneH"));
+            BuriedVaultTwoArea = new Rectangle(tag.GetInt("BuriedVaultTwoX"), tag.GetInt("BuriedVaultTwoY"), tag.GetInt("BuriedVaultTwoW"), tag.GetInt("BuriedVaultTwoH"));
+            BuriedVaultThreeArea = new Rectangle(tag.GetInt("BuriedVaultThreeX"), tag.GetInt("BuriedVaultThreeY"), tag.GetInt("BuriedVaultThreeW"), tag.GetInt("BuriedVaultThreeH"));
         }
 
         public override void NetSend(BinaryWriter writer)
@@ -137,6 +158,18 @@ namespace Khemet.Systems
             writer.Write(StepPyramidArea.Y);
             writer.Write(StepPyramidArea.Width);
             writer.Write(StepPyramidArea.Height);
+            writer.Write(BuriedVaultOneArea.X);
+            writer.Write(BuriedVaultOneArea.Y);
+            writer.Write(BuriedVaultOneArea.Width);
+            writer.Write(BuriedVaultOneArea.Height);
+            writer.Write(BuriedVaultTwoArea.X);
+            writer.Write(BuriedVaultTwoArea.Y);
+            writer.Write(BuriedVaultTwoArea.Width);
+            writer.Write(BuriedVaultTwoArea.Height);
+            writer.Write(BuriedVaultThreeArea.X);
+            writer.Write(BuriedVaultThreeArea.Y);
+            writer.Write(BuriedVaultThreeArea.Width);
+            writer.Write(BuriedVaultThreeArea.Height);
         }
 
         public override void NetReceive(BinaryReader reader)
@@ -153,6 +186,9 @@ namespace Khemet.Systems
             PylonGateArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
             OasisShrineArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
             StepPyramidArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+            BuriedVaultOneArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+            BuriedVaultTwoArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+            BuriedVaultThreeArea = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
         }
     }
 }

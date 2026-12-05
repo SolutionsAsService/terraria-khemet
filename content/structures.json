@@ -1,436 +1,541 @@
 [
- {
-  "id": "GrandPyramid",
-  "kind": "grand_pyramid",
-  "width": 121,
-  "height": 60,
-  "depth": 34,
-  "chest_loot": {
-   "gates": [
-    {
-     "item": "vanilla:GoldCoin",
-     "min": 1,
-     "max": 3
-    },
-    {
-     "item": "vanilla:HealingPotion",
-     "min": 1,
-     "max": 3
-    },
-    {
-     "item": "mod:SunstoneShard",
-     "min": 1,
-     "max": 3,
-     "chance": 0.5
+  {
+    "id": "GrandPyramid",
+    "kind": "grand_pyramid",
+    "width": 121,
+    "height": 60,
+    "depth": 34,
+    "chest_loot": {
+      "gates": [
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "vanilla:HealingPotion",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "mod:SunstoneShard",
+          "min": 1,
+          "max": 3,
+          "chance": 0.5
+        }
+      ],
+      "judgement": [
+        {
+          "item": "mod:SunstoneShard",
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "vanilla:GoldBar",
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "mod:ScarabCharm",
+          "chance": 0.15
+        }
+      ],
+      "vault": [
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 5,
+          "max": 12
+        },
+        {
+          "item": "vanilla:GoldBar",
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "mod:CursedCartouche",
+          "chance": 0.5
+        },
+        {
+          "item": "mod:Khopesh",
+          "chance": 0.25
+        }
+      ],
+      "crypt": [
+        {
+          "item": "vanilla:Bone",
+          "min": 6,
+          "max": 14
+        },
+        {
+          "item": "mod:ScarabCharm",
+          "chance": 0.3
+        },
+        {
+          "item": "vanilla:HealingPotion",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "throne": [
+        {
+          "item": "mod:CursedCartouche",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 8,
+          "max": 20
+        },
+        {
+          "item": "mod:SunstoneShard",
+          "min": 6,
+          "max": 12
+        }
+      ]
     }
-   ],
-   "judgement": [
-    {
-     "item": "mod:SunstoneShard",
-     "min": 4,
-     "max": 9
-    },
-    {
-     "item": "vanilla:GoldBar",
-     "min": 3,
-     "max": 7
-    },
-    {
-     "item": "mod:ScarabCharm",
-     "chance": 0.15
-    }
-   ],
-   "vault": [
-    {
-     "item": "vanilla:GoldCoin",
-     "min": 5,
-     "max": 12
-    },
-    {
-     "item": "vanilla:GoldBar",
-     "min": 8,
-     "max": 16
-    },
-    {
-     "item": "mod:CursedCartouche",
-     "chance": 0.5
-    },
-    {
-     "item": "mod:Khopesh",
-     "chance": 0.25
-    }
-   ],
-   "crypt": [
-    {
-     "item": "vanilla:Bone",
-     "min": 6,
-     "max": 14
-    },
-    {
-     "item": "mod:ScarabCharm",
-     "chance": 0.3
-    },
-    {
-     "item": "vanilla:HealingPotion",
-     "min": 1,
-     "max": 2
-    }
-   ],
-   "throne": [
-    {
-     "item": "mod:CursedCartouche",
-     "min": 1,
-     "max": 1
-    },
-    {
-     "item": "vanilla:GoldCoin",
-     "min": 8,
-     "max": 20
-    },
-    {
-     "item": "mod:SunstoneShard",
-     "min": 6,
-     "max": 12
-    }
-   ]
-  }
- },
- {
-  "id": "GreatSphinx",
-  "kind": "sphinx",
-  "site": "desert",
-  "width": 70,
-  "chest_loot": {
-   "sphinx": [
-    {
-     "item": "vanilla:GoldCoin",
-     "min": 2,
-     "max": 6
-    },
-    {
-     "item": "mod:SunstoneShard",
-     "min": 2,
-     "max": 5
-    },
-    {
-     "item": "vanilla:HealingPotion",
-     "min": 1,
-     "max": 2
-    }
-   ],
-   "vault": [
-    {
-     "item": "vanilla:GoldBar",
-     "min": 4,
-     "max": 9
-    },
-    {
-     "item": "mod:SunstoneShard",
-     "min": 4,
-     "max": 8
-    },
-    {
-     "item": "mod:Khopesh",
-     "min": 1,
-     "max": 1,
-     "chance": 0.2
-    },
-    {
-     "item": "mod:ScarabCharm",
-     "min": 1,
-     "max": 1,
-     "chance": 0.25
-    }
-   ]
   },
-  "tile_map": {
-   "B": "SphinxLimestone",
-   "G": "GoldenSandstone",
-   "H": "HieroglyphBrick",
-   "L": "LapisInlay"
-  }
- },
- {
-  "id": "ObeliskCourt",
-  "kind": "obelisk_court",
-  "site": "desert",
-  "width": 47,
-  "chest_loot": {
-   "cache": [
-    {
-     "item": "vanilla:GoldCoin",
-     "min": 1,
-     "max": 4
+  {
+    "id": "GreatSphinx",
+    "kind": "sphinx",
+    "site": "desert",
+    "width": 70,
+    "chest_loot": {
+      "sphinx": [
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "mod:SunstoneShard",
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "vanilla:HealingPotion",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "vault": [
+        {
+          "item": "vanilla:GoldBar",
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "mod:SunstoneShard",
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "mod:Khopesh",
+          "min": 1,
+          "max": 1,
+          "chance": 0.2
+        },
+        {
+          "item": "mod:ScarabCharm",
+          "min": 1,
+          "max": 1,
+          "chance": 0.25
+        }
+      ]
     },
-    {
-     "item": "vanilla:Bone",
-     "min": 5,
-     "max": 12
-    },
-    {
-     "item": "mod:SunstoneShard",
-     "min": 1,
-     "max": 3,
-     "chance": 0.6
+    "tile_map": {
+      "B": "SphinxLimestone",
+      "G": "GoldenSandstone",
+      "H": "HieroglyphBrick",
+      "L": "LapisInlay"
     }
-   ],
-   "cache_deep": [
-    {
-     "item": "vanilla:GoldCoin",
-     "min": 5,
-     "max": 10
-    },
-    {
-     "item": "mod:CursedCartouche",
-     "min": 1,
-     "max": 1,
-     "chance": 0.4
-    },
-    {
-     "item": "vanilla:GoldBar",
-     "min": 3,
-     "max": 6
-    }
-   ]
   },
-  "tile_map": {
-   "B": "RoseGranite",
-   "G": "GoldenSandstone",
-   "H": "HieroglyphBrick",
-   "L": "LapisInlay"
-  }
- },
- {
-  "id": "SandMaze",
-  "kind": "labyrinth",
-  "site": "underground",
-  "cells": [
-   11,
-   5
-  ],
-  "seed": 4,
-  "shaft": true,
-  "chest_loot": {
-   "great": [
-    {
-     "item": "mod:CursedCartouche",
-     "min": 1,
-     "max": 1
+  {
+    "id": "ObeliskCourt",
+    "kind": "obelisk_court",
+    "site": "desert",
+    "width": 47,
+    "chest_loot": {
+      "cache": [
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "vanilla:Bone",
+          "min": 5,
+          "max": 12
+        },
+        {
+          "item": "mod:SunstoneShard",
+          "min": 1,
+          "max": 3,
+          "chance": 0.6
+        }
+      ],
+      "cache_deep": [
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 5,
+          "max": 10
+        },
+        {
+          "item": "mod:CursedCartouche",
+          "min": 1,
+          "max": 1,
+          "chance": 0.4
+        },
+        {
+          "item": "vanilla:GoldBar",
+          "min": 3,
+          "max": 6
+        }
+      ]
     },
-    {
-     "item": "vanilla:GoldCoin",
-     "min": 8,
-     "max": 18
-    },
-    {
-     "item": "mod:SunstoneShard",
-     "min": 5,
-     "max": 10
+    "tile_map": {
+      "B": "RoseGranite",
+      "G": "GoldenSandstone",
+      "H": "HieroglyphBrick",
+      "L": "LapisInlay"
     }
-   ],
-   "dead_end": [
-    {
-     "item": "vanilla:Bone",
-     "min": 6,
-     "max": 14
-    },
-    {
-     "item": "vanilla:GoldCoin",
-     "min": 1,
-     "max": 4
-    },
-    {
-     "item": "mod:ScarabCharm",
-     "min": 1,
-     "max": 1,
-     "chance": 0.25
-    },
-    {
-     "item": "vanilla:HealingPotion",
-     "min": 1,
-     "max": 2
-    }
-   ]
-  }
- },
- {
-  "id": "ScarabWatchtower",
-  "kind": "watchtower",
-  "site": "desert",
-  "width": 21,
-  "tile_map": {
-   "B": "MudBrick",
-   "G": "GoldenSandstone",
-   "H": "HieroglyphBrick",
-   "L": "LapisInlay"
   },
-  "chest_loot": {
-   "top": [
-    {
-     "item": "vanilla:GoldCoin",
-     "min": 2,
-     "max": 6
-    },
-    {
-     "item": "mod:SunstoneShard",
-     "min": 1,
-     "max": 3,
-     "chance": 0.5
-    },
-    {
-     "item": "vanilla:HealingPotion",
-     "min": 1,
-     "max": 2,
-     "chance": 0.5
+  {
+    "id": "SandMaze",
+    "kind": "labyrinth",
+    "site": "underground",
+    "cells": [
+      11,
+      5
+    ],
+    "seed": 4,
+    "shaft": true,
+    "chest_loot": {
+      "great": [
+        {
+          "item": "mod:CursedCartouche",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 8,
+          "max": 18
+        },
+        {
+          "item": "mod:SunstoneShard",
+          "min": 5,
+          "max": 10
+        }
+      ],
+      "dead_end": [
+        {
+          "item": "vanilla:Bone",
+          "min": 6,
+          "max": 14
+        },
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "mod:ScarabCharm",
+          "min": 1,
+          "max": 1,
+          "chance": 0.25
+        },
+        {
+          "item": "vanilla:HealingPotion",
+          "min": 1,
+          "max": 2
+        }
+      ]
     }
-   ],
-   "base": [
-    {
-     "item": "vanilla:Bone",
-     "min": 4,
-     "max": 10
-    },
-    {
-     "item": "vanilla:GoldCoin",
-     "min": 1,
-     "max": 3
-    }
-   ]
-  }
- },
- {
-  "id": "PylonGate",
-  "kind": "gate",
-  "site": "desert",
-  "width": 45,
-  "tile_map": {
-   "B": "SphinxLimestone",
-   "G": "GoldenSandstone",
-   "H": "HieroglyphBrick",
-   "L": "LapisInlay"
   },
-  "chest_loot": {
-   "gate": [
-    {
-     "item": "vanilla:GoldCoin",
-     "min": 2,
-     "max": 7
+  {
+    "id": "ScarabWatchtower",
+    "kind": "watchtower",
+    "site": "desert",
+    "width": 21,
+    "tile_map": {
+      "B": "MudBrick",
+      "G": "GoldenSandstone",
+      "H": "HieroglyphBrick",
+      "L": "LapisInlay"
     },
-    {
-     "item": "mod:SunstoneShard",
-     "min": 2,
-     "max": 4,
-     "chance": 0.6
-    },
-    {
-     "item": "mod:ScarabCharm",
-     "min": 1,
-     "max": 1,
-     "chance": 0.15
+    "chest_loot": {
+      "top": [
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "mod:SunstoneShard",
+          "min": 1,
+          "max": 3,
+          "chance": 0.5
+        },
+        {
+          "item": "vanilla:HealingPotion",
+          "min": 1,
+          "max": 2,
+          "chance": 0.5
+        }
+      ],
+      "base": [
+        {
+          "item": "vanilla:Bone",
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 1,
+          "max": 3
+        }
+      ]
     }
-   ]
-  }
- },
- {
-  "id": "OasisShrine",
-  "kind": "ruined_shrine",
-  "site": "desert",
-  "width": 31,
-  "tile_map": {
-   "B": "PharaohBrick",
-   "G": "GoldenSandstone",
-   "H": "HieroglyphBrick",
-   "L": "LapisInlay"
   },
-  "chest_loot": {
-   "relic_a": [
-    {
-     "item": "vanilla:GoldCoin",
-     "min": 1,
-     "max": 4
+  {
+    "id": "PylonGate",
+    "kind": "gate",
+    "site": "desert",
+    "width": 45,
+    "tile_map": {
+      "B": "SphinxLimestone",
+      "G": "GoldenSandstone",
+      "H": "HieroglyphBrick",
+      "L": "LapisInlay"
     },
-    {
-     "item": "vanilla:Bone",
-     "min": 3,
-     "max": 8
+    "chest_loot": {
+      "gate": [
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "mod:SunstoneShard",
+          "min": 2,
+          "max": 4,
+          "chance": 0.6
+        },
+        {
+          "item": "mod:ScarabCharm",
+          "min": 1,
+          "max": 1,
+          "chance": 0.15
+        }
+      ]
     }
-   ],
-   "relic_b": [
-    {
-     "item": "mod:SunstoneShard",
-     "min": 2,
-     "max": 5
-    }
-   ],
-   "relic_c": [
-    {
-     "item": "mod:CursedCartouche",
-     "min": 1,
-     "max": 1,
-     "chance": 0.3
-    },
-    {
-     "item": "vanilla:GoldBar",
-     "min": 2,
-     "max": 5
-    },
-    {
-     "item": "vanilla:HealingPotion",
-     "min": 1,
-     "max": 2
-    }
-   ]
-  }
- },
- {
-  "id": "StepPyramid",
-  "kind": "ziggurat",
-  "site": "desert",
-  "width": 61,
-  "tile_map": {
-   "B": "PharaohBrick",
-   "G": "GoldenSandstone",
-   "H": "HieroglyphBrick",
-   "L": "LapisInlay"
   },
-  "chest_loot": {
-   "sanctum": [
-    {
-     "item": "vanilla:GoldCoin",
-     "min": 3,
-     "max": 9
+  {
+    "id": "OasisShrine",
+    "kind": "ruined_shrine",
+    "site": "desert",
+    "width": 31,
+    "tile_map": {
+      "B": "PharaohBrick",
+      "G": "GoldenSandstone",
+      "H": "HieroglyphBrick",
+      "L": "LapisInlay"
     },
-    {
-     "item": "mod:SunstoneShard",
-     "min": 3,
-     "max": 6
-    },
-    {
-     "item": "mod:ScarabCharm",
-     "min": 1,
-     "max": 1,
-     "chance": 0.2
+    "chest_loot": {
+      "relic_a": [
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "vanilla:Bone",
+          "min": 3,
+          "max": 8
+        }
+      ],
+      "relic_b": [
+        {
+          "item": "mod:SunstoneShard",
+          "min": 2,
+          "max": 5
+        }
+      ],
+      "relic_c": [
+        {
+          "item": "mod:CursedCartouche",
+          "min": 1,
+          "max": 1,
+          "chance": 0.3
+        },
+        {
+          "item": "vanilla:GoldBar",
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "vanilla:HealingPotion",
+          "min": 1,
+          "max": 2
+        }
+      ]
     }
-   ],
-   "apex": [
-    {
-     "item": "mod:CursedCartouche",
-     "min": 1,
-     "max": 1,
-     "chance": 0.5
+  },
+  {
+    "id": "StepPyramid",
+    "kind": "ziggurat",
+    "site": "desert",
+    "width": 61,
+    "tile_map": {
+      "B": "PharaohBrick",
+      "G": "GoldenSandstone",
+      "H": "HieroglyphBrick",
+      "L": "LapisInlay"
     },
-    {
-     "item": "vanilla:GoldBar",
-     "min": 4,
-     "max": 8
-    },
-    {
-     "item": "mod:Khopesh",
-     "min": 1,
-     "max": 1,
-     "chance": 0.15
+    "chest_loot": {
+      "sanctum": [
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "mod:SunstoneShard",
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "mod:ScarabCharm",
+          "min": 1,
+          "max": 1,
+          "chance": 0.2
+        }
+      ],
+      "apex": [
+        {
+          "item": "mod:CursedCartouche",
+          "min": 1,
+          "max": 1,
+          "chance": 0.5
+        },
+        {
+          "item": "vanilla:GoldBar",
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "mod:Khopesh",
+          "min": 1,
+          "max": 1,
+          "chance": 0.15
+        }
+      ]
     }
-   ]
+  },
+  {
+    "id": "BuriedVaultOne",
+    "kind": "buried_vault",
+    "site": "buried",
+    "region": "desert",
+    "seed": 1,
+    "tile_map": {
+      "B": "SphinxLimestone",
+      "G": "GoldenSandstone",
+      "H": "HieroglyphBrick",
+      "L": "LapisInlay"
+    },
+    "chest_loot": {
+      "vault": [
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 5,
+          "max": 12
+        },
+        {
+          "item": "vanilla:GoldBar",
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "mod:CursedCartouche",
+          "chance": 0.5
+        },
+        {
+          "item": "mod:Khopesh",
+          "chance": 0.25
+        }
+      ]
+    }
+  },
+  {
+    "id": "BuriedVaultTwo",
+    "kind": "buried_vault",
+    "site": "buried",
+    "region": "desert",
+    "seed": 2,
+    "tile_map": {
+      "B": "SphinxLimestone",
+      "G": "GoldenSandstone",
+      "H": "HieroglyphBrick",
+      "L": "LapisInlay"
+    },
+    "chest_loot": {
+      "vault": [
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 5,
+          "max": 12
+        },
+        {
+          "item": "vanilla:GoldBar",
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "mod:CursedCartouche",
+          "chance": 0.5
+        },
+        {
+          "item": "mod:Khopesh",
+          "chance": 0.25
+        }
+      ]
+    }
+  },
+  {
+    "id": "BuriedVaultThree",
+    "kind": "buried_vault",
+    "site": "buried",
+    "region": "desert",
+    "seed": 3,
+    "tile_map": {
+      "B": "SphinxLimestone",
+      "G": "GoldenSandstone",
+      "H": "HieroglyphBrick",
+      "L": "LapisInlay"
+    },
+    "chest_loot": {
+      "vault": [
+        {
+          "item": "vanilla:GoldCoin",
+          "min": 5,
+          "max": 12
+        },
+        {
+          "item": "vanilla:GoldBar",
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "mod:CursedCartouche",
+          "chance": 0.5
+        },
+        {
+          "item": "mod:Khopesh",
+          "chance": 0.25
+        }
+      ]
+    }
   }
- }
 ]

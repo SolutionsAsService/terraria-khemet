@@ -60,3 +60,5 @@ See [DESIGN.md](DESIGN.md) for where this goes next.
 ## World generation
 
 Khemet widens the desert (`content/mod.json` `desert`): the sandy stretch grows by up to 170 tiles on each side where forest ground allows, the whole desert is filled with sand, hardened sand and sandstone to 100 tiles deep, with dunes, mesas, oases and fossil veins. Built and generated in a real tModLoader server (one seed: 525 to 782 tiles wide on a small world); not walked in a client, and oases and dune shapes are unjudged.
+
+Three more desert passes (`desert.caves`, `desert.palms`, and `buried_vault` structures with `"site": "buried"`): sand caves cut under the dunes, palm groves grown at the oases, and three sealed vaults (BuriedVaultOne to Three, two chests each) buried 26 to 70 tiles under the desert surface. Real tModLoader boot (seed 7, small world): all three vaults placed with 2/2 chests, apart from each other; 344 palm-trunk tiles counted in the saved world (vanilla beaches add some, so this is not proof the groves grew). Caves and palm shapes are unjudged; nothing was played in a client.
