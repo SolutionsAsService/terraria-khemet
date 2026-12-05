@@ -2,284 +2,532 @@ Mods: {
 	Khemet: {
 		Items: {
 			PharaohNemes: {
-				DisplayName: '''Pharaoh's Nemes'''
-				Tooltip: '''7% increased damage'''
+				DisplayName: Pharaoh's Nemes
+				Tooltip: 7% increased damage
 			}
+
 			PharaohWesekh: {
-				DisplayName: '''Pharaoh's Wesekh'''
-				Tooltip: '''Increases maximum life by 30'''
+				DisplayName: Pharaoh's Wesekh
+				Tooltip: Increases maximum life by 30
 			}
+
 			PharaohShendyt: {
-				DisplayName: '''Pharaoh's Shendyt'''
-				Tooltip: '''Increases movement speed by 10%'''
+				DisplayName: Pharaoh's Shendyt
+				Tooltip: Increases movement speed by 10%
 			}
+
 			DuatNemes: {
-				DisplayName: '''Duat Nemes'''
-				Tooltip: '''7% increased critical strike chance'''
+				DisplayName: Duat Nemes
+				Tooltip: 7% increased critical strike chance
 			}
+
 			DuatWesekh: {
-				DisplayName: '''Duat Wesekh'''
-				Tooltip: '''8% increased damage'''
+				DisplayName: Duat Wesekh
+				Tooltip: 8% increased damage
 			}
+
 			DuatShendyt: {
-				DisplayName: '''Duat Shendyt'''
-				Tooltip: '''Increases movement speed by 12%'''
+				DisplayName: Duat Shendyt
+				Tooltip: Increases movement speed by 12%
 			}
+
 			SunstoneShard: {
-				DisplayName: '''Sunstone Shard'''
-				Tooltip: '''A splinter of captured noon.'''
+				DisplayName: Sunstone Shard
+				Tooltip: A splinter of captured noon.
 			}
+
 			DuatShard: {
-				DisplayName: '''Duat Shard'''
-				Tooltip: '''Cold light from the underworld of the dead.'''
+				DisplayName: Duat Shard
+				Tooltip: Cold light from the underworld of the dead.
 			}
+
 			Khopesh: {
-				DisplayName: '''Khopesh'''
-				Tooltip: '''A sickle-sword of the old kingdom.
-Cuts the undead 40% deeper.'''
+				DisplayName: Khopesh
+				Tooltip:
+					'''
+					A sickle-sword of the old kingdom.
+					Cuts the undead 40% deeper.
+					'''
 			}
+
 			PharaohsStaff: {
-				DisplayName: '''Pharaoh's Staff'''
-				Tooltip: '''Hurls bolts of noon light.'''
+				DisplayName: Pharaoh's Staff
+				Tooltip: Hurls bolts of noon light.
 			}
+
 			ScarabCharm: {
-				DisplayName: '''Scarab Charm'''
-				Tooltip: '''Increases movement speed by 12%
-Increases critical strike chance by 6%'''
+				DisplayName: Scarab Charm
+				Tooltip:
+					'''
+					Increases movement speed by 12%
+					Increases critical strike chance by 6%
+					'''
 			}
+
 			AnkhOfLife: {
-				DisplayName: '''Ankh of Life'''
-				Tooltip: '''Increases maximum life by 40
-Increases life regeneration'''
+				DisplayName: Ankh of Life
+				Tooltip:
+					'''
+					Increases maximum life by 40
+					Increases life regeneration
+					'''
 			}
+
 			KhopeshOfAnubis: {
-				DisplayName: '''Khopesh of Anubis'''
-				Tooltip: '''The judge's blade, edged with cold fire.
-Cuts the undead 40% deeper.'''
+				DisplayName: Khopesh of Anubis
+				Tooltip:
+					'''
+					The judge's blade, edged with cold fire.
+					Cuts the undead 40% deeper.
+					'''
 			}
+
 			JudgementStaff: {
-				DisplayName: '''Staff of Judgement'''
-				Tooltip: '''Throws a piercing bolt from the underworld.'''
+				DisplayName: Staff of Judgement
+				Tooltip: Throws a piercing bolt from the underworld.
 			}
+
 			AmuletOfDuat: {
-				DisplayName: '''Amulet of the Duat'''
-				Tooltip: '''Increases damage by 12%
-Increases critical strike chance by 8%'''
+				DisplayName: Amulet of the Duat
+				Tooltip:
+					'''
+					Increases damage by 12%
+					Increases critical strike chance by 8%
+					'''
 			}
+
 			SolarKhopesh: {
-				DisplayName: '''Solar Khopesh'''
-				Tooltip: '''Forged in the sun's own furnace.'''
+				DisplayName: Solar Khopesh
+				Tooltip: Forged in the sun's own furnace.
 			}
+
 			SunStaff: {
-				DisplayName: '''Staff of the Sun'''
-				Tooltip: '''Calls down the noon.'''
+				DisplayName: Staff of the Sun
+				Tooltip: Calls down the noon.
 			}
+
 			SunDisc: {
-				DisplayName: '''Disc of Ra'''
-				Tooltip: '''Increases damage by 15%
-Increases maximum life by 60
-Increases life regeneration'''
+				DisplayName: Disc of Ra
+				Tooltip:
+					'''
+					Increases damage by 15%
+					Increases maximum life by 60
+					Increases life regeneration
+					'''
 			}
+
 			CursedCartouche: {
-				DisplayName: '''Cursed Cartouche'''
-				Tooltip: '''Reads the name of a king who was erased.
-Summons the Forgotten Pharaoh in the desert.'''
+				DisplayName: Cursed Cartouche
+				Tooltip:
+					'''
+					Reads the name of a king who was erased.
+					Summons the Forgotten Pharaoh in the desert.
+					'''
 			}
+
 			ScalesOfJudgement: {
-				DisplayName: '''Scales of Judgement'''
-				Tooltip: '''Weighs a heart against a feather.
-Summons Anubis, the Judge.'''
+				DisplayName: Scales of Judgement
+				Tooltip:
+					'''
+					Weighs a heart against a feather.
+					Summons Anubis, the Judge.
+					'''
 			}
+
 			RelicOfRa: {
-				DisplayName: '''Relic of Ra'''
-				Tooltip: '''A disc that holds a sun.
-Summons the Sun Pharaoh in the desert.'''
+				DisplayName: Relic of Ra
+				Tooltip:
+					'''
+					A disc that holds a sun.
+					Summons the Sun Pharaoh in the desert.
+					'''
 			}
+
 			ForgottenPharaohBag: {
-				DisplayName: '''Treasure Bag (The Forgotten Pharaoh)'''
-				Tooltip: '''{$CommonItemTooltip.RightClickToOpen}'''
+				DisplayName: Treasure Bag (The Forgotten Pharaoh)
+				Tooltip: "{$CommonItemTooltip.RightClickToOpen}"
 			}
+
 			AnubisBag: {
-				DisplayName: '''Treasure Bag (Anubis)'''
-				Tooltip: '''{$CommonItemTooltip.RightClickToOpen}'''
+				DisplayName: Treasure Bag (Anubis)
+				Tooltip: "{$CommonItemTooltip.RightClickToOpen}"
 			}
+
 			SunPharaohBag: {
-				DisplayName: '''Treasure Bag (The Sun Pharaoh)'''
-				Tooltip: '''{$CommonItemTooltip.RightClickToOpen}'''
+				DisplayName: Treasure Bag (The Sun Pharaoh)
+				Tooltip: "{$CommonItemTooltip.RightClickToOpen}"
 			}
+
 			BowOfHorus: {
-				DisplayName: '''Bow of Horus'''
-				Tooltip: '''The falcon-god's bow.
-Uses arrows.'''
+				DisplayName: Bow of Horus
+				Tooltip:
+					'''
+					The falcon-god's bow.
+					Uses arrows.
+					'''
 			}
+
 			SunwaterPotion: {
-				DisplayName: '''Sunwater'''
-				Tooltip: '''Water that has stood a day in the noon.'''
+				DisplayName: Sunwater
+				Tooltip: Water that has stood a day in the noon.
 			}
+
 			DuatElixir: {
-				DisplayName: '''Elixir of the Duat'''
-				Tooltip: '''See as the dead see.'''
+				DisplayName: Elixir of the Duat
+				Tooltip: See as the dead see.
 			}
+
 			ApepFang: {
-				DisplayName: '''Fang of Apep'''
-				Tooltip: '''A tooth of the night-serpent.
-Cuts the undead 40% deeper.'''
+				DisplayName: Fang of Apep
+				Tooltip:
+					'''
+					A tooth of the night-serpent.
+					Cuts the undead 40% deeper.
+					'''
 			}
+
 			ApepStaff: {
-				DisplayName: '''Staff of the Serpent'''
-				Tooltip: '''Spits a piercing bolt of the Duat.'''
+				DisplayName: Staff of the Serpent
+				Tooltip: Spits a piercing bolt of the Duat.
 			}
+
 			CoilOfApep: {
-				DisplayName: '''Coil of Apep'''
-				Tooltip: '''A scale shed by the devourer of the sun.
-Summons Apep in the desert.'''
+				DisplayName: Coil of Apep
+				Tooltip:
+					'''
+					A scale shed by the devourer of the sun.
+					Summons Apep in the desert.
+					'''
 			}
+
 			ApepBag: {
-				DisplayName: '''Treasure Bag (Apep)'''
-				Tooltip: '''{$CommonItemTooltip.RightClickToOpen}'''
+				DisplayName: Treasure Bag (Apep)
+				Tooltip: "{$CommonItemTooltip.RightClickToOpen}"
 			}
+
 			NileWater: {
-				DisplayName: '''Water of the Nile'''
-				Tooltip: '''Blessed water from the sacred river.
-Grants Solar Blessing.'''
+				DisplayName: Water of the Nile
+				Tooltip:
+					'''
+					Blessed water from the sacred river.
+					Grants Solar Blessing.
+					'''
 			}
+
 			PharaohBrick: {
-				DisplayName: '''Pharaoh Brick'''
-				Tooltip: '''The pale stone of the pyramids.'''
+				DisplayName: Pharaoh Brick
+				Tooltip: ""
 			}
+
 			GoldenSandstone: {
-				DisplayName: '''Golden Sandstone'''
-				Tooltip: '''Sandstone laid with gold, for capstones and courses.'''
+				DisplayName: Golden Sandstone
+				Tooltip: ""
 			}
+
 			HieroglyphBrick: {
-				DisplayName: '''Hieroglyph Brick'''
-				Tooltip: '''Brick cut with the old script.'''
+				DisplayName: Hieroglyph Brick
+				Tooltip: ""
 			}
+
 			LapisInlay: {
-				DisplayName: '''Lapis Inlay'''
-				Tooltip: '''Blue tile flecked with gold, for the floors of kings.'''
+				DisplayName: Lapis Inlay
+				Tooltip: ""
 			}
+
 			SphinxLimestone: {
-				DisplayName: '''Sphinx Limestone'''
-				Tooltip: '''Pale limestone, cut for great statues.'''
+				DisplayName: Sphinx Limestone
+				Tooltip: ""
 			}
+
 			RoseGranite: {
-				DisplayName: '''Rose Granite'''
-				Tooltip: '''Red granite from the quarries of Aswan, for obelisks.'''
+				DisplayName: Rose Granite
+				Tooltip: ""
 			}
+
 			MudBrick: {
-				DisplayName: '''Mud Brick'''
-				Tooltip: '''Sun-dried Nile brick, for towers and houses.'''
-			}
-			PharaohBrick: {
-				DisplayName: '''Pharaoh Brick'''
-				Tooltip: ""
-			}
-			GoldenSandstone: {
-				DisplayName: '''Golden Sandstone'''
-				Tooltip: ""
-			}
-			HieroglyphBrick: {
-				DisplayName: '''Hieroglyph Brick'''
-				Tooltip: ""
-			}
-			LapisInlay: {
-				DisplayName: '''Lapis Inlay'''
-				Tooltip: ""
-			}
-			SphinxLimestone: {
-				DisplayName: '''Sphinx Limestone'''
-				Tooltip: ""
-			}
-			RoseGranite: {
-				DisplayName: '''Rose Granite'''
-				Tooltip: ""
-			}
-			MudBrick: {
-				DisplayName: '''Mud Brick'''
+				DisplayName: Mud Brick
 				Tooltip: ""
 			}
 		}
+
 		NPCs: {
-			KhemetCobra: {
-				DisplayName: '''Tomb Cobra'''
-			}
-			TombGuardian: {
-				DisplayName: '''Tomb Guardian'''
-			}
-			ScarabSwarm: {
-				DisplayName: '''Sacred Scarab'''
-			}
-			ForgottenPharaoh: {
-				DisplayName: '''The Forgotten Pharaoh'''
-			}
-			Anubis: {
-				DisplayName: '''Anubis, the Judge'''
-			}
-			SunPharaoh: {
-				DisplayName: '''The Sun Pharaoh'''
-			}
-			MummyPriest: {
-				DisplayName: '''Mummy Priest'''
-			}
-			SandJackal: {
-				DisplayName: '''Sand Jackal'''
-			}
-			TombWraith: {
-				DisplayName: '''Tomb Wraith'''
-			}
-			Apep: {
-				DisplayName: '''Apep, the Devourer'''
-			}
-			PharaohHandLeft: {
-				DisplayName: '''Soul Hand'''
-			}
-			PharaohHandRight: {
-				DisplayName: '''Soul Hand'''
-			}
-			PharaohHandLow: {
-				DisplayName: '''Soul Hand'''
-			}
-			PharaohHandLowRight: {
-				DisplayName: '''Soul Hand'''
-			}
-			ApepCoil: {
-				DisplayName: '''Apep's Coil'''
-			}
-			ApepCoilTip: {
-				DisplayName: '''Apep's Coil'''
-			}
+			KhemetCobra.DisplayName: Tomb Cobra
+			TombGuardian.DisplayName: Tomb Guardian
+			ScarabSwarm.DisplayName: Sacred Scarab
+			ForgottenPharaoh.DisplayName: The Forgotten Pharaoh
+			Anubis.DisplayName: Anubis, the Judge
+			SunPharaoh.DisplayName: The Sun Pharaoh
+			MummyPriest.DisplayName: Mummy Priest
+			SandJackal.DisplayName: Sand Jackal
+			TombWraith.DisplayName: Tomb Wraith
+			Apep.DisplayName: Apep, the Devourer
+			PharaohHandLeft.DisplayName: Soul Hand
+			PharaohHandRight.DisplayName: Soul Hand
+			PharaohHandLow.DisplayName: Soul Hand
+			PharaohHandLowRight.DisplayName: Soul Hand
+			ApepCoil.DisplayName: Apep's Coil
+			ApepCoilTip.DisplayName: Apep's Coil
 		}
+
 		Projectiles: {
-			ForgottenBolt: {
-				DisplayName: '''Sun Bolt'''
-			}
-			DuatFlame: {
-				DisplayName: '''Duat Flame'''
-			}
-			SunRay: {
-				DisplayName: '''Sun Ray'''
-			}
-			StaffBolt: {
-				DisplayName: '''Staff Bolt'''
-			}
-			JudgementBolt: {
-				DisplayName: '''Judgement Bolt'''
-			}
+			ForgottenBolt.DisplayName: Sun Bolt
+			DuatFlame.DisplayName: Duat Flame
+			SunRay.DisplayName: Sun Ray
+			StaffBolt.DisplayName: Staff Bolt
+			JudgementBolt.DisplayName: Judgement Bolt
 		}
+
 		Buffs: {
 			SolarBlessing: {
-				DisplayName: '''Solar Blessing'''
-				Description: '''Damage and life regeneration increased'''
+				DisplayName: Solar Blessing
+				Description: Damage and life regeneration increased
 			}
+
 			DuatSight: {
-				DisplayName: '''Duat Sight'''
-				Description: '''Critical strike chance and movement speed increased'''
+				DisplayName: Duat Sight
+				Description: Critical strike chance and movement speed increased
 			}
 		}
+
 		SetBonus: {
-			PharaohRegalia: '''+5 defense, +10% damage. The sun crowns the king.'''
-			DuatRegalia: '''+9 defense, +14% critical chance. The judge sees all.'''
+			PharaohRegalia: +5 defense, +10% damage. The sun crowns the king.
+			DuatRegalia: +9 defense, +14% critical chance. The judge sees all.
 		}
 	}
+}
+
+Buffs: {
+	DuatSight: {
+		DisplayName: Duat Sight
+		Description: Mods.Khemet.Buffs.DuatSight.Description
+	}
+
+	SolarBlessing: {
+		DisplayName: Solar Blessing
+		Description: Mods.Khemet.Buffs.SolarBlessing.Description
+	}
+}
+
+Items: {
+	AmuletOfDuat: {
+		DisplayName: Amulet Of Duat
+		Tooltip: ""
+	}
+
+	AnkhOfLife: {
+		DisplayName: Ankh Of Life
+		Tooltip: ""
+	}
+
+	AnubisBag: {
+		DisplayName: Anubis Bag
+		Tooltip: ""
+	}
+
+	ApepBag: {
+		DisplayName: Apep Bag
+		Tooltip: ""
+	}
+
+	ApepFang: {
+		DisplayName: Apep Fang
+		Tooltip: ""
+	}
+
+	ApepStaff: {
+		DisplayName: Apep Staff
+		Tooltip: ""
+	}
+
+	BowOfHorus: {
+		DisplayName: Bow Of Horus
+		Tooltip: ""
+	}
+
+	CoilOfApep: {
+		DisplayName: Coil Of Apep
+		Tooltip: ""
+	}
+
+	CursedCartouche: {
+		DisplayName: Cursed Cartouche
+		Tooltip: ""
+	}
+
+	DuatElixir: {
+		DisplayName: Duat Elixir
+		Tooltip: ""
+	}
+
+	DuatNemes: {
+		DisplayName: Duat Nemes
+		Tooltip: ""
+	}
+
+	DuatShard: {
+		DisplayName: Duat Shard
+		Tooltip: ""
+	}
+
+	DuatShendyt: {
+		DisplayName: Duat Shendyt
+		Tooltip: ""
+	}
+
+	DuatWesekh: {
+		DisplayName: Duat Wesekh
+		Tooltip: ""
+	}
+
+	ForgottenPharaohBag: {
+		DisplayName: Forgotten Pharaoh Bag
+		Tooltip: ""
+	}
+
+	GoldenSandstone: {
+		DisplayName: Golden Sandstone
+		Tooltip: ""
+	}
+
+	HieroglyphBrick: {
+		DisplayName: Hieroglyph Brick
+		Tooltip: ""
+	}
+
+	JudgementStaff: {
+		DisplayName: Judgement Staff
+		Tooltip: ""
+	}
+
+	Khopesh: {
+		DisplayName: Khopesh
+		Tooltip: ""
+	}
+
+	KhopeshOfAnubis: {
+		DisplayName: Khopesh Of Anubis
+		Tooltip: ""
+	}
+
+	LapisInlay: {
+		DisplayName: Lapis Inlay
+		Tooltip: ""
+	}
+
+	MudBrick: {
+		DisplayName: Mud Brick
+		Tooltip: ""
+	}
+
+	NileWater: {
+		DisplayName: Nile Water
+		Tooltip: ""
+	}
+
+	PharaohBrick: {
+		DisplayName: Pharaoh Brick
+		Tooltip: ""
+	}
+
+	PharaohNemes: {
+		DisplayName: Pharaoh Nemes
+		Tooltip: ""
+	}
+
+	PharaohShendyt: {
+		DisplayName: Pharaoh Shendyt
+		Tooltip: ""
+	}
+
+	PharaohsStaff: {
+		DisplayName: Pharaohs Staff
+		Tooltip: ""
+	}
+
+	PharaohWesekh: {
+		DisplayName: Pharaoh Wesekh
+		Tooltip: ""
+	}
+
+	RelicOfRa: {
+		DisplayName: Relic Of Ra
+		Tooltip: ""
+	}
+
+	RoseGranite: {
+		DisplayName: Rose Granite
+		Tooltip: ""
+	}
+
+	ScalesOfJudgement: {
+		DisplayName: Scales Of Judgement
+		Tooltip: ""
+	}
+
+	ScarabCharm: {
+		DisplayName: Scarab Charm
+		Tooltip: ""
+	}
+
+	SolarKhopesh: {
+		DisplayName: Solar Khopesh
+		Tooltip: ""
+	}
+
+	SphinxLimestone: {
+		DisplayName: Sphinx Limestone
+		Tooltip: ""
+	}
+
+	SunDisc: {
+		DisplayName: Sun Disc
+		Tooltip: ""
+	}
+
+	SunPharaohBag: {
+		DisplayName: Sun Pharaoh Bag
+		Tooltip: ""
+	}
+
+	SunStaff: {
+		DisplayName: Sun Staff
+		Tooltip: ""
+	}
+
+	SunstoneShard: {
+		DisplayName: Sunstone Shard
+		Tooltip: ""
+	}
+
+	SunwaterPotion: {
+		DisplayName: Sunwater Potion
+		Tooltip: ""
+	}
+}
+
+NPCs: {
+	Anubis.DisplayName: Anubis
+	Apep.DisplayName: Apep
+	ApepCoil.DisplayName: Apep Coil
+	ApepCoilTip.DisplayName: Apep Coil Tip
+	ForgottenPharaoh.DisplayName: Forgotten Pharaoh
+	KhemetCobra.DisplayName: Khemet Cobra
+	MummyPriest.DisplayName: Mummy Priest
+	PharaohHandLeft.DisplayName: Pharaoh Hand Left
+	PharaohHandLow.DisplayName: Pharaoh Hand Low
+	PharaohHandLowRight.DisplayName: Pharaoh Hand Low Right
+	PharaohHandRight.DisplayName: Pharaoh Hand Right
+	SandJackal.DisplayName: Sand Jackal
+	ScarabSwarm.DisplayName: Scarab Swarm
+	SunPharaoh.DisplayName: Sun Pharaoh
+	TombGuardian.DisplayName: Tomb Guardian
+	TombWraith.DisplayName: Tomb Wraith
+}
+
+Projectiles: {
+	DuatFlame.DisplayName: Duat Flame
+	ForgottenBolt.DisplayName: Forgotten Bolt
+	JudgementBolt.DisplayName: Judgement Bolt
+	StaffBolt.DisplayName: Staff Bolt
+	SunRay.DisplayName: Sun Ray
 }

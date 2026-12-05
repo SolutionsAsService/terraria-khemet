@@ -259,5 +259,53 @@ def turf_sod():
     return c
 
 
+def frost_brick():
+    c = Canvas(N, N)
+    pal = _p(m="#2a4a6a", H="#eaf8ff", L="#bfe4f6", B="#8cc2e2", S="#5f98c4", D="#3f6f9e", x="#ffffff")
+    # running-bond ice bricks, 8 wide and 4 tall, four courses; dark-blue mortar on the bottom row and right column, lit top-left, shaded bottom-right
+    for row in range(4):
+        y0 = row * 4
+        off = 0 if row % 2 == 0 else 4
+        for bx in range(2):
+            x0 = off + bx * 8
+            for j in range(4):
+                for i in range(8):
+                    xx, yy = (x0 + i) % N, y0 + j
+                    if j == 3 or i == 7:
+                        col = pal["m"]
+                    elif j == 0:
+                        col = pal["H"] if i % 3 else pal["L"]
+                    elif i == 0:
+                        col = pal["L"]
+                    elif j == 2:
+                        col = pal["S"] if i % 4 else pal["D"]
+                    else:
+                        col = pal["B"] if (i + row) % 5 else pal["L"]
+                    c.set(xx, yy, col)
+    for (x, y) in ((2, 1), (10, 5), (6, 13), (14, 9)):
+        _put(c, x, y, pal["x"])
+    return c
+
+
+def rimestone():
+    c = Canvas(N, N)
+    pal = _p(d="#1c2a3a", r="#34485e", s="#4c6680", l="#6c8aa6", f="#d6eef8", w="#ffffff")
+    cent = [(3.0, 3.5, 1.0, 1.0), (11.0, 2.5, 1.0, 1.0), (7.0, 9.5, 1.1, 0.9), (14.0, 9.0, 0.9, 1.1), (2.0, 13.0, 1.0, 1.0), (10.5, 14.0, 1.2, 0.9)]
+    def f(x, y, i, dx, dy, edge):
+        if edge:
+            col = pal["d"]
+        else:
+            t = dx / 3.0 + dy / 2.6
+            col = pal["l"] if t < -0.7 else pal["s"] if t < 0.1 else pal["r"]
+        c.set(x, y, col)
+    norse_tiles.vor(c, cent, f)
+    # rime: frost on the upper-left lip of each stone, plus three crystal glints
+    for (x, y) in ((1, 1), (2, 1), (1, 2), (9, 0), (10, 0), (9, 1), (6, 7), (7, 7), (13, 6), (12, 6), (3, 10), (2, 10), (9, 12), (10, 12)):
+        _put(c, x, y, pal["f"])
+    for (x, y) in ((1, 1), (9, 0), (13, 6)):
+        _put(c, x, y, pal["w"])
+    return c
+
+
 TILES = {"verdigris_bronze": verdigris_bronze, "longship_plank": longship_plank, "sail_cloth": sail_cloth, "sphinx_limestone": sphinx_limestone,
-         "rose_granite": rose_granite, "mud_brick": mud_brick, "whitewashed_stone": whitewashed_stone, "turf_sod": turf_sod}
+         "rose_granite": rose_granite, "mud_brick": mud_brick, "whitewashed_stone": whitewashed_stone, "turf_sod": turf_sod, "frost_brick": frost_brick, "rimestone": rimestone}

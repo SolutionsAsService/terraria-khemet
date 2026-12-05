@@ -31,12 +31,30 @@ namespace Khemet.Systems
             tasks.Insert(index + 1, new PassLegacy("PylonGate", GeneratePylonGate));
         }
 
+        /// <summary>True for a solid tile that belongs to a floating island: below its solid run there is open sky for 30 tiles.</summary>
+        private static bool Floating(int x, int y)
+        {
+            int yy = y;
+            while (yy < Main.maxTilesY - 1 && Main.tile[x, yy].HasTile && Main.tileSolid[Main.tile[x, yy].TileType])
+            {
+                yy++;
+            }
+            for (int k = 0; k < 30 && yy + k < Main.maxTilesY - 1; k++)
+            {
+                if (Main.tile[x, yy + k].HasTile && Main.tileSolid[Main.tile[x, yy + k].TileType])
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         private static int SurfaceY(int x)
         {
             for (int y = 60; y < (int)Main.worldSurface; y++)
             {
                 Tile tile = Main.tile[x, y];
-                if (tile.HasTile && Main.tileSolid[tile.TileType])
+                if (tile.HasTile && Main.tileSolid[tile.TileType] && !Floating(x, y))
                 {
                     return y;
                 }

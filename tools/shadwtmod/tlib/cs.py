@@ -709,12 +709,30 @@ namespace Khemet.Systems
             tasks.Insert(index + 1, new PassLegacy("Grand Pyramid of Khemet", GenerateGrandPyramid));
         }}
 
+        /// <summary>True for a solid tile that belongs to a floating island: below its solid run there is open sky for 30 tiles.</summary>
+        private static bool Floating(int x, int y)
+        {{
+            int yy = y;
+            while (yy < Main.maxTilesY - 1 && Main.tile[x, yy].HasTile && Main.tileSolid[Main.tile[x, yy].TileType])
+            {{
+                yy++;
+            }}
+            for (int k = 0; k < 30 && yy + k < Main.maxTilesY - 1; k++)
+            {{
+                if (Main.tile[x, yy + k].HasTile && Main.tileSolid[Main.tile[x, yy + k].TileType])
+                {{
+                    return false;
+                }}
+            }}
+            return true;
+        }}
+
         private static int SurfaceY(int x)
         {{
             for (int y = 60; y < (int)Main.worldSurface; y++)
             {{
                 Tile tile = Main.tile[x, y];
-                if (tile.HasTile && Main.tileSolid[tile.TileType])
+                if (tile.HasTile && Main.tileSolid[tile.TileType] && !Floating(x, y))
                 {{
                     return y;
                 }}
@@ -1646,6 +1664,17 @@ def structure_gen_cs(spec, bp, others=()):
     elif site == "underground":
         locate = f"""            int x0 = WorldGen.genRand.Next(Main.maxTilesX / 6, Main.maxTilesX * 5 / 6 - W);
             int y0 = (int)Main.rockLayer + 40 + WorldGen.genRand.Next(0, 120);
+            for (int tries = 0; tries < 40; tries++)
+            {{
+                bool clash = false;
+                Rectangle mine = new Rectangle(x0 - 14, y0 - 14, W + 28, H + 28);
+{ovl}                if (!clash)
+                {{
+                    break;
+                }}
+                x0 = WorldGen.genRand.Next(Main.maxTilesX / 6, Main.maxTilesX * 5 / 6 - W);
+                y0 = (int)Main.rockLayer + 40 + WorldGen.genRand.Next(0, 120);
+            }}
             if (y0 + H > Main.maxTilesY - 260)
             {{
                 y0 = Main.maxTilesY - 260 - H;
@@ -1800,12 +1829,30 @@ namespace Khemet.Systems
             tasks.Insert(index + 1, new PassLegacy("{sid}", Generate{sid}));
         }}
 
+        /// <summary>True for a solid tile that belongs to a floating island: below its solid run there is open sky for 30 tiles.</summary>
+        private static bool Floating(int x, int y)
+        {{
+            int yy = y;
+            while (yy < Main.maxTilesY - 1 && Main.tile[x, yy].HasTile && Main.tileSolid[Main.tile[x, yy].TileType])
+            {{
+                yy++;
+            }}
+            for (int k = 0; k < 30 && yy + k < Main.maxTilesY - 1; k++)
+            {{
+                if (Main.tile[x, yy + k].HasTile && Main.tileSolid[Main.tile[x, yy + k].TileType])
+                {{
+                    return false;
+                }}
+            }}
+            return true;
+        }}
+
         private static int SurfaceY(int x)
         {{
             for (int y = 60; y < (int)Main.worldSurface; y++)
             {{
                 Tile tile = Main.tile[x, y];
-                if (tile.HasTile && Main.tileSolid[tile.TileType])
+                if (tile.HasTile && Main.tileSolid[tile.TileType] && !Floating(x, y))
                 {{
                     return y;
                 }}
@@ -1974,12 +2021,30 @@ namespace Khemet.Systems
             tasks.Insert(index + 1, new PassLegacy("KhemetDesert", GenerateDesert));
         }
 
+        /// <summary>True for a solid tile that belongs to a floating island: below its solid run there is open sky for 30 tiles.</summary>
+        private static bool Floating(int x, int y)
+        {
+            int yy = y;
+            while (yy < Main.maxTilesY - 1 && Main.tile[x, yy].HasTile && Main.tileSolid[Main.tile[x, yy].TileType])
+            {
+                yy++;
+            }
+            for (int k = 0; k < 30 && yy + k < Main.maxTilesY - 1; k++)
+            {
+                if (Main.tile[x, yy + k].HasTile && Main.tileSolid[Main.tile[x, yy + k].TileType])
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         private static int SurfaceY(int x)
         {
             for (int y = 60; y < (int)Main.worldSurface; y++)
             {
                 Tile tile = Main.tile[x, y];
-                if (tile.HasTile && Main.tileSolid[tile.TileType])
+                if (tile.HasTile && Main.tileSolid[tile.TileType] && !Floating(x, y))
                 {
                     return y;
                 }
@@ -2281,12 +2346,30 @@ namespace Khemet.Systems
             tasks.Insert(index + 1, new PassLegacy("AsgardFrost", GenerateIce));
         }
 
+        /// <summary>True for a solid tile that belongs to a floating island: below its solid run there is open sky for 30 tiles.</summary>
+        private static bool Floating(int x, int y)
+        {
+            int yy = y;
+            while (yy < Main.maxTilesY - 1 && Main.tile[x, yy].HasTile && Main.tileSolid[Main.tile[x, yy].TileType])
+            {
+                yy++;
+            }
+            for (int k = 0; k < 30 && yy + k < Main.maxTilesY - 1; k++)
+            {
+                if (Main.tile[x, yy + k].HasTile && Main.tileSolid[Main.tile[x, yy + k].TileType])
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         private static int SurfaceY(int x)
         {
             for (int y = 60; y < (int)Main.worldSurface; y++)
             {
                 Tile tile = Main.tile[x, y];
-                if (tile.HasTile && Main.tileSolid[tile.TileType])
+                if (tile.HasTile && Main.tileSolid[tile.TileType] && !Floating(x, y))
                 {
                     return y;
                 }
